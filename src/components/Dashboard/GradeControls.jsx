@@ -71,7 +71,28 @@ export function PercentGradeInput({ id, label, percent, raw = null, onCommit, co
           inputMode="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
+          onBlur={() => {
+            /**
+             * AN EMPTIED BOX MUST NOT ERASE A SAVED GRADE ON ITS OWN.
+             *
+             * Found Nov 23 2026 from her live records: a 7th-grade reading
+             * unit graded months earlier had grade/gradePercent/gradeRaw all
+             * null but a fresh gradedAt — the signature of commit() firing
+             * with an empty draft. Selecting the existing score to retype it
+             * leaves the box blank for a moment; clicking into another row's
+             * box (not pressing Tab) blurs it right then, and the old
+             * onBlur={commit} saved that blank as "cleared" with nothing to
+             * confirm it and nothing to undo it with. The score was gone and
+             * the unit silently reappeared on her "needs grading" list as if
+             * never graded.
+             *
+             * Clearing a grade is still possible — Enter on an empty box
+             * still commits it (below) — but it has to be the thing she
+             * meant to do, not a side effect of clicking away mid-retype.
+             */
+            if (draft.trim() === '' && stored !== null) { setDraft(initial); return; }
+            commit();
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') { e.preventDefault(); commit(); e.target.blur(); }
             if (e.key === 'Escape') setDraft(initial);
