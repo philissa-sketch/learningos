@@ -184,6 +184,7 @@ import {
   MASTERY_STREAK
 } from '../lib/weeklyWords.js';
 import { nextReviewScheduleEntry } from '../engine/dailyPractice.js';
+import { curatedReviewKey } from '../engine/curatedReview.js';
 import { studyCycleKey, nextTermBlitzSlot } from '../lib/studyCycle.js';
 import { EVIDENCE_FOLDER_KEYS, SEEDED_FOLDER_URLS, isRetiredFolderUrl, normalizeEvidenceUrl, REFERENCE_LINK_TYPES } from '../lib/driveLinks.js';
 import { encodeBlobFields, decodeBlobFields } from '../lib/blobTransfer.js';
@@ -5644,10 +5645,34 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     let reviewSchedule = state.reviewSchedule;
     const scheduleWrites = [];
     for (const r of attemptResult.results) {
-      if (!r.templateId) continue;
-      const updated = nextReviewScheduleEntry(reviewSchedule[r.templateId], r.correct, today);
-      reviewSchedule = { ...reviewSchedule, [r.templateId]: updated };
-      scheduleWrites.push(saveReviewScheduleEntry(r.templateId, updated));
+      /**
+       * A short answer awaiting a parent's read is neither a hit nor a miss.
+       * `correct` is null there, and scheduling null as a miss would drag a
+       * question he may have answered perfectly into tomorrow's review.
+       */
+      if (typeof r.correct !== 'boolean') continue;
+
+      /**
+       * THREE KINDS OF QUESTION REACH THIS LOOP (Nov 26, 2026).
+       *
+       * - a daily-practice question carries `templateId` — the generator it
+       *   was built from, and the key it has always scheduled under;
+       * - a question served BACK by a review set carries `reviewKey`, its
+       *   real `lessonId::questionId` identity, because the set renumbers
+       *   ids to q1..qN and the renumbered id cannot identify it;
+       * - a question met for the first time inside a curated lesson carries
+       *   neither, so its key is derived here from the lesson being scored.
+       *
+       * Until today only the first case wrote anything, which is why
+       * `reviewSchedule` was empty after fifty school days while Aerospace,
+       * Technology, Social Studies and PE were taught daily.
+       */
+      const key = r.templateId || r.reviewKey || curatedReviewKey(lessonId, r.questionId);
+      if (!key) continue;
+
+      const updated = nextReviewScheduleEntry(reviewSchedule[key], r.correct, today);
+      reviewSchedule = { ...reviewSchedule, [key]: updated };
+      scheduleWrites.push(saveReviewScheduleEntry(key, updated));
     }
 
     set({ lessonProgress, xp, currentRank, reviewSchedule });

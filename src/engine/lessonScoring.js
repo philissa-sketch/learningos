@@ -52,7 +52,7 @@ export function scoreLessonAttempt(lesson, answersById) {
     // gradedTotal below. Marking it wrong would take a real point off a real
     // report card for a question he may well have answered perfectly.
     if (!isAutoGradable(q)) {
-      return { questionId: q.id, correct: null, awaitingParentGrade: true, submitted, templateId: q.templateId ?? null };
+      return { questionId: q.id, correct: null, awaitingParentGrade: true, submitted, templateId: q.templateId ?? null, reviewKey: q.reviewKey ?? null };
     }
     const correct = isAnswerCorrect(q, submitted);
     if (correct) {
@@ -64,7 +64,7 @@ export function scoreLessonAttempt(lesson, answersById) {
     // store update the real spaced-repetition schedule (gap 1) for
     // exactly the questions that came from a practice generator, without
     // needing to know here which lesson type is being scored.
-    return { questionId: q.id, correct, submitted, templateId: q.templateId ?? null };
+    return { questionId: q.id, correct, submitted, templateId: q.templateId ?? null, reviewKey: q.reviewKey ?? null };
   });
 
   // Denominator counts only what could be scored. A 30-choice + 1-short-answer

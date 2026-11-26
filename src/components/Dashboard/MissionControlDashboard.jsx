@@ -2,6 +2,7 @@ import { useAppStore, totalMasteredCount } from '../../store/useAppStore.js';
 import { guardianWord } from '../../lib/schoolWords.js';
 import { RocketProgressMeter } from './RocketProgressMeter.jsx';
 import { generateDailyPracticeSet } from '../../engine/dailyPractice.js';
+import { buildCuratedReviewSet } from '../../engine/curatedReview.js';
 import { getTemplatesUpToTier } from '../../engine/problemTemplates.js';
 import { hasSchoolStarted, schoolYearStartDate, getCurrentQuarter } from '../../lib/schoolQuarter.js';
 import { useCurrentQuarterKhanAssignments } from './KhanAcademyMissionsCard.jsx';
@@ -424,6 +425,26 @@ export function MissionControlDashboard({
       return entry && entry.nextDueDate <= today;
     }).length;
   }, 0);
+
+  /**
+   * REVIEW DUE FROM CURATED LESSONS (Nov 26, 2026).
+   *
+   * `dueCount` above counts daily-practice GENERATORS, which exist for maths
+   * only. Aerospace, Technology, Social Studies and PE are taught by curated
+   * lessons, and until today none of them scheduled a review at all — fifty
+   * school days of use with an empty `reviewSchedule`.
+   *
+   * `buildCuratedReviewSet` returns null when nothing is due, so the row below
+   * simply does not render on a day with no review. That is deliberate: a row
+   * reading "0 due" is a row he learns to ignore.
+   */
+  const curatedReviewSet = buildCuratedReviewSet({
+    reviewSchedule,
+    allLessons,
+    today,
+    count: 8
+  });
+  const curatedReviewCount = curatedReviewSet?.questions.length ?? 0;
 
   /**
    * The book he is actually reading, and this week's Journal prompt.
@@ -1720,6 +1741,29 @@ export function MissionControlDashboard({
             kind={guitarDoneToday ? 'done' : 'mission'}
             onAction={() => onOpenView('guitar')}
             actionLabel={guitarDoneToday ? 'Open' : 'Start'}
+          />
+          )}
+
+          {/* REVIEW — only when something is actually due.
+              DELIBERATELY CARRIES NO blockId. TimetableOrder sorts blockless
+              rows to the tail (same as the bedtime book), which is right
+              twice over: review is catch-up work that fits a gap rather than
+              owning a slot, and `BLOCK_FOR_SUBJECT` feeds the Georgia minutes
+              count — claiming a block this row does not own would inflate the
+              instructional-hours record. */}
+          {curatedReviewSet && (
+          <TodayRow
+            subject="review"
+            label="Review"
+            title={
+              curatedReviewCount === 1
+                ? 'One question back for review'
+                : `${curatedReviewCount} questions back for review`
+            }
+            detail="From lessons you finished earlier — a few minutes to make them stick"
+            kind="mission"
+            onAction={() => onStartLesson(curatedReviewSet)}
+            actionLabel="Start"
           />
           )}
           </TimetableOrder>

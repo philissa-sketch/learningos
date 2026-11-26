@@ -144,9 +144,18 @@ console.log('\n--- 3. every row declares its block ---');
 
   const blockIdCount = (code.match(/blockId=\{/g) || []).length;
   const rowCount = (code.match(/<TodayRow/g) || []).length;
+  /**
+   * TWO ROWS MAY BE BLOCKLESS, AND BOTH ARE NAMED BELOW (widened Nov 26, 2026).
+   *
+   * Not weakened — still an exact count, and each exemption is asserted by
+   * name with its reason. A blockless row sorts to the tail of TimetableOrder,
+   * which is the Aug 20 bug's territory: the list once came from the order the
+   * JSX happened to be written in. Anything that owns a slot in his day must
+   * say which slot.
+   */
   ok(`${blockIdCount} of ${rowCount} rows carry a blockId`,
-    blockIdCount >= rowCount - 1,
-    'only the bedtime book is allowed to have none');
+    blockIdCount >= rowCount - 2,
+    'only the bedtime book and the review row are allowed to have none');
   /**
    * AND ITS ONE DATE SAYS WHICH END IT IS. She read "due Fri, Sep 18" as a
    * start date on Aug 26 and again on Sep 8; the Aug 26 fix reached the
@@ -156,6 +165,22 @@ console.log('\n--- 3. every row declares its block ---');
     /finish by \$\{formatShortDate\(parseDateStr\(currentBook\.dueDate\)\)\}/.test(code)
       && !/· due \$\{formatShortDate\(parseDateStr\(currentBook\.dueDate\)\)\}/.test(code),
     'one bare date on three weeks of reading reads as the day to begin');
+  /**
+   * The row must be CONDITIONAL on there being something due. A row reading
+   * "0 questions back for review" is a row he learns to ignore, and
+   * buildCuratedReviewSet already returns null rather than an empty drill.
+   * Matches either the set or the count, in either order, so a later
+   * refactor to `curatedReviewCount > 0 &&` does not turn this red for
+   * getting better.
+   */
+  ok('the review row only renders when something is due',
+    /\{\s*curatedReview(Set|Count)[^}]{0,40}&&[\s\S]{0,120}<TodayRow\s+subject="review"/.test(code),
+    'rendered unconditionally it says "0 questions back for review" on most days');
+
+  ok('...the second blockless row is Review, on purpose',
+    /label="Review"/.test(code) && !/label="Review"[\s\S]{0,300}blockId/.test(code),
+    'review is catch-up that fits a gap rather than owning a slot — and BLOCK_FOR_SUBJECT feeds the Georgia minutes count, so a block it does not own would be claimed instruction');
+
   ok('...and the one without it is the book, on purpose',
     /label="Book"/.test(code) && !/label="Book"[\s\S]{0,200}blockId/.test(code),
     'the parent: "I will have him read that book before bed" — it is not a school block');
