@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { guardianWord } from '../lib/schoolWords.js';
 import { useAppStore } from '../store/useAppStore.js';
+import { checkReflection, REFLECTION_MIN_WORDS } from '../lib/reflectionStandard.js';
 import { isAnswerCorrect, scoreLessonAttempt, getWrongAnswerFeedback, isAutoGradable } from './lessonScoring.js';
 import { hashSeed, shuffleQuestionChoices, shuffleQuestionSet } from './shuffleChoices.js';
 import { getTemplateById } from './problemTemplates.js';
@@ -313,9 +314,11 @@ export function LessonEngine({ lesson, onExit, onOpenView }) {
   };
 
   const handleReflectContinue = () => {
-    if (reflectionText.trim()) {
-      recordSelfExplanation(lesson.id, activeBeat?.label, reflectionText);
-    }
+    // Guarded here as well as on the button. The button is the thing he sees,
+    // but a handler that would still save "ok" if it were ever called another
+    // way is a standard that holds only by accident.
+    if (!checkReflection(reflectionText).ok) return;
+    recordSelfExplanation(lesson.id, activeBeat?.label, reflectionText);
     setReflectionText('');
     advanceFromBeat();
   };
@@ -648,6 +651,7 @@ export function LessonEngine({ lesson, onExit, onOpenView }) {
    * straight that the grown-up reads it and may put a grade on it.
    */
   if (phase === 'beat-reflect') {
+    const reflectionStatus = checkReflection(reflectionText);
     return (
       <div className="mx-auto max-w-2xl space-y-4 px-4 py-6 sm:px-6">
         <ExitBar label={`${lesson.title} — Teach It Back`} />
@@ -666,13 +670,33 @@ export function LessonEngine({ lesson, onExit, onOpenView }) {
           placeholder="Type your explanation here..."
           className="w-full rounded-lg border border-space-600 bg-space-900 px-4 py-3 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
         />
-        <p className="text-xs text-ink-500">
-          Graded on how clearly you explain it, not on being right first time.
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs text-ink-500">
+            Graded on how clearly you explain it, not on being right first time.
+            Write it in sentences — at least {REFLECTION_MIN_WORDS} words.
+          </p>
+          <p
+            className={
+              'shrink-0 font-display text-xs ' +
+              (reflectionStatus.ok ? 'text-signal-green' : 'text-ink-500')
+            }
+          >
+            {reflectionStatus.words} / {REFLECTION_MIN_WORDS}
+          </p>
+        </div>
+        {!reflectionStatus.ok && reflectionStatus.words > 0 && (
+          <p className="text-xs text-signal-amber">{reflectionStatus.message}</p>
+        )}
         <button
           type="button"
           onClick={handleReflectContinue}
-          className="w-full rounded-lg bg-signal-cyan px-4 py-2 font-display font-700 text-space-950 transition hover:brightness-110"
+          disabled={!reflectionStatus.ok}
+          className={
+            'w-full rounded-lg px-4 py-2 font-display font-700 transition ' +
+            (reflectionStatus.ok
+              ? 'bg-signal-cyan text-space-950 hover:brightness-110'
+              : 'cursor-not-allowed bg-space-700 text-ink-500')
+          }
         >
           {beatIndex < beats.length - 1 ? 'Continue to Next Concept' : 'Continue to the Test'}
         </button>

@@ -1,7 +1,7 @@
 LearningOS check run
 Academy : lamar
 Mode    : all
-When    : Thu 11/26/2026 21:01:17.18
+When    : Thu 11/26/2026 21:56:51.82
 Folder  : C:\Users\pknot\Downloads\learningos\
 
 v24.16.0
@@ -3978,8 +3978,8 @@ ALL CHECKS PASSED
 ===== verify-import-graph   (ACADEMY=lamar)
 =========================================================
 
-files: 741
-relative imports checked: 1554
+files: 743
+relative imports checked: 1556
 
 --- 0. every file could be read ---
 PASS  nothing in the tree failed to parse
@@ -4092,7 +4092,7 @@ ALL CHECKS PASSED
 ===== verify-khan-unit-completion   (ACADEMY=lamar)
 =========================================================
 
-files reachable from main.jsx: 591
+files reachable from main.jsx: 592
 
 --- 1. nothing he can reach marks a unit finished ---
 PASS  the student-facing completion action is gone from the store
@@ -4337,8 +4337,8 @@ PASS  ...and it round-trips through parseDateStr
 PASS  todayDateStr agrees with toDateStr(now)
 
 --- 2. nothing in the app asks UTC what day it is ---
-PASS  no file derives "today" from UTC (594 files scanned)
-PASS  no guard reads the clock and then asks UTC what day it is (127 scripts scanned)
+PASS  no file derives "today" from UTC (595 files scanned)
+PASS  no guard reads the clock and then asks UTC what day it is (128 scripts scanned)
 PASS  ...and the only exempt guards are the ones that quote the bug on purpose
 PASS  the exemption for src/lib/weeklyWords.js still points at a real file
 PASS  MissionControlDashboard.jsx uses a shared local-date helper
@@ -4860,7 +4860,7 @@ ALL CHECKS PASSED
 =========================================================
 ===== verify-no-learner   (ACADEMY=lamar)
 =========================================================
---- 601 files: 35 platform · 358 academy · 208 school ---
+--- 602 files: 35 platform · 358 academy · 209 school ---
 
 --- 0. the detector finds all nine, on text it is handed ---
 PASS  it finds learner
@@ -5299,7 +5299,7 @@ PASS  every listed file is still dirty — a fixed one has left the list
       ---- end ----
 PASS  every listed file still exists
 
-      generic debt: 104 of 208 school files name one Academy, across 9 categories
+      generic debt: 104 of 209 school files name one Academy, across 9 categories
 
 --- 3. no age, grade or reading level is assumed in the platform ---
 PASS  no platform file hardcodes an age, grade or reading level
@@ -5535,7 +5535,7 @@ ALL CHECKS PASSED
 ===== verify-parses   (ACADEMY=lamar)
 =========================================================
 
-741/741 files parse
+743/743 files parse
 ALL CHECKS PASSED
 ----- RESULT: pass
 
@@ -6150,6 +6150,13 @@ PASS  the empty state tells her where to go
 42 passed, 0 failed
 
 ALL CHECKS PASSED
+----- RESULT: pass
+
+=========================================================
+===== verify-reflection-standard   (ACADEMY=lamar)
+=========================================================
+
+44 passed / 0 failed
 ----- RESULT: pass
 
 =========================================================
@@ -7932,7 +7939,7 @@ PASS  every declared slot is present, empty rather than missing
 
 --- 2. every platform module loads against it ---
 PASS  the sweep found the platform
-PASS  all 238 platform modules load
+PASS  all 239 platform modules load
 PASS  the .jsx transform ran
 
 --- 3. the exemptions are honest ---
@@ -8497,6 +8504,6 @@ ALL CHECKS PASSED
 =========================================================
 ===== SUMMARY   ACADEMY=lamar  MODE=all
 =========================================================
-passed : 106
+passed : 107
 failed : 3
 failing: verify-book-swap verify-content-interface verify-no-learner
