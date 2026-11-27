@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { hasSchoolStarted, schoolYearStartDate, getCurrentQuarter, quarterOpensOn } from '../../lib/schoolQuarter.js';
 import { isLessonOpen, subjectQuarterStatus } from '../../lib/quarterAvailability.js';
 import { parseDateStr } from '../../lib/scheduler.js';
+import { lessonMatchesQuery } from '../../lib/lessonSearch.js';
 import { QuietQuarterNote } from './QuietQuarterNote.jsx';
 import { StudyCycleTracker } from './StudyCycleTracker.jsx';
 import { academyContent } from '../../content/academyContent.js';
@@ -44,6 +46,33 @@ export function LessonRoster({
   // never listed them. See LESSON_TRACK_SUBJECTS in config/subjects.js.
   const activeSubjects = getLessonRosterSubjects();
 
+  /**
+   * SEARCH (Nov 26, 2026). Her words: "There is too much for him to search
+   * through." He has over two hundred browsable lessons across six subjects,
+   * and the only way to reach one was to scroll.
+   *
+   * DECLARED HERE, ABOVE THE `hasSchoolStarted` RETURN, BECAUSE IT MUST BE.
+   * A hook below an early return runs on some renders and not others, which
+   * React treats as a changed hook order and throws on. The early return sits
+   * a few lines down; this has to stay in front of it.
+   */
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const searching = q.length > 0;
+
+  /**
+   * Every term has to match, so "drag aerospace" narrows rather than widens —
+   * the behaviour everyone already expects from a search box.
+   *
+   * The haystack deliberately includes the quarter and the subject's label as
+   * well as the title and theme, so "Q2" lists a quarter and "social studies"
+   * lists a subject. A twelve-year-old looking for the lesson his mother just
+   * named will type a word from its title; the rest is for when he cannot
+   * remember it.
+   */
+  const matchesQuery = (lesson) =>
+    lessonMatchesQuery(lesson, query, [subjectCardLabel(lesson.subject), SUBJECT_LABELS[lesson.subject]]);
+
   if (!hasSchoolStarted()) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
@@ -61,8 +90,11 @@ export function LessonRoster({
   }
 
   const bySubject = {};
+  let matchCount = 0;
   for (const lesson of allLessons) {
     if (!activeSubjects.includes(lesson.subject)) continue; // archived subjects: Khan Academy owns this now, not browsable here
+    if (!matchesQuery(lesson)) continue;
+    matchCount += 1;
     bySubject[lesson.subject] ??= [];
     bySubject[lesson.subject].push(lesson);
   }
@@ -70,6 +102,52 @@ export function LessonRoster({
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6">
       <p className="text-xs font-display uppercase tracking-widest text-ink-500">Lesson Roster</p>
+
+      <div className="space-y-1.5">
+        <div className="relative">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search lessons by name, topic, subject or quarter"
+            placeholder="Search lessons — try &quot;drag&quot;, &quot;genealogy&quot; or &quot;Q2&quot;"
+            className="w-full rounded-lg border border-space-600 bg-space-900 px-4 py-2.5 pr-20 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
+          />
+          {searching && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 font-display text-xs text-ink-400 transition hover:text-signal-cyan"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        {searching && (
+          <p className="text-xs text-ink-500">
+            {matchCount === 0
+              ? 'No lessons match that.'
+              : `${matchCount} lesson${matchCount === 1 ? '' : 's'} match “${query.trim()}”`}
+          </p>
+        )}
+      </div>
+
+      {searching && matchCount === 0 && (
+        <div className="rounded-xl border border-space-700 bg-space-800 p-6 text-center shadow-panel">
+          <p className="font-display text-sm font-700 text-ink-100">Nothing found</p>
+          <p className="mt-2 text-sm text-ink-300">
+            Try part of the lesson name, a subject like “aerospace”, or a quarter like “Q2”.
+          </p>
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            className="mt-3 rounded-lg bg-signal-cyan px-3 py-1.5 font-display text-sm font-700 text-space-950 transition hover:brightness-110"
+          >
+            Show every lesson
+          </button>
+        </div>
+      )}
+
       {Object.entries(bySubject).map(([subject, lessons]) => (
         <div key={subject} className="space-y-3">
           <h3 className="font-display text-sm font-700 uppercase tracking-wide text-signal-cyan">
@@ -77,7 +155,7 @@ export function LessonRoster({
           </h3>
           {/* "Nothing here this quarter" and "this is broken" looked identical
               on this screen for two days. Now it says which. */}
-          {journalFor(subject) && onOpenJournal && (
+          {!searching && journalFor(subject) && onOpenJournal && (
             /* The parent's own better idea: one booklet per subject, printed
                once at the start of a unit, instead of a sheet every morning. */
             <button
@@ -91,6 +169,7 @@ export function LessonRoster({
               — one booklet for the whole {subject === 'gardening' ? 'season' : 'year'}, printed once
             </button>
           )}
+          {!searching && (
           <QuietQuarterNote
             subject={subject}
             status={subjectQuarterStatus(subject, {
@@ -99,6 +178,7 @@ export function LessonRoster({
               currentBatchLabel: getCurrentQuarter().batchLabel
             })}
           />
+          )}
           {lessons.map((lesson, lessonIndex) => {
             const progress = lessonProgress[lesson.id];
             // Black STEM & Aerospace Trailblazers (PROJECT_PLAN.md Part 4):
