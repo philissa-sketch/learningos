@@ -2082,6 +2082,107 @@ export const useAppStore = create((set, get) => ({
       messageRows
     } = loaded;
 
+    /**
+     * ====================================================================
+     * THE AUGUST DUPLICATES (added Nov 26, 2026)
+     * ====================================================================
+     *
+     * Her database holds 2,074 field-trip rows across 21 real destinations,
+     * and 206 reward rows across 34 real rewards. One destination has 138
+     * copies.
+     *
+     * WHEN IT HAPPENED, AND WHY THIS IS NOT A BOOT BUG. Every duplicate was
+     * created on three days: Aug 7, Aug 12 and Aug 24, 2026. Nothing since —
+     * three months and about sixty school days of daily boots have added
+     * none, and no row has been rewritten since Oct 27. The v3 to v4 seed
+     * migrations ran before the `syncId` merge key landed, and the copies
+     * carry the fingerprints of all three key schemes that collided:
+     * `destination|date`, `ft::slug`, and raw UUIDs.
+     *
+     * The seed gates in this file already hold — `defaultFieldTripsSeedVersion`
+     * is stamped in meta and `saveMeta` persists it. So this is a cleanup of
+     * old damage, not a fix for ongoing damage.
+     *
+     * ---- WHY IT IS CONVERGENT AND NOT VERSION-STAMPED ----
+     *
+     * A stamped one-shot is what the August seeders were, and a stamp that
+     * writes before the work is confirmed is how damage became unrecoverable.
+     * This pass instead asks the only question that matters — are there
+     * duplicates right now? — and when the answer is no it writes nothing and
+     * costs one grouping scan over about thirty rows. It can run every boot
+     * forever and converge to a no-op, which a stamp cannot promise.
+     *
+     * ---- WHY SOFT DELETE ----
+     *
+     * `deleteFieldTripRecord` and `deleteRewardRecord` tombstone rather than
+     * remove, and that is load-bearing here, not incidental:
+     *
+     *   - the import merge keeps the row with the newer `updatedAt`, so a
+     *     tombstone BEATS the stale copy on the other computer. A hard delete
+     *     would be silently resurrected on the next file trade, because his
+     *     duplicates carry syncIds this machine would no longer recognise;
+     *   - both seeders match on `destination` / `name` against every loaded
+     *     row, tombstones included, so neither re-adds what this pass retired;
+     *   - every reader filters `deletedAt`, so they leave his screen and her
+     *     records either way.
+     *
+     * ---- WHAT IS NEVER TOUCHED ----
+     *
+     * A completed or missed trip, and anything already tombstoned. The five
+     * completed trips are real record that the Georgia compliance packet
+     * reads. The lowest `id` in each group survives: it is the first copy
+     * written, and the one any numeric reference elsewhere is likeliest to
+     * point at.
+     */
+    const retireDuplicates = async (rows, keyOf, isProtected, removeRecord) => {
+      const live = rows.filter((r) => !r.deletedAt && !isProtected(r));
+      const keep = new Map();
+      const doomed = [];
+      for (const row of live) {
+        const key = keyOf(row);
+        if (key === null || key === undefined) continue; // unidentifiable — never guess
+        const held = keep.get(key);
+        if (!held) {
+          keep.set(key, row);
+          continue;
+        }
+        if ((row.id ?? Infinity) < (held.id ?? Infinity)) {
+          keep.set(key, row);
+          doomed.push(held);
+        } else {
+          doomed.push(row);
+        }
+      }
+      for (const row of doomed) {
+        await removeRecord(row.id);
+        // Mirror onto the in-memory row so every later reader in this hydrate
+        // sees the same thing the database now holds.
+        const stamp = new Date().toISOString();
+        row.deletedAt = stamp;
+        row.updatedAt = stamp;
+      }
+      return doomed.length;
+    };
+
+    const retiredTrips = await retireDuplicates(
+      fieldTripRows,
+      (t) => (t.destination ? `${t.destination}|${t.date || ''}` : null),
+      (t) => t.status === 'completed' || t.status === 'missed',
+      deleteFieldTripRecord
+    );
+    const retiredRewards = await retireDuplicates(
+      rewardRows,
+      (r) => (r.catalogId ? `${r.kind || ''}|${r.catalogId}` : null),
+      () => false,
+      deleteRewardRecord
+    );
+    if (retiredTrips || retiredRewards) {
+      console.info(
+        `[LearningOS] Retired duplicate rows — field trips: ${retiredTrips}, rewards: ${retiredRewards}. ` +
+          'One-off cleanup of the August 2026 seed collision; this pass does nothing once the data is clean.'
+      );
+    }
+
     const peDailyLog = {};
     for (const row of peDailyLogRows) {
       peDailyLog[row.date] = {

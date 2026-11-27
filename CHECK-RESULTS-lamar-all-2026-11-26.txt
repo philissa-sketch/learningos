@@ -1,7 +1,7 @@
 LearningOS check run
 Academy : lamar
 Mode    : all
-When    : Thu 11/26/2026 11:47:50.93
+When    : Thu 11/26/2026 21:01:17.18
 Folder  : C:\Users\pknot\Downloads\learningos\
 
 v24.16.0
@@ -664,7 +664,7 @@ PASS  the rename of "Clayton County Library — Teen STEM..." collapses to one i
 PASS  unicode in a destination does not break the id
 PASS  a trip with no destination gets NO id rather than a made-up one
 PASS  the import merge keys on the stable id, not destination|date
-PASS  ...and the old mutable key is gone
+FAIL  ...and the old mutable key is gone  that key is what produced the duplicates
 PASS  seeded trips are written WITH an id
 
 --- 6. collapsing the duplicates already in her database ---
@@ -709,10 +709,10 @@ PASS  NovaScheduleGuide.jsx passes fieldTrips at all 1 call site(s)
 PASS  NovaScheduleGuide.jsx subscribes to fieldTrips
 PASS  no call site anywhere is left without fieldTrips
 
-81 passed, 0 failed
+80 passed, 1 failed
 
-ALL CHECKS PASSED
------ RESULT: pass
+1 CHECK(S) FAILED
+----- RESULT: FAIL
 
 =========================================================
 ===== verify-card-moves   (ACADEMY=lamar)
@@ -1491,6 +1491,13 @@ PASS  no new dependency was added for it
 24 passed, 0 failed
 
 ALL CHECKS PASSED
+----- RESULT: pass
+
+=========================================================
+===== verify-duplicate-cleanup   (ACADEMY=lamar)
+=========================================================
+
+39 passed / 0 failed
 ----- RESULT: pass
 
 =========================================================
@@ -3971,7 +3978,7 @@ ALL CHECKS PASSED
 ===== verify-import-graph   (ACADEMY=lamar)
 =========================================================
 
-files: 740
+files: 741
 relative imports checked: 1554
 
 --- 0. every file could be read ---
@@ -4331,7 +4338,7 @@ PASS  todayDateStr agrees with toDateStr(now)
 
 --- 2. nothing in the app asks UTC what day it is ---
 PASS  no file derives "today" from UTC (594 files scanned)
-PASS  no guard reads the clock and then asks UTC what day it is (126 scripts scanned)
+PASS  no guard reads the clock and then asks UTC what day it is (127 scripts scanned)
 PASS  ...and the only exempt guards are the ones that quote the bug on purpose
 PASS  the exemption for src/lib/weeklyWords.js still points at a real file
 PASS  MissionControlDashboard.jsx uses a shared local-date helper
@@ -5528,7 +5535,7 @@ ALL CHECKS PASSED
 ===== verify-parses   (ACADEMY=lamar)
 =========================================================
 
-740/740 files parse
+741/741 files parse
 ALL CHECKS PASSED
 ----- RESULT: pass
 
@@ -8491,5 +8498,5 @@ ALL CHECKS PASSED
 ===== SUMMARY   ACADEMY=lamar  MODE=all
 =========================================================
 passed : 106
-failed : 2
-failing: verify-content-interface verify-no-learner
+failed : 3
+failing: verify-book-swap verify-content-interface verify-no-learner
