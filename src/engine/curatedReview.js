@@ -4,8 +4,8 @@
 // WHY THIS EXISTS. `reviewSchedule` has worked since August, but only for
 // daily-practice generators: `recordLessonResult` writes a schedule row for
 // any answer carrying a `templateId`, and curated lesson questions have never
-// carried one. Aerospace, Technology, Social Studies and PE are the four
-// ACTIVE subjects taught by Mission Control's own lessons, and not one of
+// carried one. The subjects taught by curated lessons are the ones
+// ACTIVE subjects taught by the school's own curated lessons, and not one of
 // them has ever scheduled a single review.
 //
 // The Nov 23 export proved it: 50 school days of daily use, `reviewSchedule`

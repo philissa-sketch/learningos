@@ -2084,68 +2084,61 @@ export const useAppStore = create((set, get) => ({
 
     /**
      * ====================================================================
-     * THE AUGUST DUPLICATES (added Nov 26, 2026)
+     * DUPLICATE REWARD ROWS (added Nov 26, 2026)
      * ====================================================================
      *
-     * Her database holds 2,074 field-trip rows across 21 real destinations,
-     * and 206 reward rows across 34 real rewards. One destination has 138
-     * copies.
+     * 206 reward rows across 34 real rewards — seven copies of some. Every one
+     * was created on four days in August 2026 and nothing since: three months
+     * of daily boots have added none, and no reward row has been rewritten
+     * since Aug 24. This is old damage, not a leak.
      *
-     * WHEN IT HAPPENED, AND WHY THIS IS NOT A BOOT BUG. Every duplicate was
-     * created on three days: Aug 7, Aug 12 and Aug 24, 2026. Nothing since —
-     * three months and about sixty school days of daily boots have added
-     * none, and no row has been rewritten since Oct 27. The v3 to v4 seed
-     * migrations ran before the `syncId` merge key landed, and the copies
-     * carry the fingerprints of all three key schemes that collided:
-     * `destination|date`, `ft::slug`, and raw UUIDs.
+     * ---- WHY THIS DOES NOT TOUCH FIELD TRIPS ----
      *
-     * The seed gates in this file already hold — `defaultFieldTripsSeedVersion`
-     * is stamped in meta and `saveMeta` persists it. So this is a cleanup of
-     * old damage, not a fix for ongoing damage.
+     * It was written to, and should not have been. `planFieldTripDedupe` has
+     * handled them since Sept 6 — it runs further down this same function, it
+     * ranks copies by `fieldTripKeepScore` so the row carrying real work wins
+     * rather than merely the oldest, and it keys on `fieldTripSyncId`, which
+     * resolves the rename map. A second implementation here keyed on
+     * `destination|date`, which is the mutable key that CAUSED the original
+     * duplicates and which `verify-book-swap` exists to keep out of this file.
      *
-     * ---- WHY IT IS CONVERGENT AND NOT VERSION-STAMPED ----
+     * The guard caught it. Rewards are the real gap: there is no
+     * `planRewardDedupe`, and nothing has ever cleaned that table.
      *
-     * A stamped one-shot is what the August seeders were, and a stamp that
-     * writes before the work is confirmed is how damage became unrecoverable.
-     * This pass instead asks the only question that matters — are there
-     * duplicates right now? — and when the answer is no it writes nothing and
-     * costs one grouping scan over about thirty rows. It can run every boot
-     * forever and converge to a no-op, which a stamp cannot promise.
+     * ---- CONVERGENT, NOT VERSION-STAMPED ----
+     *
+     * A stamped one-shot is what the August seeders were, and a stamp written
+     * before the work is confirmed is how that damage became unrecoverable.
+     * This asks the only question that matters — are there duplicates now? —
+     * and writes nothing when the answer is no, at the cost of one grouping
+     * scan over about thirty rows.
      *
      * ---- WHY SOFT DELETE ----
      *
-     * `deleteFieldTripRecord` and `deleteRewardRecord` tombstone rather than
-     * remove, and that is load-bearing here, not incidental:
+     * `deleteRewardRecord` tombstones rather than removes, and that is
+     * load-bearing: the import merge keeps the newer `updatedAt`, so a
+     * tombstone beats the stale copy on the other computer. A hard delete
+     * would be resurrected on the next file trade. The seeder also matches
+     * against every loaded row, tombstones included, so it cannot re-add what
+     * this retired, and every reader filters `deletedAt`.
      *
-     *   - the import merge keeps the row with the newer `updatedAt`, so a
-     *     tombstone BEATS the stale copy on the other computer. A hard delete
-     *     would be silently resurrected on the next file trade, because his
-     *     duplicates carry syncIds this machine would no longer recognise;
-     *   - both seeders match on `destination` / `name` against every loaded
-     *     row, tombstones included, so neither re-adds what this pass retired;
-     *   - every reader filters `deletedAt`, so they leave his screen and her
-     *     records either way.
-     *
-     * ---- WHAT IS NEVER TOUCHED ----
-     *
-     * A completed or missed trip, and anything already tombstoned. The five
-     * completed trips are real record that the Georgia compliance packet
-     * reads. The lowest `id` in each group survives: it is the first copy
-     * written, and the one any numeric reference elsewhere is likeliest to
-     * point at.
+     * A reward with no `catalogId` is one she made herself: unidentifiable,
+     * and so never touched.
      */
-    const retireDuplicates = async (rows, keyOf, isProtected, removeRecord) => {
-      const live = rows.filter((r) => !r.deletedAt && !isProtected(r));
+    const retireDuplicateRewards = async () => {
+      const live = rewardRows.filter((r) => !r.deletedAt);
       const keep = new Map();
       const doomed = [];
       for (const row of live) {
-        const key = keyOf(row);
-        if (key === null || key === undefined) continue; // unidentifiable — never guess
+        if (!row.catalogId) continue; // hers, hand-made — never guess at an identity
+        const key = `${row.kind || ''}|${row.catalogId}`;
         const held = keep.get(key);
         if (!held) {
           keep.set(key, row);
           continue;
         }
+        // Lowest id wins: the first copy written, and the one any numeric
+        // reference elsewhere is likeliest to point at.
         if ((row.id ?? Infinity) < (held.id ?? Infinity)) {
           keep.set(key, row);
           doomed.push(held);
@@ -2154,9 +2147,7 @@ export const useAppStore = create((set, get) => ({
         }
       }
       for (const row of doomed) {
-        await removeRecord(row.id);
-        // Mirror onto the in-memory row so every later reader in this hydrate
-        // sees the same thing the database now holds.
+        await deleteRewardRecord(row.id);
         const stamp = new Date().toISOString();
         row.deletedAt = stamp;
         row.updatedAt = stamp;
@@ -2164,22 +2155,11 @@ export const useAppStore = create((set, get) => ({
       return doomed.length;
     };
 
-    const retiredTrips = await retireDuplicates(
-      fieldTripRows,
-      (t) => (t.destination ? `${t.destination}|${t.date || ''}` : null),
-      (t) => t.status === 'completed' || t.status === 'missed',
-      deleteFieldTripRecord
-    );
-    const retiredRewards = await retireDuplicates(
-      rewardRows,
-      (r) => (r.catalogId ? `${r.kind || ''}|${r.catalogId}` : null),
-      () => false,
-      deleteRewardRecord
-    );
-    if (retiredTrips || retiredRewards) {
+    const retiredRewards = await retireDuplicateRewards();
+    if (retiredRewards) {
       console.info(
-        `[LearningOS] Retired duplicate rows — field trips: ${retiredTrips}, rewards: ${retiredRewards}. ` +
-          'One-off cleanup of the August 2026 seed collision; this pass does nothing once the data is clean.'
+        `[LearningOS] Retired ${retiredRewards} duplicate reward rows — a one-off cleanup of the ` +
+          'August 2026 seed collision. This pass does nothing once the data is clean.'
       );
     }
 

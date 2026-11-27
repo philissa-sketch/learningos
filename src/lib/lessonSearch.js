@@ -24,7 +24,7 @@
 export function lessonSearchHaystack(lesson, labels = []) {
   // `subject` is included as well as the labels so this module is useful
   // without an Academy loaded — a guard can search the raw catalogue, and
-  // "aerospace" works even where no label was supplied.
+  // a subject id works even where no label was supplied.
   return [lesson?.title, lesson?.theme, lesson?.quarter, lesson?.subject, ...labels]
     .filter(Boolean)
     .join(' ')
@@ -32,7 +32,7 @@ export function lessonSearchHaystack(lesson, labels = []) {
 }
 
 /**
- * EVERY term must match, so "drag aerospace" narrows rather than widens —
+ * EVERY term must match, so "drag wings" narrows rather than widens —
  * the behaviour everyone already expects from a search box, and the opposite
  * of what a naive substring test on the whole phrase would do.
  *
