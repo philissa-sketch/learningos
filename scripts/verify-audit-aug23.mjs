@@ -555,9 +555,42 @@ console.log('\n--- O-2: the 12:30 block has grammar again, and it credits 60 min
   const plan = (storeSrc.match(/const GRAMMAR_LADDER_SPEC = \[[\s\S]*?\];/) || [''])[0];
   ok('the grammar ladder is the seed plan', plan.length > 0,
     'GRAMMAR_LADDER_SPEC not found in useAppStore');
-  for (const q of ['Q2 2026-2027', 'Q3 2026-2027', 'Q4 2026-2027']) {
-    ok(`${q} is given grammar of its own`, plan.includes(q),
-      'this is the quarter range that had none at all');
+  /**
+   * ---- THIS AUDIT ITEM AND A LATER DECISION, BOTH KEPT ----
+   *
+   * Aug 23 found grammar stopping after Q1 and nothing after it. The fix
+   * spread grammar across Q2, Q3 and Q4, and this check held that.
+   *
+   * Nov 27 the parent dropped the redundant 5th-6th pass and moved the 7th-8th
+   * course whole into Q2 — "remove grammar 5th and 6th, add the 7th and 8th in
+   * its place." So Khan grammar units now end with Q2, which looks like this
+   * audit item coming back.
+   *
+   * It is not, and the reason is checked below rather than asserted in prose.
+   * The audit item was about a HOLE: two quarters of the year with no language
+   * instruction in them. The daily writing ladder fills it — 172 drills across
+   * 43 weeks, and weeks 28 to 43 are active voice, concision, sentence
+   * variety, word choice, quoting and paraphrasing, and proofreading. That is
+   * the same Language domain, applied, running past the end of Q4.
+   *
+   * So what this check now holds is the thing that actually mattered: grammar
+   * reaches past Q1, AND no stretch of the year is left without the language
+   * strand in it.
+   */
+  ok('grammar reaches past Q1', plan.includes('Q2 2026-2027'),
+    'this is the quarter range that had none at all');
+  {
+    const dw = await import(moduleUrl(`src/academies/${academyUnderTest}/content.js`));
+    const drills = dw.writing?.dailyDrills || [];
+    const weeks = new Set(drills.map((d) => d.week).filter(Boolean));
+    const lastWeek = Math.max(0, ...weeks);
+    ok('the daily language ladder runs to the end of the year',
+      lastWeek >= 40 && drills.length >= 160,
+      `${drills.length} drills across ${weeks.size} weeks, last week ${lastWeek}`);
+    const late = drills.filter((d) => d.week >= 28).map((d) => String(d.skill || ''));
+    ok('...and the quarters grammar no longer occupies still teach the language strand',
+      late.length >= 40 && late.some((sk) => /voice|concision|sentence|word-choice|proofread/i.test(sk)),
+      `weeks 28+ carry ${late.length} drills`);
   }
   ok('...and the rows are seeded by URL, which cannot drift',
     /a\.khanAcademyUrl === target\.khanAcademyUrl/.test(storeSrc),

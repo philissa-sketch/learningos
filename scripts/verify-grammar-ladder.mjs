@@ -115,20 +115,51 @@ const specSrc = (storeSrc.match(/const GRAMMAR_LADDER_SPEC = (\[[\s\S]*?\n    \]
 ok('GRAMMAR_LADDER_SPEC is present in the shipped store', Boolean(specSrc));
 const SPEC = specSrc ? eval(specSrc) : [];
 
+/**
+ * ---- ONE PASS, NOT THREE. (Nov 27, 2026.) ----
+ *
+ * This section asserted a four-rung climb: general, then 5th-6th, then 7th-8th
+ * across two quarters. The parent dropped the middle rung — "so we can remove
+ * grammar 5th and 6th, add the 7th and 8th in its place."
+ *
+ * The reason the old shape held was written right here: "grammar is his
+ * weakest IXL strand at 440-500; a strand that is behind climbs one band at a
+ * time." That justification is gone, and not because anyone changed their mind
+ * about climbing one band at a time — IXL IS CANCELLED, so the 440-500
+ * placement can never refresh. It was the one rung in the year resting on a
+ * measurement that no longer exists.
+ *
+ * What replaced it is evidence of the same kind, from the work he has actually
+ * done: eight A+ and two A- on those nine topics in the general course. The
+ * two courses carry IDENTICAL unit titles, asserted in section 1 below, so the
+ * dropped rung was the same nine topics a second time at a LOWER level.
+ *
+ * The course data is untouched — g56 still exists, and section 6's matchers
+ * must still refuse its URLs. Only its placement is retired.
+ */
 const expectedLadder = [
   ['Q1 2026-2027', 'general'],
-  ['Q2 2026-2027', 'g56'],
-  ['Q3 2026-2027', 'g78'],
-  ['Q4 2026-2027', 'g78']
+  ['Q2 2026-2027', 'g78']
 ];
 for (const [label, courseId] of expectedLadder) {
   const rung = SPEC.find((r) => r.batchLabel === label);
   ok(`${label} teaches the ${courseId} course`, rung && rung.courseId === courseId,
     rung ? rung.courseId : 'no rung for this quarter');
 }
-ok('the ladder does not skip a rung — no quarter jumps from 5th to 7th-8th',
-  SPEC.findIndex((r) => r.courseId === 'g56') < SPEC.findIndex((r) => r.courseId === 'g78'),
-  'grammar is his weakest IXL strand at 440-500; a strand that is behind climbs one band at a time');
+ok('grammar is ONE pass now — two rungs, no more', SPEC.length === 2, String(SPEC.length));
+for (const label of ['Q3 2026-2027', 'Q4 2026-2027']) {
+  ok(`${label} carries no grammar`, !SPEC.some((r) => r.batchLabel === label),
+    'the quarters the dropped pass used to occupy are free');
+}
+ok('the dropped course is placed nowhere', !SPEC.some((r) => r.courseId === 'g56'));
+ok('...and is named as retired, so its rows leave his board too',
+  /RETIRED_GRAMMAR_COURSE_IDS = \['g56'\]/.test(storeSrc),
+  'dropping a course from the spec stops it being SEEDED and does nothing about the rows already there');
+ok('the surviving pass is at the HIGHER level, not the lower one',
+  SPEC.some((r) => r.courseId === 'g78' && r.gradeLevel === '7th-8th'),
+  'the point of the change was to stop repeating nine topics he had already mastered');
+ok('and it carries all nine of its units in one rung',
+  (SPEC.find((r) => r.courseId === 'g78') || {}).unitIndexes?.length === 9);
 
 // ===========================================================================
 console.log('\n--- 3. the rows the ladder actually produces ---');
@@ -163,11 +194,14 @@ ok('every row has a unique URL', new Set(rows.map((r) => r.url)).size === rows.l
   'two rows on one URL is the same unit graded twice');
 ok('every row has a unique title', new Set(rows.map((r) => r.title)).size === rows.length);
 
-for (const id of ['g56', 'g78']) {
-  const placed = rows.filter((r) => r.courseId === id && !r.isCourseChallenge);
-  ok(`all nine ${id} units are placed, none dropped and none twice`,
+{
+  const placed = rows.filter((r) => r.courseId === 'g78' && !r.isCourseChallenge);
+  ok('all nine g78 units are placed, none dropped and none twice',
     placed.length === 9 && new Set(placed.map((r) => r.url)).size === 9,
     String(placed.length));
+  ok('and no g56 unit is placed at all',
+    rows.every((r) => r.courseId !== 'g56'),
+    'its data survives for the matchers; its placement does not');
 }
 
 /**
@@ -184,15 +218,23 @@ ok('NOTHING but the general course reaches Q1',
 // Quarter lengths, from the same place the pacing model reads them.
 const WEEKS = { 'Q2 2026-2027': 7, 'Q3 2026-2027': 11, 'Q4 2026-2027': 7 };
 const unitsIn = (label) => rows.filter((r) => r.batchLabel === label && !r.isCourseChallenge).length;
-ok('the longest quarter carries at least as many units as the shortest',
-  unitsIn('Q3 2026-2027') >= unitsIn('Q4 2026-2027'),
-  `Q3 ${unitsIn('Q3 2026-2027')} units in ${WEEKS['Q3 2026-2027']} weeks vs Q4 ${unitsIn('Q4 2026-2027')} in ${WEEKS['Q4 2026-2027']}`);
+/**
+ * The load comparison this used to make — Q3 against Q4 — compared two
+ * quarters that no longer carry any grammar. All nine units now sit in Q2, so
+ * the question worth asking is whether that quarter can hold them.
+ */
+ok('the one grammar quarter can hold the units it was given',
+  unitsIn('Q2 2026-2027') <= WEEKS['Q2 2026-2027'] + 2,
+  `Q2 ${unitsIn('Q2 2026-2027')} units in ${WEEKS['Q2 2026-2027']} weeks — grammar is one block of the day, not the whole of it`);
 
 // ===========================================================================
 console.log('\n--- 4. every challenge is graded as a challenge ---');
 // ===========================================================================
 const challenges = rows.filter((r) => r.isCourseChallenge);
-ok('all three course challenges have a row', challenges.length === 3, String(challenges.length));
+ok('both surviving course challenges have a row', challenges.length === 2, String(challenges.length));
+ok('...and the dropped course contributes none',
+  !challenges.some((r) => r.url.includes('x90cef5375e9bcad6')),
+  'a challenge for a course he is no longer taught is a test with nothing behind it');
 ok('...including the general course, which he has already started',
   challenges.some((r) => r.url.includes('/humanities/grammar/test/')),
   'that test reached no grade and appeared on no record until Aug 28');
@@ -398,11 +440,40 @@ ok('the general course challenge now has a row, flagged, at the end of Q1',
   q1rows.some((a) => a.isCourseChallenge === true && a.sequenceInQuarter === 97
     && (a.khanAcademyUrl || '').includes('/humanities/grammar/test/')),
   'the test he is sitting right now reached no grade before this');
-ok('the 5-6 course lands in Q2, all nine units plus its challenge',
-  db.filter((a) => a.batchLabel === 'Q2 2026-2027' && /5th-and-6th-grade-grammar/.test(a.khanAcademyUrl || '')).length === 10);
-ok('the 7-8 course splits 6 units into Q3 and 3 plus its challenge into Q4',
-  db.filter((a) => a.batchLabel === 'Q3 2026-2027' && /7th-and-8th-grade-grammar/.test(a.khanAcademyUrl || '')).length === 6 &&
-  db.filter((a) => a.batchLabel === 'Q4 2026-2027' && /7th-and-8th-grade-grammar/.test(a.khanAcademyUrl || '')).length === 4);
+/**
+ * Nov 27, 2026 — the shape these two assert is the one the parent replaced.
+ * They ran the REAL repair, which is why they are the right place to prove
+ * the new shape rather than the spec alone: the spec says what should be
+ * seeded, this says what the database ends up holding.
+ */
+ok('the dropped 5-6 course is nowhere in the database',
+  !db.some((a) => /5th-and-6th-grade-grammar/.test(a.khanAcademyUrl || '')),
+  db.filter((a) => /5th-and-6th-grade-grammar/.test(a.khanAcademyUrl || '')).map((a) => a.skillTitle).join(', '));
+ok('the 7-8 course lands whole in Q2 — all nine units plus its challenge',
+  db.filter((a) => a.batchLabel === 'Q2 2026-2027' && /7th-and-8th-grade-grammar/.test(a.khanAcademyUrl || '')).length === 10,
+  String(db.filter((a) => /7th-and-8th-grade-grammar/.test(a.khanAcademyUrl || '')).map((a) => a.batchLabel)));
+for (const label of ['Q3 2026-2027', 'Q4 2026-2027']) {
+  ok(`...and ${label} is left with no grammar`,
+    !db.some((a) => a.batchLabel === label && /grade-grammar|humanities\/grammar/.test(a.khanAcademyUrl || '')));
+}
+/**
+ * And every grammar row is marked as grammar, whatever path seeded it. This is
+ * what keeps a test in one strand of this subject from gating the other — see
+ * the strand section in lib/gradeLadder.js. The foundations rows matter most
+ * here: ten of them are titled "Parts of speech: the noun" and the like, with
+ * the word grammar nowhere in them, so only an address match finds them.
+ */
+{
+  const gram = db.filter((a) => /grade-grammar|humanities\/grammar/.test(a.khanAcademyUrl || ''));
+  ok('every grammar row carries the grammar strand',
+    gram.length > 0 && gram.every((a) => a.strand === 'grammar'),
+    `${gram.filter((a) => a.strand !== 'grammar').length} of ${gram.length} unmarked`);
+  ok('...including the foundations rows, whose titles never say "grammar"',
+    gram.some((a) => a.strand === 'grammar' && !/grammar/i.test(a.skillTitle || '')),
+    'a title match would have missed exactly the rows carrying his passed challenge');
+  ok('and no row outside grammar was marked',
+    db.filter((a) => a.strand === 'grammar').length === gram.length);
+}
 ok('the stale re-seed duplicate is gone', deleted.length === 1);
 
 const graded = db.filter((a) => a.completed);

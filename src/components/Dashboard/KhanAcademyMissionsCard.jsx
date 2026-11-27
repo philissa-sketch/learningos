@@ -3,7 +3,7 @@ import { useAppStore } from '../../store/useAppStore.js';
 import { getCurrentQuarter, isQuarterlyBatchLabel, isCalendarYearBatchLabel, hasSchoolStarted, schoolYearStartDate } from '../../lib/schoolQuarter.js';
 import { academyContent } from '../../content/academyContent.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
-import { ladderState, rowIsLocked, ladderSummary } from '../../lib/gradeLadder.js';
+import { ladderStatesByStrand, rowIsLockedByStrand, ladderSummary, strandOf } from '../../lib/gradeLadder.js';
 
 const { khanGrammarUnitForUrl = () => null, scienceCourseForUrl = () => null } = academyContent().khanSequences;
 // Read at call time, not at import: these look the answer up in the school
@@ -192,13 +192,25 @@ export function KhanSubjectGroup({ subject, lessons }) {
    * behind it move. The array does change, so this stays live.
    */
   const allRows = useAppStore((s) => s.khanAcademyAssignments);
-  const ladder = useMemo(
-    () => ladderState((allRows || []).filter((r) => r.subject === subject)),
+  /**
+   * ---- ONE LADDER PER STRAND (Nov 27, 2026) ----
+   *
+   * This subject runs two strands at two different times of day, and on a
+   * single ladder they gated each other: an unsat 7th-grade READING exam shut
+   * the grammar work, while the grammar challenge he had already passed —
+   * the gate meant to open it — opened nothing. Nine rows reachable instead
+   * of eighteen. Every other subject has one strand and is unaffected.
+   */
+  const ladders = useMemo(
+    () => ladderStatesByStrand((allRows || []).filter((r) => r.subject === subject)),
     [allRows, subject]
   );
-  const shut = sorted.filter((l) => rowIsLocked(ladder, l));
-  const openRows = sorted.filter((l) => !rowIsLocked(ladder, l));
-  const gate = shut.length > 0 ? ladderSummary(ladder) : null;
+  const shut = sorted.filter((l) => rowIsLockedByStrand(ladders, l));
+  const openRows = sorted.filter((l) => !rowIsLockedByStrand(ladders, l));
+  // The door speaks for the strand that is actually shut, so the test it names
+  // is one that would open these rows rather than a different strand's.
+  const shutStrand = shut.length > 0 ? strandOf(shut[0]) : null;
+  const gate = shutStrand !== null ? ladderSummary(ladders.get(shutStrand)) : null;
 
   /**
    * ---- THE KEY HAS TO BE ON THE SCREEN, NOT JUST IN THE SENTENCE ----
@@ -216,12 +228,15 @@ export function KhanSubjectGroup({ subject, lessons }) {
    */
   const gateKey = useMemo(() => {
     if (!gate?.blockedBy) return null;
-    const here = sorted.find((l) => l.isCourseChallenge && l.gradeLevel === gate.blockedBy);
+    const here = sorted.find(
+      (l) => l.isCourseChallenge && l.gradeLevel === gate.blockedBy && strandOf(l) === shutStrand
+    );
     if (here) return null; // already on this quarter's board
     return (allRows || []).find(
       (r) => r.subject === subject && r.isCourseChallenge && r.gradeLevel === gate.blockedBy
+        && strandOf(r) === shutStrand
     ) || null;
-  }, [allRows, subject, sorted, gate?.blockedBy]);
+  }, [allRows, subject, sorted, gate?.blockedBy, shutStrand]);
 
   // Never offered from behind a shut door, and never the door's own key: the
   // course challenge stays reachable so there is always a way forward.

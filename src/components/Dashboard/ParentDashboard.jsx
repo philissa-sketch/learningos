@@ -4,6 +4,7 @@ import { useAppStore, totalMasteredCount, khanStrandFor } from '../../store/useA
 import { XP_PER_COIN, XP_PER_CREDIT, CREDIT_AUTO_APPROVE_MAX } from '../../lib/economy.js';
 import { CurrencyControlsSection } from './CurrencyControlsSection.jsx';
 import { GradeLadderCard } from './GradeLadderCard.jsx';
+import { priorGradingsOf } from '../../lib/writingHistory.js';
 import { GRADE_SCALE_SUMMARY, gradeColor } from '../../lib/gradeScale.js';
 import { PercentGradeInput } from './GradeControls.jsx';
 import { groupByQuarter, getCurrentQuarter, quarterRank } from '../../lib/schoolQuarter.js';
@@ -2221,7 +2222,7 @@ function WritingEntryPhoto({ entry }) {
   );
 }
 
-function WritingEntryRow({ entry, promptTitle }) {
+function WritingEntryRow({ entry, allEntries = [], promptTitle }) {
   const gradeWritingEntryRubric = useAppStore((s) => s.gradeWritingEntryRubric);
   const [expanded, setExpanded] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -2229,6 +2230,12 @@ function WritingEntryRow({ entry, promptTitle }) {
   const [note, setNote] = useState(entry.gradeNote || '');
   const [saveMsg, setSaveMsg] = useState(null);
   const allScored = WRITING_RUBRIC.every((c) => scores[c.id]);
+  /**
+   * Whether these exact words have been graded before — see lib/writingHistory.js.
+   * Computed here rather than stored, so it stays true as entries are added and
+   * nothing has to be kept in step.
+   */
+  const priorGradings = priorGradingsOf(allEntries, entry);
 
   return (
     <div className="rounded-lg border border-space-700 bg-space-900 px-3 py-2 text-sm">
@@ -2263,6 +2270,45 @@ function WritingEntryRow({ entry, promptTitle }) {
               {entry.checkIssues > 0
                 ? `Saved with ${entry.checkIssues} check ${entry.checkIssues === 1 ? 'problem' : 'problems'} left unfixed`
                 : 'Passed the writing check'}
+            </p>
+          )}
+          {/*
+            ---- THESE EXACT WORDS HAVE BEEN GRADED BEFORE. (Nov 27, 2026.) ----
+
+            Four pieces in this record were submitted a second time, unchanged,
+            and every one scored higher. One had been marked down with the note
+            "Not your writings."; nine weeks later the identical text came back
+            and passed. Another followed "This isn't an experiment" with a B+
+            for the same words two days later.
+
+            Nothing was done wrong at the keyboard. This screen shows one entry
+            at a time and shows the entry alone, so a piece already seen and
+            rejected arrives looking new — the judgment made weeks ago is
+            nowhere on the page. This puts it there.
+
+            A FACT, NOT A VERDICT, exactly as the check-problem count above is.
+            A second submission of unchanged work and a duplicate copy of one
+            submission look identical from here, and only she knows which. So it
+            reports that the text matches and says nothing about why.
+
+            The rows are left alone. Widening the import key to merge them would
+            have let the later grade overwrite the earlier one, which is to say
+            it would have deleted the evidence.
+          */}
+          {priorGradings.length > 0 && (
+            <p className="mt-0.5 text-xs text-signal-amber">
+              Identical text was graded before —{' '}
+              {priorGradings
+                .map((p) => `${p.grade}${Number.isFinite(p.gradePercent) ? ` (${p.gradePercent}%)` : ''} on ${formatDateTime(p.completedAt)}`)
+                .join('; ')}
+              {priorGradings.some((p) => p.gradeNote) && (
+                <>
+                  {' · note: '}
+                  <span className="text-ink-300">
+                    {priorGradings.filter((p) => p.gradeNote).map((p) => `"${p.gradeNote}"`).join(' ')}
+                  </span>
+                </>
+              )}
             </p>
           )}
           <button
@@ -2434,7 +2480,7 @@ function WritingJournalReviewSection() {
           </p>
           <div className="mt-4 space-y-2">
             {sorted.map((entry) => (
-              <WritingEntryRow key={entry.id} entry={entry} promptTitle={promptTitleById[entry.promptId] || entry.promptId} />
+              <WritingEntryRow key={entry.id} entry={entry} allEntries={writingEntries} promptTitle={promptTitleById[entry.promptId] || entry.promptId} />
             ))}
           </div>
         </>

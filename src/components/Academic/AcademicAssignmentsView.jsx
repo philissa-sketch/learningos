@@ -43,6 +43,7 @@ export function AcademicAssignmentsView({ focusAssignmentId = null }) {
   const saveAssignmentReflection = useAppStore((s) => s.saveAssignmentReflection);
   const saveAssignmentWriting = useAppStore((s) => s.saveAssignmentWriting);
   const saveAssignmentPhoto = useAppStore((s) => s.saveAssignmentPhoto);
+  const saveAssignmentSources = useAppStore((s) => s.saveAssignmentSources);
 
   const currentQuarter = getCurrentQuarter().batchLabel;
   const quarters = orderedQuarters(academicAssignments);
@@ -122,6 +123,7 @@ export function AcademicAssignmentsView({ focusAssignmentId = null }) {
                   onSaveReflection={saveAssignmentReflection}
                   onSaveWriting={saveAssignmentWriting}
                   onSavePhoto={saveAssignmentPhoto}
+                  onSaveSources={saveAssignmentSources}
                 />
               ))}
             </div>
@@ -155,7 +157,7 @@ const START_CLASSES = {
   behind: 'text-signal-amber'
 };
 
-function AssignmentRow({ assignment, focused = false, onSetStatus, onToggleMilestone, onSaveReflection, onSaveWriting, onSavePhoto }) {
+function AssignmentRow({ assignment, focused = false, onSetStatus, onToggleMilestone, onSaveReflection, onSaveWriting, onSavePhoto, onSaveSources }) {
   /**
    * Scroll the assignment he was sent here for into view, and ring it.
    *
@@ -401,6 +403,7 @@ function AssignmentRow({ assignment, focused = false, onSetStatus, onToggleMiles
           format={format}
           steps={steps}
           onSave={onSaveWriting}
+          onSaveSources={onSaveSources}
           defaultOpen={focused}
         />
       )}

@@ -14,6 +14,7 @@
 // checkable, which are the two things a homeschool transcript rests on.
 // ---------------------------------------------------------------------------
 import fs from 'node:fs';
+import { khanGradeHarness, gradedUnit } from './lib/khan-grade-actions.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -98,7 +99,19 @@ console.log('\n--- 5. the fraction is kept, not just the percentage ---');
 
   const store = read('src/store/useAppStore.js');
   ok('the store writes gradeRaw beside gradePercent', /gradeRaw, grade, completed: true/.test(store));
-  ok('clearing a grade clears the fraction too', /gradePercent: null, gradeRaw: null/.test(store));
+  /**
+   * RUN, NOT GREPPED. (Nov 27, 2026.) This looked for the literal
+   * `gradePercent: null, gradeRaw: null` in the store. The callers that each
+   * held their own copy of those fields now read one shared definition, so the
+   * literal is gone and the behaviour is not — exactly the shape of check this
+   * repository has repeatedly recorded as testing the wrong thing.
+   */
+  {
+    const h = khanGradeHarness([gradedUnit({ gradeRaw: '9/11' })]);
+    await h.store.setKhanAcademyAssignmentPercent(1, '');
+    ok('clearing a grade clears the fraction too', h.row().gradeRaw === null,
+      'a percentage with a stale fraction beside it can no longer be checked against Khan');
+  }
   ok('the two-computer merge carries gradeRaw', /gradeRaw: row\.gradeRaw/.test(store),
     'a grade arriving as 82% with the 9/11 lost can no longer be checked against Khan');
   // Comment lines stripped first, so the guard does not trip over the note

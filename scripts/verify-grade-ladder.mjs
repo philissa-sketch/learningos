@@ -127,7 +127,17 @@ ok('a ladder with no tests at all locks nothing',
 
 console.log('\n--- 5. the two screens that render it ---');
 const cardCode = strip(read('src/components/Dashboard/KhanAcademyMissionsCard.jsx'));
-ok('the student board computes the ladder', /ladderState\(/.test(cardCode));
+/**
+ * Nov 27, 2026: this read `/ladderState\(/`. The board now builds ONE LADDER
+ * PER STRAND, because a subject that runs two strands had them gating each
+ * other — see the strand section in the module. Asserting the per-strand call
+ * rather than loosening the pattern, so a silent return to one ladder for the
+ * whole subject goes red here.
+ */
+ok('the student board computes a ladder per strand', /ladderStatesByStrand\(/.test(cardCode));
+ok('...and never judges a row against the whole subject at once',
+  !/\browIsLocked\(/.test(cardCode),
+  'one ladder across two strands is how an unsat test in one shut the other');
 ok("...from the whole subject, not just this quarter", /khanAcademyAssignments[\s\S]{0,200}filter\([\s\S]{0,80}subject/.test(cardCode),
   'the test that opens this quarter was sat in a previous one');
 ok('...and never offers a locked row as the next thing', /openRows\.find\(\(l\) => !l\.completed\)/.test(cardCode));

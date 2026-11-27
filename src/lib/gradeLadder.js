@@ -158,6 +158,70 @@ export function opensWhenSentence(blocker) {
   }
 }
 
+/**
+ * ===========================================================================
+ * TWO STRANDS IN ONE SUBJECT GET TWO LADDERS. (Nov 27, 2026.)
+ * ===========================================================================
+ *
+ * A subject can run two parallel strands — two separate bodies of work, taught
+ * in different blocks of the day, each with its own levels and its own
+ * end-of-level tests. The placement data says as much: the two strands are
+ * given different times, deliberately.
+ *
+ * On a single ladder they gated each other, and the mechanism was `levelRank`
+ * reading the first number in a level label. A course spanning two levels
+ * (`7th-8th`) ranked equal to the lower level alone (`7th`) and sorted after
+ * it, so an unsat test in ONE strand shut every row of the OTHER — while the
+ * test that was supposed to open that work, and which the student had already
+ * passed, opened nothing.
+ *
+ * Measured on a real record: 9 rows reachable on one ladder, 18 on two.
+ *
+ * A ladder answers "has the level below this been earned". Within a strand
+ * that is a real question. Across strands it is the wrong question, and a lock
+ * is the wrong answer to a question that should not have been asked.
+ *
+ * A row with no strand belongs to its subject's only strand, which is what
+ * every subject has until one of them needs two — so a single-strand subject
+ * gets exactly the ladder it had before this existed.
+ */
+
+/** The strand a row belongs to. '' is the subject's main strand. */
+export const MAIN_STRAND = '';
+
+export function strandOf(row) {
+  return row?.strand ? String(row.strand) : MAIN_STRAND;
+}
+
+/** Every strand present in these rows, main strand first. */
+export function ladderStrands(rows) {
+  const seen = new Set();
+  for (const r of rows || []) seen.add(strandOf(r));
+  return [...seen].sort((a, b) => (a === MAIN_STRAND ? -1 : b === MAIN_STRAND ? 1 : a.localeCompare(b)));
+}
+
+/**
+ * One ladder per strand, keyed by strand.
+ *
+ * Each strand's ladder is built from that strand's rows ALONE. Passing the
+ * whole subject in and filtering inside is the point: a caller that forgets to
+ * filter gets one ladder for everything, which is the bug this replaces.
+ */
+export function ladderStatesByStrand(rows, { passMark = PASS_MARK } = {}) {
+  const out = new Map();
+  for (const strand of ladderStrands(rows)) {
+    out.set(strand, ladderState((rows || []).filter((r) => strandOf(r) === strand), { passMark }));
+  }
+  return out;
+}
+
+/** Is this row shut away, judged against ITS OWN strand's ladder? */
+export function rowIsLockedByStrand(ladders, row) {
+  if (!row || row.isCourseChallenge) return false;
+  const ladder = ladders?.get?.(strandOf(row));
+  return ladder ? rowIsLocked(ladder, row) : false;
+}
+
 /** The rung a row sits on, or null for a row with no level. */
 export function rungFor(ladder, row) {
   if (!row?.gradeLevel) return null;

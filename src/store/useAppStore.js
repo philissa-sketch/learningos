@@ -154,6 +154,7 @@ import {
   sumEntries
 } from '../lib/economy.js';
 import { percentToLetter, parsePercent, letterToPercent } from '../lib/gradeScale.js';
+import { mergeAssignmentSources, normalizeAssignmentSources } from '../lib/assignmentSources.js';
 import { todayDateStr, toDateStr } from '../lib/scheduler.js';
 import { scheduledMinutesByDate } from '../lib/scheduledMinutes.js';
 import { DEFAULT_REWARDS } from '../lib/rewards.js';
@@ -2860,12 +2861,48 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
      * That is also what cleans up the damage already in her database, where ten
      * grade 7-8 rows are sitting in Q1 wearing bare titles.
      */
+    /**
+     * ---- THE THIRD PASS OVER THE SAME NINE TOPICS IS GONE (Nov 27, 2026) ----
+     *
+     * The parent: "so we can remove grammar 5th and 6th, add the 7th and 8th
+     * in its place."
+     *
+     * Reading carried 58 rows and THIRTY of them were grammar, in three passes
+     * over the same nine topics. The 5th-6th course and the 7th-8th course have
+     * identical unit titles — noun, pronoun, verb, adjectives and adverbs,
+     * prepositions, clauses, punctuation, word study, style — and differ only in
+     * level. He had already scored eight A+ and two A- on those topics in the
+     * Q1 foundations course, and Q2 then asked him to do all nine again at
+     * FIFTH AND SIXTH grade.
+     *
+     * Its only justification was a placement from a diagnostic that has since
+     * been cancelled, so that evidence can never refresh. It was the one rung
+     * in the year resting on a retired measurement, and the largest single
+     * block of work standing between Reading and fitting the school year:
+     * required pace 1.75/wk against a demonstrated 0.94/wk.
+     *
+     * So grammar is now ONE pass at the right level, in Q2, and Q3 and Q4 carry
+     * no grammar at all. The row count does not move — ten rows leave Q2 and
+     * the ten that were spread across Q3 and Q4 arrive there — which is the
+     * point: the saving is the ten redundant rows, not a lighter quarter.
+     *
+     * The 7th-8th rows already in his database are MOVED, not re-seeded: the
+     * repair pass below matches them on their Khan URL and rewrites the batch
+     * and sequence, so every grade and completion rides along untouched.
+     */
     const GRAMMAR_LADDER_SPEC = [
       { courseId: 'general', batchLabel: 'Q1 2026-2027', unitIndexes: [], challenge: true, gradeLevel: '5th' },
-      { courseId: 'g56', batchLabel: 'Q2 2026-2027', unitIndexes: [0, 1, 2, 3, 4, 5, 6, 7, 8], challenge: true, gradeLevel: '6th' },
-      { courseId: 'g78', batchLabel: 'Q3 2026-2027', unitIndexes: [0, 1, 2, 3, 4, 5], challenge: false, gradeLevel: '7th-8th' },
-      { courseId: 'g78', batchLabel: 'Q4 2026-2027', unitIndexes: [6, 7, 8], challenge: true, gradeLevel: '7th-8th' }
+      { courseId: 'g78', batchLabel: 'Q2 2026-2027', unitIndexes: [0, 1, 2, 3, 4, 5, 6, 7, 8], challenge: true, gradeLevel: '7th-8th' }
     ];
+
+    /**
+     * Grammar courses this school has dropped.
+     *
+     * COURSE IDS, never links. The addresses are built from the school's own
+     * course data a few lines below, so no curriculum is written into this
+     * file — the rule verify-khan-seed-move enforces.
+     */
+    const RETIRED_GRAMMAR_COURSE_IDS = ['g56'];
 
     const grammarLadderRows = [];
     for (const rung of GRAMMAR_LADDER_SPEC) {
@@ -2888,7 +2925,10 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
           // with them for the first slot: reading is the 10:00 block, grammar is
           // the 12:30 block, and the order in the list should say so.
           sequenceInQuarter: 20 + i,
-          isCourseChallenge: false
+          isCourseChallenge: false,
+          // See gradeLadder.js: this subject runs two parallel strands and a
+          // test in one must not gate work in the other.
+          strand: 'grammar'
         });
       });
       if (rung.challenge) {
@@ -2904,7 +2944,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
           // got this flag; both grammar courses were missed, and the general
           // course had no challenge row at all — so the challenge he is sitting
           // RIGHT NOW reached no grade and appeared on no record.
-          isCourseChallenge: true
+          isCourseChallenge: true,
+          strand: 'grammar'
         });
       }
     }
@@ -2924,6 +2965,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         existing.batchLabel !== target.batchLabel ||
         existing.sequenceInQuarter !== target.sequenceInQuarter ||
         existing.gradeLevel !== target.gradeLevel ||
+        (target.strand && existing.strand !== target.strand) ||
         Boolean(existing.isCourseChallenge) !== target.isCourseChallenge;
       if (!needsFix) continue;
       // Grade, completion and id all ride along untouched. Re-placing a unit
@@ -2935,7 +2977,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         batchLabel: target.batchLabel,
         sequenceInQuarter: target.sequenceInQuarter,
         gradeLevel: target.gradeLevel,
-        isCourseChallenge: target.isCourseChallenge
+        isCourseChallenge: target.isCourseChallenge,
+        ...(target.strand ? { strand: target.strand } : {})
       });
     }
     if (grammarLadderRepairs.length > 0) {
@@ -2953,6 +2996,93 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         ...khanAcademyAssignments,
         ...prepared.map((r, i) => ({ id: newIds[i], ...r }))
       ];
+    }
+
+    /**
+     * ---- AND THE DROPPED COURSE'S ROWS LEAVE HIS BOARD ----
+     *
+     * Taking a rung out of the spec above stops it being SEEDED. It does
+     * nothing about the ten rows already sitting in the database, which would
+     * otherwise stay on his board forever, still carrying their own grade
+     * level, still gating everything above them. Dropping a course and
+     * retiring its rows are two separate jobs and only one of them was done by
+     * editing the list.
+     *
+     * RUNS AFTER THE SEEDING, deliberately. verify-retired-slots-stay-retired
+     * records what happens when a retire pass sits ABOVE a seeder that does not
+     * know about the retirement: three rows deleted and three rebuilt on every
+     * single app load, forever, with the id counter climbing. Here the seeder
+     * no longer knows this course, so it cannot rebuild it — and the ordering
+     * means that even if some other path did, the rows would be gone again
+     * before the hydrate finished rather than one boot later.
+     *
+     * ONLY UNGRADED, UNFINISHED ROWS. If he had already done one of these
+     * units, that is real work with a real grade on his transcript and
+     * retiring the course is not a reason to erase it. All ten were untouched
+     * when this was written — no completion, no grade on any of them — so
+     * nothing of his is lost today, and the guard stays for the day that is
+     * not true.
+     *
+     * The addresses come from the school's own course data, so this file still
+     * holds no curriculum of its own.
+     */
+    /**
+     * ---- EVERY GRAMMAR ROW IS MARKED AS GRAMMAR, WHEREVER IT CAME FROM ----
+     *
+     * (Nov 27, 2026.) The ladder needs to know which strand a row belongs to,
+     * and the rows arrived by two different paths: the spec above seeds the
+     * current course, and the foundations units were seeded years-of-the-app
+     * ago inside an ordinary reading batch. Stamping only the rows this pass
+     * creates would leave the foundations course — and therefore the challenge
+     * he has already PASSED, the one that is supposed to open 7th-8th grammar
+     * — off the grammar ladder entirely.
+     *
+     * Matched on the Khan address, built from the school's own course data.
+     * NOT on the title: ten of these eleven rows are called "Parts of speech:
+     * the noun" and the like, with the word grammar nowhere in them, so a
+     * title match would have missed exactly the rows that carry his passed
+     * challenge. Checked against the real record — 31 of 31 found, nothing
+     * else caught.
+     *
+     * Idempotent: writes only the rows that are not already marked.
+     */
+    const allGrammarUrls = new Set();
+    for (const course of Object.values(GRAMMAR_COURSES || {})) {
+      if (!course) continue;
+      for (const unit of course.units || []) {
+        const url = grammarUnitUrl(course.id, unit.slug);
+        if (url) allGrammarUrls.add(url);
+      }
+      if (course.challengePath) allGrammarUrls.add('https://www.khanacademy.org' + course.challengePath);
+    }
+    const strandStamps = khanAcademyAssignments.filter(
+      (a) => a.subject === 'reading' && a.strand !== 'grammar' && allGrammarUrls.has(a.khanAcademyUrl)
+    );
+    if (strandStamps.length > 0) {
+      const stamped = new Map(strandStamps.map((a) => [a.id, { ...a, strand: 'grammar' }]));
+      khanAcademyAssignments = khanAcademyAssignments.map((a) => stamped.get(a.id) || a);
+      await Promise.all([...stamped.values()].map((r) => updateKhanAcademyAssignmentRecord(r.id, { strand: 'grammar' })));
+    }
+
+    const retiredGrammarUrls = new Set();
+    for (const courseId of RETIRED_GRAMMAR_COURSE_IDS) {
+      const course = GRAMMAR_COURSES?.[courseId];
+      if (!course) continue;
+      for (const unit of course.units || []) {
+        const url = grammarUnitUrl(course.id, unit.slug);
+        if (url) retiredGrammarUrls.add(url);
+      }
+      if (course.challengePath) retiredGrammarUrls.add('https://www.khanacademy.org' + course.challengePath);
+    }
+    if (retiredGrammarUrls.size > 0) {
+      const retiredGrammarIds = khanAcademyAssignments
+        .filter((a) => a.subject === 'reading' && !a.completed && !a.grade && retiredGrammarUrls.has(a.khanAcademyUrl))
+        .map((a) => a.id);
+      if (retiredGrammarIds.length > 0) {
+        const gone = new Set(retiredGrammarIds);
+        await Promise.all(retiredGrammarIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+        khanAcademyAssignments = khanAcademyAssignments.filter((a) => !gone.has(a.id));
+      }
     }
 
     /**
@@ -3675,8 +3805,44 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     // fixes anyone who already ran the app before this correction
     // existed, not just fresh installs.
     const { oldAntonymsUrl: OLD_DUPLICATE_ANTONYMS_URL, correctedAntonymsUrl: CORRECTED_ANTONYMS_URL } = khanUrlFixes();
+
+    /**
+     * ---- THE KEY TO A LOCKED DOOR HAS TO OPEN IT (Nov 26, 2026) ----
+     *
+     * An end-of-level test is the one row the ladder NEVER locks, so that a
+     * shut level always has a way through. Six of those rows were seeded
+     * carrying the address of the course rather than the address of the test,
+     * which made the way through a dead end: the door holds, the key is right
+     * there on the board, and it opens a course home page.
+     *
+     * Keyed on subject and title — never on the URL. The wrong URL is the
+     * thing being repaired, so a pass that matched on it could only ever find
+     * rows that are already correct. (The ladder's sibling repair upstream
+     * does match on URL, which is right for what it fixes and would be exactly
+     * wrong here: pointed at this, it would see six rows it could not find and
+     * add six duplicates beside them.)
+     *
+     * Runs every hydrate, writes only when a URL actually differs, so it
+     * repairs an install that already has the bad rows and costs a handful of
+     * string comparisons on every boot after that.
+     */
+    const challengeUrlFixes = khanUrlFixes().courseChallengeUrls;
+    const challengeUrlByKey = new Map(
+      (Array.isArray(challengeUrlFixes) ? challengeUrlFixes : [])
+        .filter((f) => f && f.subject && f.skillTitle && f.khanAcademyUrl)
+        .map((f) => [`${f.subject}|${f.skillTitle}`, f.khanAcademyUrl])
+    );
+
     const corrections = [];
     khanAcademyAssignments = khanAcademyAssignments.map((a) => {
+      if (a.isCourseChallenge) {
+        const right = challengeUrlByKey.get(`${a.subject}|${a.skillTitle}`);
+        if (right && a.khanAcademyUrl !== right) {
+          const fixed = { ...a, khanAcademyUrl: right };
+          corrections.push(fixed);
+          return fixed;
+        }
+      }
       if (a.skillTitle === 'Antonyms, connotation, and word choice (vocabulary)' && a.khanAcademyUrl === OLD_DUPLICATE_ANTONYMS_URL) {
         const fixed = { ...a, khanAcademyUrl: CORRECTED_ANTONYMS_URL };
         corrections.push(fixed);
@@ -4760,6 +4926,10 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       'notesText', 'notesTextWords', 'draftText', 'draftTextWords',
       'finalText', 'finalTextWords',
       'photoUrl', 'photoUpdatedAt', 'reflection', 'reflectionAt',
+      // Where each fact came from. Listed as work because that is what it is:
+      // a row carrying four checked sources and no draft still holds research
+      // that would be lost if the other copy won on word count alone.
+      'sources', 'sourcesUpdatedAt',
       'unitsDone'
     ];
 
@@ -4819,6 +4989,10 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       for (const f of ['notesText', 'draftText', 'finalText', 'photoUrl', 'reflection']) {
         if (hasValue(row[f])) n += 8;
       }
+      // Scored per source rather than once for the list: four checked links
+      // is four pieces of work, and a row holding them should not lose to a
+      // row holding one.
+      n += (Array.isArray(row.sources) ? row.sources.length : 0) * 8;
       if ((row.milestones || []).length) n += 1;
       if (hasValue(row.title)) n += 1;
       return n;
@@ -8352,6 +8526,18 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         if (reflected) Object.assign(changes, reflected);
         const photo = photoChanges(local, incoming);
         if (photo) Object.assign(changes, photo);
+        /**
+         * Sources are unioned, never replaced. A page he found on his computer
+         * must not disappear because the same assignment was opened on hers —
+         * the same monotonic rule the rest of this merge follows. Written only
+         * when the union is actually larger, so an unchanged list costs no
+         * database write on every import.
+         */
+        const unionedSources = mergeAssignmentSources(local.sources, incoming.sources);
+        if (unionedSources.length > (local.sources || []).length) {
+          changes.sources = unionedSources;
+          changes.sourcesUpdatedAt = new Date().toISOString();
+        }
         // What the assignment IS crosses only on a deliberate, strictly newer
         // edit -- see scheduleChanges. Books carry no stamp, so for the book
         // merge this is always a no-op.
@@ -11699,6 +11885,53 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
   },
 
   /**
+   * WHERE EACH FACT CAME FROM. (Nov 26, 2026.)
+   *
+   * A research report arrived naming three institutions in its prose and
+   * carrying no link to any of them, and one of the three described a kind of
+   * document the named organisation does not publish. The facts were right and
+   * none of them could be checked.
+   *
+   * The record was part of the reason. This row already held notes, a rough
+   * draft, a finished draft, feedback and a grade, and had nowhere at all to
+   * put a source — so the assignment asked where the facts came from and the
+   * app provided no field in which to say. That makes showing your sources an
+   * interrogation after the work instead of a part of it.
+   *
+   * The whole list is saved at once rather than a row at a time, because the
+   * validation is per row and the screen needs to keep a half-finished row
+   * visible: discarding a line he typed because its link is not yet pasted is
+   * how a source gets lost between the keyboard and the record.
+   *
+   * `errors` comes back alongside `ok`. A save can legitimately store four
+   * good rows and report a fifth as unfinished — reporting only failure would
+   * lose the four, and reporting only success would hide the fifth.
+   *
+   * This never fetches the link. It cannot tell whether the page says what the
+   * claim says, and a tick next to an unread source would be a false assurance
+   * given to the one person relying on it. A human reads the link; this makes
+   * sure there is one to read.
+   */
+  async saveAssignmentSources(assignmentId, list) {
+    const state = get();
+    const existing = (state.academicAssignments || []).find((a) => a.id === assignmentId);
+    if (!existing) return { ok: false, error: 'That assignment is not in the record.' };
+
+    const { sources, errors } = normalizeAssignmentSources(list);
+    const changes = {
+      sources,
+      sourcesUpdatedAt: sources.length ? new Date().toISOString() : null
+    };
+    set({
+      academicAssignments: state.academicAssignments.map((a) =>
+        a.id === assignmentId ? { ...a, ...changes } : a
+      )
+    });
+    await updateAcademicAssignmentRecord(assignmentId, changes);
+    return { ok: true, saved: sources.length, errors };
+  },
+
+  /**
    * THE LINK TO THE PHOTO OF A BUILD. (Sept 24, 2026.)
    *
    * Not the photo — the link to it. This app stores no files, and the daily
@@ -12363,11 +12596,29 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    * being paid a SECOND time when this unit is later graded for real. Clearing
    * it here would turn every correction into a small payday.
    */
-  async markKhanAcademyAssignmentNotDone(id) {
-    const state = get();
-    const existing = (state.khanAcademyAssignments || []).find((a) => a.id === id);
-    if (!existing || !existing.completed) return { ok: false };
-    const changes = {
+  /**
+   * ---- A GRADE AND A COMPLETION TRAVEL TOGETHER, BOTH WAYS (Nov 26, 2026) ----
+   *
+   * The rule above — that a grade on a unit marked unfinished is a worse record
+   * than either state alone — was only ever enforced in ONE direction. "Not
+   * done" cleared the grade, but clearing the grade did not clear "done", so a
+   * unit could sit finished with nothing behind it.
+   *
+   * An audit found one: a Reading unit, complete, ungraded. It counted as done
+   * for pacing and contributed nothing to the report card — the one combination
+   * that makes the year look further along than the transcript can support.
+   *
+   * Three callers decide "this unit has no grade", so the fields are defined
+   * once here. Written as separate keys by three hands, they would drift, and
+   * the drift would be invisible: every one of them writes a row that LOOKS
+   * fine on its own screen.
+   *
+   * `unitXpAwardedAt` is not in this list, on purpose. It is the receipt that
+   * stops the 20 XP being paid twice, and the reasoning is unchanged: a
+   * correction to our bookkeeping must never cost him points or pay him again.
+   */
+  _khanGradeClearedChanges() {
+    return {
       completed: false,
       completedAt: null,
       grade: null,
@@ -12375,6 +12626,13 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       gradeRaw: null,
       gradedAt: new Date().toISOString()
     };
+  },
+
+  async markKhanAcademyAssignmentNotDone(id) {
+    const state = get();
+    const existing = (state.khanAcademyAssignments || []).find((a) => a.id === id);
+    if (!existing || !existing.completed) return { ok: false };
+    const changes = get()._khanGradeClearedChanges();
     set({
       khanAcademyAssignments: state.khanAcademyAssignments.map((a) =>
         a.id === id ? { ...a, ...changes } : a
@@ -12418,7 +12676,9 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     if (!existing) return;
 
     if (percent === null || percent === undefined || percent === '') {
-      const cleared = { gradePercent: null, gradeRaw: null, grade: null, gradedAt: new Date().toISOString() };
+      // Clearing the score clears the completion with it. Leaving `completed`
+      // standing here is how the one completed-ungraded row got made.
+      const cleared = get()._khanGradeClearedChanges();
       set({
         khanAcademyAssignments: state.khanAcademyAssignments.map((a) =>
           a.id === id ? { ...a, ...cleared } : a
@@ -12479,9 +12739,27 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
   async setKhanAcademyAssignmentGrade(id, grade) {
     const state = get();
     const existing = state.khanAcademyAssignments.find((a) => a.id === id);
-    const completedAt = existing?.completedAt || new Date().toISOString();
-    const award = grade ? get()._unitXpChanges(existing) : null;
-    const changes = { grade, completed: true, completedAt, ...(award ? award.rowChanges : {}) };
+    if (!existing) return;
+    /**
+     * An empty pick is a clear, not a pass. This line used to set
+     * `completed: true` whatever arrived, so choosing the blank option in the
+     * picker marked the unit finished and wiped its grade in one action — the
+     * percentage path has refused that since it was written, and this one did
+     * not.
+     */
+    if (!grade) {
+      const cleared = get()._khanGradeClearedChanges();
+      set({
+        khanAcademyAssignments: state.khanAcademyAssignments.map((a) =>
+          a.id === id ? { ...a, ...cleared } : a
+        )
+      });
+      await updateKhanAcademyAssignmentRecord(id, cleared);
+      return;
+    }
+    const completedAt = existing.completedAt || new Date().toISOString();
+    const award = get()._unitXpChanges(existing);
+    const changes = { grade, completed: true, completedAt, gradedAt: new Date().toISOString(), ...(award ? award.rowChanges : {}) };
     const khanAcademyAssignments = state.khanAcademyAssignments.map((a) =>
       a.id === id ? { ...a, ...changes } : a
     );

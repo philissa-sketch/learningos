@@ -50,7 +50,28 @@ function ok(label, cond, detail = '') {
 
 const ROW_COUNT = 132;
 // Oct 16, 2026: four unfinished Technology units moved Q1 -> a new Summer batch, on purpose.
-const ROW_DIGEST = 'b625e4c580c4dee5';
+// Nov 27, 2026: six end-of-course test rows had their LINK corrected from the
+// course's home page to the test's own address, on purpose. See
+// verify-course-challenge-links. No title, batch or subject moved — which is
+// why MATCH_KEY_DIGEST below is unchanged by that edit and this one is not.
+const ROW_DIGEST = '8b5365dea04c759d';
+
+/**
+ * ---- TWO DIGESTS, BECAUSE THEY GUARD TWO DIFFERENT RISKS ----
+ *
+ * (Nov 27, 2026.) ROW_DIGEST covers the link as well as the title, and its
+ * stated reason is about the TITLE: "a changed skillTitle is not recognised as
+ * the row already in his database, so it is ADDED beside it." That danger
+ * comes from the seed's match key, which is subject + title + batch — the link
+ * is not part of it, as section 4 below asserts.
+ *
+ * So a deliberate link correction had to move a digest whose justification was
+ * about something else, and the only way to read whether the dangerous thing
+ * had changed was to trust the commit message. Now the match key has a digest
+ * of its own: a link fix moves ROW_DIGEST alone, and anything that could
+ * duplicate a row in his database moves this one.
+ */
+const MATCH_KEY_DIGEST = 'a3ce773034a2f201';
 
 const store = src('src/store/useAppStore.js');
 const seed = await import(
@@ -87,7 +108,22 @@ console.log('\n--- 2. every row came across, byte for byte ---');
 
   const digest = crypto.createHash('sha256').update(rows.sort().join('\n')).digest('hex').slice(0, 16);
   ok('every batch, subject, title and link is unchanged', digest === ROW_DIGEST,
-    `${digest} — a changed skillTitle is not recognised as the row already in his database, so it is ADDED beside it`);
+    `${digest} — if only links moved, say so above and update ROW_DIGEST; if the match key moved, read the next check first`);
+
+  /**
+   * The match key the seed actually uses. This is the one that matters: a row
+   * whose subject, title or batch has shifted is not recognised as the row
+   * already in his database, so it is ADDED BESIDE IT rather than skipped.
+   * That is the mechanism that put thousands of duplicate rows in this
+   * database in August.
+   */
+  const keyRows = [];
+  for (const name of names) for (const r of batches[name]) {
+    keyRows.push([r.subject, r.skillTitle, r.batchLabel || name].join('|'));
+  }
+  const keyDigest = crypto.createHash('sha256').update(keyRows.sort().join('\n')).digest('hex').slice(0, 16);
+  ok('no row changed the key it is matched on', keyDigest === MATCH_KEY_DIGEST,
+    `${keyDigest} — a row he already has would be seeded a SECOND time; check this is intended before updating`);
 
   const bad = rows.filter((r) => r.split('|')[2] === '');
   ok('no row lost its skillTitle', bad.length === 0, 'the match key cannot be blank');
@@ -102,8 +138,19 @@ console.log('\n--- 3. the smaller pieces came too ---');
   ok('...and are still keyed on the WRONG title',
     (seed.KHAN_RETITLES || []).every(([wrong, fix]) => typeof wrong === 'string' && wrong && fix?.skillTitle && wrong !== fix.skillTitle),
     'keyed on the right title, a rename of hers would be overwritten');
-  ok('the two link corrections are the school\'s',
-    Object.keys(seed.KHAN_URL_FIXES || {}).length === 2);
+  /**
+   * Nov 27, 2026: a third entry joined the two. Asserted by NAME rather than by
+   * count, because a count tells the next person nothing about what arrived —
+   * and the thing worth protecting is that these corrections live in the
+   * school's own data and not in the store, which section 1 checks.
+   */
+  const fixKeys = Object.keys(seed.KHAN_URL_FIXES || {}).sort();
+  ok('the link corrections are the school\'s',
+    JSON.stringify(fixKeys) === JSON.stringify(['correctedAntonymsUrl', 'courseChallengeUrls', 'oldAntonymsUrl']),
+    fixKeys.join(', '));
+  ok('...and the six end-of-course test links are among them',
+    (seed.KHAN_URL_FIXES?.courseChallengeUrls || []).length === 6,
+    'see verify-course-challenge-links for what each one repairs');
 }
 
 // ---------------------------------------------------------------------------

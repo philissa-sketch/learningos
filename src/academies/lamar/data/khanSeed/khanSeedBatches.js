@@ -297,12 +297,12 @@ export const KHAN_SEED_BATCHES = Object.freeze({
   // Seeded idempotently by (subject, skillTitle, batchLabel), same pattern
   // as every batch above.
   courseChallengeRows: [
-      { subject: 'math', skillTitle: '5th Grade Math — Course Challenge', gradeLevel: '5th', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-fifth-grade-math', batchLabel: 'Q1 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
-      { subject: 'math', skillTitle: '6th Grade Math — Course Challenge', gradeLevel: '6th', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-sixth-grade-math', batchLabel: 'Q2 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
-      { subject: 'math', skillTitle: '7th Grade Math — Course Challenge', gradeLevel: '7th', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-seventh-grade-math', batchLabel: 'Q4 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
-      { subject: 'math', skillTitle: '8th Grade Math — Course Challenge', gradeLevel: '8th', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-eighth-grade-math', batchLabel: 'Summer 2027', isCourseChallenge: true, sequenceInQuarter: 99 },
-      { subject: 'reading', skillTitle: '7th Grade ELA — Course Challenge', gradeLevel: '7th', khanAcademyUrl: 'https://www.khanacademy.org/ela/7th-grade-reading-and-vocabulary', batchLabel: 'Q3 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
-      { subject: 'reading', skillTitle: '8th Grade ELA — Course Challenge', gradeLevel: '8th', khanAcademyUrl: 'https://www.khanacademy.org/ela/8th-grade-reading-and-vocabulary', batchLabel: 'Q4 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
+      { subject: 'math', skillTitle: '5th Grade Math — Course Challenge', gradeLevel: '5th', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-fifth-grade-math/test/xe33ac28b798af866:course-challenge', batchLabel: 'Q1 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
+      { subject: 'math', skillTitle: '6th Grade Math — Course Challenge', gradeLevel: '6th', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-sixth-grade-math/test/x0267d782:course-challenge', batchLabel: 'Q2 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
+      { subject: 'math', skillTitle: '7th Grade Math — Course Challenge', gradeLevel: '7th', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-seventh-grade-math/test/x6b17ba59:course-challenge', batchLabel: 'Q4 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
+      { subject: 'math', skillTitle: '8th Grade Math — Course Challenge', gradeLevel: '8th', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-eighth-grade-math/test/x7c7044d7:course-challenge', batchLabel: 'Summer 2027', isCourseChallenge: true, sequenceInQuarter: 99 },
+      { subject: 'reading', skillTitle: '7th Grade ELA — Course Challenge', gradeLevel: '7th', khanAcademyUrl: 'https://www.khanacademy.org/ela/7th-grade-reading-and-vocabulary/test/x7538838f96af3430:course-challenge', batchLabel: 'Q3 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
+      { subject: 'reading', skillTitle: '8th Grade ELA — Course Challenge', gradeLevel: '8th', khanAcademyUrl: 'https://www.khanacademy.org/ela/8th-grade-reading-and-vocabulary/test/x435b1de09a877dd7:course-challenge', batchLabel: 'Q4 2026-2027', isCourseChallenge: true, sequenceInQuarter: 99 },
       // Science course challenges — added Aug 7, 2026 at the parent's
       // request ("he has to complete the course challenges as well").
       // Four courses now run through the year, so four challenges, each in
@@ -352,9 +352,43 @@ export const KHAN_RETITLES = [
     ];
 
 /**
- * Two links this school corrected. A school that never had them fills nothing.
+ * Links this school corrected. A school that never had them fills nothing.
+ *
+ * ---- THE SIX END-OF-COURSE TESTS THAT POINTED AT A COURSE HOME PAGE ----
+ *
+ * (Nov 26, 2026.) Six end-of-level test rows were seeded in August with the
+ * COURSE's address instead of the TEST's. The rows were flagged correctly, sat
+ * in the right quarter, sorted last, and drove the ladder gate exactly as
+ * designed — and every one of them opened a course home page.
+ *
+ * That is the worst possible place for a broken link. The ladder is a hard
+ * stop the parent chose deliberately: a level does not open until the level
+ * below it is passed, and the test is the only thing that is never locked,
+ * precisely so there is always a way forward. A test whose link does not reach
+ * the test turns that one guaranteed way forward into a dead end — the gate
+ * holds, the key is in his hand, and it opens nothing.
+ *
+ * Four of the six are maths, where the gate is live right now.
+ *
+ * Why this list and not a rule: the address of an end-of-course test carries a
+ * per-course identifier that cannot be derived from the course's own address
+ * (`cc-sixth-grade-math` -> `x0267d782`). There is no pattern to apply. Each
+ * one was read off the course page itself, from the page's own
+ * "Start Course challenge" link, on the date above.
+ *
+ * Keyed on subject and title, like KHAN_RETITLES: a row the parent renamed
+ * herself no longer matches and is left alone, and a second run changes
+ * nothing.
  */
 export const KHAN_URL_FIXES = Object.freeze({
   oldAntonymsUrl: 'https://www.khanacademy.org/ela/pisa-2025-english-supplement/x0fbe4cb2373ed873:7th-grade-reading-vocabulary',
-  correctedAntonymsUrl: 'https://www.khanacademy.org/ela/pisa-2025-english-supplement/x0fbe4cb2373ed873:7th-grade-reading-vocabulary/x0fbe4cb2373ed873:trailblazing-women/a/trailblazing-women-unit-vocabulary'
+  correctedAntonymsUrl: 'https://www.khanacademy.org/ela/pisa-2025-english-supplement/x0fbe4cb2373ed873:7th-grade-reading-vocabulary/x0fbe4cb2373ed873:trailblazing-women/a/trailblazing-women-unit-vocabulary',
+  courseChallengeUrls: Object.freeze([
+    Object.freeze({ subject: 'math', skillTitle: '5th Grade Math — Course Challenge', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-fifth-grade-math/test/xe33ac28b798af866:course-challenge' }),
+    Object.freeze({ subject: 'math', skillTitle: '6th Grade Math — Course Challenge', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-sixth-grade-math/test/x0267d782:course-challenge' }),
+    Object.freeze({ subject: 'math', skillTitle: '7th Grade Math — Course Challenge', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-seventh-grade-math/test/x6b17ba59:course-challenge' }),
+    Object.freeze({ subject: 'math', skillTitle: '8th Grade Math — Course Challenge', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-eighth-grade-math/test/x7c7044d7:course-challenge' }),
+    Object.freeze({ subject: 'reading', skillTitle: '7th Grade ELA — Course Challenge', khanAcademyUrl: 'https://www.khanacademy.org/ela/7th-grade-reading-and-vocabulary/test/x7538838f96af3430:course-challenge' }),
+    Object.freeze({ subject: 'reading', skillTitle: '8th Grade ELA — Course Challenge', khanAcademyUrl: 'https://www.khanacademy.org/ela/8th-grade-reading-and-vocabulary/test/x435b1de09a877dd7:course-challenge' })
+  ])
 });

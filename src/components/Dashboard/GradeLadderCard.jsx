@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
-import { ladderState, PASS_MARK } from '../../lib/gradeLadder.js';
+import { ladderState, PASS_MARK, strandOf, MAIN_STRAND } from '../../lib/gradeLadder.js';
 
 /**
  * =============================================================================
@@ -35,11 +35,16 @@ const STATE_WORDS = {
   missing: { label: 'No challenge for this level', tone: 'text-ink-600' }
 };
 
-export function GradeLadderCard({ subject, title = 'Grade level ladder', note = null }) {
+/**
+ * `strand` defaults to the subject's main strand, which is every row in every
+ * subject but one — see gradeLadder.js on why English Language Arts needs two.
+ * Maths, the only subject this card is pointed at today, is unchanged.
+ */
+export function GradeLadderCard({ subject, strand = MAIN_STRAND, title = 'Grade level ladder', note = null }) {
   const allRows = useAppStore((s) => s.khanAcademyAssignments);
   const rungs = useMemo(
-    () => ladderState((allRows || []).filter((r) => r.subject === subject)),
-    [allRows, subject]
+    () => ladderState((allRows || []).filter((r) => r.subject === subject && strandOf(r) === strand)),
+    [allRows, subject, strand]
   );
 
   if (rungs.length === 0) return null;

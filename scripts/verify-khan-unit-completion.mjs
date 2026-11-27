@@ -65,6 +65,7 @@
 // holds the only copy of a feature reads as a working feature in every review.
 // ---------------------------------------------------------------------------
 import fs from 'node:fs';
+import { khanGradeHarness, gradedUnit } from './lib/khan-grade-actions.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -370,9 +371,26 @@ console.log('\n--- 5. a wrongly-ticked unit can be put back ---');
   const parent = read('src/components/Dashboard/ParentDashboard.jsx');
 
   ok('the store can mark a unit not-done', /async markKhanAcademyAssignmentNotDone\(id\)/.test(store));
-  ok('it clears the grade with it', /grade: null,[\s\S]{0,80}gradePercent: null/.test(
-    store.slice(store.indexOf('async markKhanAcademyAssignmentNotDone'), store.indexOf('async markKhanAcademyAssignmentNotDone') + 1200)),
-    'a score belongs to a finished unit — leaving one attached is a worse record than either state');
+  /**
+   * RUN, NOT GREPPED. (Nov 27, 2026.) This read the function's source for the
+   * literal `grade: null, ... gradePercent: null`. When the three callers that
+   * each kept their own copy of that list were collapsed into one shared
+   * definition, this went red over code that behaved identically and was
+   * strictly better — the eighth time this repository has recorded that
+   * mistake. A field list is not the property worth protecting; what the row
+   * looks like afterwards is.
+   */
+  {
+    const h = khanGradeHarness([gradedUnit()]);
+    await h.store.markKhanAcademyAssignmentNotDone(1);
+    const r = h.row();
+    ok('it clears the grade with it',
+      r.grade === null && r.gradePercent === null && r.gradeRaw === null,
+      'a score belongs to a finished unit — leaving one attached is a worse record than either state');
+    ok('...and the unit stops counting as finished',
+      r.completed === false && r.completedAt === null,
+      'a unit still marked done with no grade behind it makes the year look further along than the transcript can support');
+  }
   ok('it writes to disk, not just to state',
     /await updateKhanAcademyAssignmentRecord\(id, changes\)/.test(
       store.slice(store.indexOf('async markKhanAcademyAssignmentNotDone'), store.indexOf('async markKhanAcademyAssignmentNotDone') + 1400)));
@@ -417,11 +435,16 @@ console.log('\n--- 5. a wrongly-ticked unit can be put back ---');
     !/unitXpAwardedAt: /.test(notDone),
     'otherwise fixing a mis-tick pays him for the unit a second time when it is graded for real');
 
-  const pi = store.indexOf('async setKhanAcademyAssignmentPercent(');
-  const percentFn = store.slice(pi, pi + 1200);
-  ok('...and neither does clearing a grade',
-    /const cleared = \{ gradePercent: null, gradeRaw: null, grade: null, gradedAt/.test(percentFn) &&
-    !/cleared[\s\S]{0,140}unitXpAwardedAt/.test(percentFn));
+  {
+    // Also run rather than grepped, and for the same reason as above.
+    const h = khanGradeHarness([gradedUnit()], { xp: 500 });
+    await h.store.setKhanAcademyAssignmentPercent(1, '');
+    const r = h.row();
+    ok('...and neither does clearing a grade',
+      r.unitXpAwardedAt === '2026-10-01T00:00:00.000Z' && h.state.xp === 500);
+    ok('...which also clears the score, the fraction and the completion',
+      r.grade === null && r.gradePercent === null && r.gradeRaw === null && r.completed === false);
+  }
 }
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
