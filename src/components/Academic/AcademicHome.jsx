@@ -3,12 +3,14 @@ import { BookLibraryView } from './BookLibraryView.jsx';
 import { AcademicAssignmentsView } from './AcademicAssignmentsView.jsx';
 import { AcademicPortfolioView } from './AcademicPortfolioView.jsx';
 import { AcademicParentSetupView } from './AcademicParentSetupView.jsx';
+import { DiagnosticView } from './DiagnosticView.jsx';
 import { NovaAcademicGuide } from './NovaAcademicGuide.jsx';
 
 const TABS = [
   { id: 'books', label: 'Book Library' },
   { id: 'assignments', label: 'Assignments' },
   { id: 'portfolio', label: 'Portfolio' },
+  { id: 'placement', label: 'Placement' },
   { id: 'setup', label: 'Parent Setup' }
 ];
 
@@ -133,6 +135,7 @@ export function AcademicHome({ focus = null }) {
         <AcademicAssignmentsView focusAssignmentId={focus?.kind === 'assignment' ? focus.id : null} />
       )}
       {tab === 'portfolio' && <AcademicPortfolioView />}
+      {tab === 'placement' && <DiagnosticView />}
       {tab === 'setup' && (
         <AcademicParentSetupView focusAssignmentId={focus?.kind === 'grade' ? focus.id : null} />
       )}

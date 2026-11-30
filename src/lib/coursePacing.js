@@ -1,0 +1,155 @@
+// ---------------------------------------------------------------------------
+// THE SUBJECTS MISSION CONTROL ACTUALLY TEACHES, AND WHETHER THEY FIT THE YEAR.
+//
+// ---- WHY THIS EXISTS (Nov 30, 2026) ----
+//
+// The parent, looking at the exam board: "So he hasn't been completing
+// Technology?" He had. Seven lessons, every one mastered at 90-100%. He was
+// also seven of forty, in a subject with its own block five days a week.
+//
+// Nothing had told her, and the reason is in one line of PacingSection.jsx:
+//
+//     const quarters = yearPacing(khanAcademyAssignments || []);
+//
+// The pacing panel counts KHAN ROWS. Technology has six of those, two done,
+// none left before Summer — so the panel reported Technology as the healthiest
+// subject on the board while its real course sat at seven of forty. Aerospace,
+// Social Studies and Robotics were invisible to it in the same way. Those four
+// are exactly the subjects that own a real block every school day; they are
+// the curriculum this app was built to teach, and pacing could not see any of
+// them.
+//
+// This file is the second track, beside the Khan one, not instead of it. The
+// Khan model in lib/pacing.js is about DAYS OWNED versus DAYS NEEDED inside a
+// quarter, and is shaped around Khan units; a lesson course is a simpler
+// thing — a pile of lessons and the weeks left to do them in.
+//
+// ---- THE PARENT'S CONSTRAINT, WHICH SHAPES EVERY VERDICT BELOW ----
+//
+// "I don't want there to be an overwhelming amount of work for him."
+//
+// So this deliberately does NOT answer "how hard must he push". A per-subject
+// rate read alone is misleading — 1.3 lessons a week sounds like nothing until
+// four subjects each want it on top of the Khan core. Two things follow:
+//
+//   * `combinedPerWeek` is reported, because the total is what becomes
+//     overwhelming, and no single row can show it.
+//   * a row that does not fit names the VALVE — Summer, or trimming the list —
+//     rather than a rate he has to hit. A subject that needs more than its own
+//     blocks can hold is a planning problem, not a child who is behind.
+// ---------------------------------------------------------------------------
+
+/** Lessons, excluding quarterly exams — an exam is not a lesson to pace. */
+const isExam = (lesson) => /^exam-/.test(lesson?.id || '');
+const isSummer = (lesson) => /Summer/i.test(lesson?.quarter || '');
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Weeks between two dates, never negative and never zero — a rate with a zero
+ * denominator is an Infinity on her screen.
+ */
+function weeksBetween(from, to) {
+  const ms = new Date(to).getTime() - new Date(from).getTime();
+  return Math.max(ms / WEEK_MS, 0.1);
+}
+
+/**
+ * The rate he has ACTUALLY sustained in a subject: mastered lessons across the
+ * span from his first to his most recent one.
+ *
+ * Deliberately the whole span, gaps included. Technology's seven lessons run
+ * Aug 7 to Nov 23 with nothing at all through October, and a rate that quietly
+ * dropped the empty weeks would read 3/wk and promise something the year has
+ * never once seen.
+ */
+export function demonstratedRate(dates) {
+  const clean = dates.filter(Boolean).sort();
+  if (clean.length < 2) return null;
+  const span = weeksBetween(clean[0], clean[clean.length - 1]);
+  return clean.length / span;
+}
+
+/**
+ * One subject's course, measured.
+ *
+ * `blocksPerWeek` is what the timetable gives the subject — the ceiling on
+ * what could be done without taking time from something else. Crossing it is
+ * the difference between "this needs a change of pace" and "this cannot fit,
+ * whatever he does".
+ */
+export function subjectCourse({ subject, lessons, lessonProgress = {}, today, lastDay, blocksPerWeek = 5 }) {
+  const own = lessons.filter((l) => l.subject === subject && !isExam(l));
+  const preSummer = own.filter((l) => !isSummer(l));
+  const summer = own.filter(isSummer);
+  const mastered = own.filter((l) => lessonProgress[l.id]?.mastered);
+  const started = own.filter((l) => lessonProgress[l.id]);
+  const remaining = preSummer.filter((l) => !lessonProgress[l.id]?.mastered).length;
+
+  const weeksLeft = weeksBetween(today, lastDay);
+  const required = remaining / weeksLeft;
+  const demonstrated = demonstratedRate(mastered.map((l) => lessonProgress[l.id]?.lastCompletedDate));
+
+  let state;
+  if (remaining === 0) state = 'done';
+  else if (required > blocksPerWeek) state = 'overflow';
+  else if (demonstrated === null) state = 'unstarted';
+  else if (required <= demonstrated) state = 'fits';
+  else state = 'stretch';
+
+  return {
+    subject,
+    total: own.length,
+    done: mastered.length,
+    started: started.length,
+    remaining,
+    summerRows: summer.length,
+    weeksLeft,
+    required,
+    demonstrated,
+    blocksPerWeek,
+    state
+  };
+}
+
+/**
+ * Every subject that owns a daily block, plus the combined weekly load.
+ *
+ * A subject with lessons is ALWAYS returned, even at zero remaining — the bug
+ * this file exists for was a subject being absent from pacing entirely, and a
+ * row that says "done" is how absence stays visible.
+ */
+export function coursePacing({ lessons = [], lessonProgress = {}, subjects = [], today, lastDay, blocksPerWeek = 5 }) {
+  const rows = subjects
+    .filter((subject) => lessons.some((l) => l.subject === subject && !isExam(l)))
+    .map((subject) => subjectCourse({ subject, lessons, lessonProgress, today, lastDay, blocksPerWeek }));
+
+  return {
+    rows,
+    combinedPerWeek: rows.reduce((n, r) => n + r.required, 0),
+    weeksLeft: rows[0]?.weeksLeft ?? weeksBetween(today, lastDay)
+  };
+}
+
+/**
+ * The sentence beside the number, written for her, in the house style: never a
+ * demand on him, always the state of the plan.
+ */
+export function courseNote(row, label) {
+  const per = (n) => `${n.toFixed(1)}/wk`;
+  const name = label || row.subject;
+  switch (row.state) {
+    case 'done':
+      return `All ${row.total} done. Nothing left before Summer.`;
+    case 'overflow':
+      return `${row.remaining} left needs ${per(row.required)}, more than the ${row.blocksPerWeek} blocks a week ${name} owns. This cannot fit as it stands — it needs Summer rows or a shorter list, not a faster pace.`;
+    case 'unstarted':
+      return `${row.remaining} left, none started yet. The year wants ${per(row.required)}; the blocks are there for it.`;
+    case 'fits':
+      return `${row.remaining} left at ${per(row.required)}. He has been doing ${per(row.demonstrated)} — this fits at the pace he already keeps.`;
+    case 'stretch':
+      return `${row.remaining} left wants ${per(row.required)}, against the ${per(row.demonstrated)} he has kept so far. The blocks exist; the gap is weeks that went by empty${row.summerRows > 0 ? `, and ${name} has ${row.summerRows} Summer rows to spill into` : ', and this subject has no Summer rows to spill into'}.`;
+    default:
+      return '';
+  }
+}

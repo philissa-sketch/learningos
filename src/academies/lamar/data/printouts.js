@@ -35,10 +35,21 @@
 //
 // ---- WHAT IS ASSIGNED SO FAR ----
 //
-// **Q1 only.** Q1 is the quarter he is in. Q2-Q4 lessons are deliberately
-// unassigned rather than guessed at in bulk — a printout chosen without
-// reading the lesson is exactly the busywork her framework is against. Adding
-// a quarter is adding rows to the table below.
+// **Q1 and Q2 Aerospace.** Q1 was assigned in August, when Q1 was the quarter
+// he was in. Q2 was added Nov 30, 2026, for one reason: on Nov 29 every Q2
+// Aerospace lesson gained two NUMERIC questions, and not one of them had a
+// sheet to work them on. He was being asked to calculate a mass ratio and type
+// a bare number — so the working never existed, and his mother grades
+// everything he does.
+//
+// Each Q2 sheet was written from that lesson's OWN two calculations, not
+// stamped out of a template: the first two lines are his real problems with
+// the working demanded, the third names the formula, and the fourth changes
+// one number so the answer has to move. A printout chosen without reading the
+// lesson is exactly the busywork her framework is against.
+//
+// Q3, Q4 and Summer Aerospace carry no numeric questions yet. When they do,
+// scripts/verify-numeric-working.mjs goes red until they have sheets.
 // ---------------------------------------------------------------------------
 
 export const PRINTOUT_KINDS = {
@@ -71,6 +82,110 @@ export const PRINTOUT_KINDS = {
  * twenty boxes gets abandoned at box four.
  */
 export const LESSON_PRINTOUTS = {
+  /* ---------------- AEROSPACE Q2 — the calculating quarter ----------------
+     Added Nov 30, 2026 alongside the numeric questions of Nov 29. Every one is
+     `steps`: multi-step arithmetic, which is her framework's own reason for a
+     paper scratchpad. */
+  'ae7-weight': {
+    kind: 'steps',
+    title: 'Weight and moments',
+    prompts: [
+      'Empty 1,450 lb, two people at 180 lb each, 60 lb of baggage, 240 lb of fuel. Write the addition as a labelled column — one line per item — and total it.',
+      '50 lb of baggage sits 8 feet behind the centre of gravity. Write the moment formula first, then substitute, then solve. Give the unit.',
+      'Say in one sentence what a moment IS, and why 50 lb far back is not the same as 50 lb close in.',
+      'Move that same 50 lb to 4 feet behind instead and redo the moment. What happened to it, and why does loading position matter to a pilot?'
+    ]
+  },
+  'ae7-weight-2': {
+    kind: 'steps',
+    title: 'Useful load and burning off',
+    prompts: [
+      'Maximum takeoff 174,000 lb, empty 98,000 lb. Write the subtraction. Then say in words what "useful load" actually contains.',
+      'It takes off at 174,000 lb and may not land above 145,000 lb. Work out how much fuel must burn off first. Show the subtraction.',
+      'Write both formulas you just used in words, not numbers.',
+      'The flight is cut short after twenty minutes. Is it legal to land? Two sentences, using your second answer.'
+    ]
+  },
+  'ae7-aircraft-design': {
+    kind: 'steps',
+    title: 'Scale models and the safety factor',
+    prompts: [
+      'The real wing spans 112 feet; the tunnel model is one-eighth scale. Write the division and the model span.',
+      'A wing must carry a limit load of 12,000 lb and certification demands a safety factor of 1.5. Write the multiplication and the test load.',
+      'Explain a safety factor of 1.5 to someone who has never heard the term. No formula — words.',
+      'If the required factor were 2.0 instead, what would the test load be? Show the working.'
+    ]
+  },
+  'ae7-aircraft-design-2': {
+    kind: 'steps',
+    title: 'Aspect ratio and rib spacing',
+    prompts: [
+      'Span 36 feet, chord 4 feet the whole way along. Write the aspect-ratio formula, substitute, solve.',
+      'Ribs 18 inches apart along a half-wing 27 feet long, one rib at each end. Convert the units FIRST, then count. Show both steps.',
+      'Why does the rib count need a +1? Draw a short wing with three gaps and count the ribs on your drawing.',
+      'One of today\'s two answers has a unit and one does not. Say which, and why.'
+    ]
+  },
+  'ae7-rocket-design': {
+    kind: 'steps',
+    title: 'Liftoff thrust and payload fraction',
+    prompts: [
+      'Core stage 1.7 million lb of thrust, each of two boosters 3.3 million. Write the addition out. Watch the word "each".',
+      'Liftoff weight 1,200,000 lb, payload 50,000 lb. Write it as a fraction first, then convert to a percentage to one decimal place.',
+      'Write the percentage formula in words.',
+      'About 4% of the liftoff weight is payload. In one sentence: where is the other 96% going?'
+    ]
+  },
+  'ae7-rocket-design-2': {
+    kind: 'steps',
+    title: 'Mass ratio and specific impulse',
+    prompts: [
+      'Fuelled mass 500,000 kg, dry mass 25,000 kg. Write the mass-ratio formula, substitute, solve.',
+      'A hydrogen/oxygen engine has a specific impulse of 450 seconds; a solid booster has 250. How many times more efficient, to one decimal place? Show the division.',
+      'Mass ratio has no unit at all. Explain why, pointing at the formula.',
+      'Say in one sentence what a specific impulse of 450 SECONDS actually means — seconds of what?'
+    ]
+  },
+  'ae7-jet-engines': {
+    kind: 'steps',
+    title: 'Pressure ratio and thrust-to-weight',
+    prompts: [
+      'Air enters the compressor at 15 psi and leaves at 600 psi. Write the division and the pressure ratio.',
+      'Two engines at 74,000 lb of thrust each, maximum takeoff weight 444,000 lb. Work out thrust-to-weight to two decimals. Double the thrust first.',
+      'A thrust-to-weight of 0.33 — can this airliner climb vertically? Explain using the number.',
+      'Which of today\'s answers carries a unit? Say why the other one does not.'
+    ]
+  },
+  'ae7-jet-engines-2': {
+    kind: 'steps',
+    title: 'Bypass ratio and fuel burn',
+    prompts: [
+      '1,300 lb of air a second in total, 100 lb a second through the core. Work out the BYPASS air first, then the ratio. Show both steps.',
+      'One engine burns 0.55 lb of fuel per pound of thrust per hour, another 0.35. Six hours at 70,000 lb of thrust. Show every multiplication with its units written beside it.',
+      'Write what "pounds of fuel per pound of thrust per hour" means in your own words.',
+      'Jet fuel weighs about 6.7 lb per gallon. Turn your fuel saving into gallons. Show the division.'
+    ]
+  },
+  'ae7-spacecraft': {
+    kind: 'steps',
+    title: 'Reentry speed and ablation',
+    prompts: [
+      '7,800 metres per second into kilometres per hour. Do the two conversions SEPARATELY and show both: metres to kilometres, then seconds to hours.',
+      'A 1,400 lb heat shield chars away 18% of its mass. Work out what remains. Show the percentage step and the subtraction.',
+      'Write the metres-per-second to kilometres-per-hour conversion as one multiplying factor, and say where that factor comes from.',
+      'Check your first answer: is it bigger or smaller than 7,800? Say why that is the right direction.'
+    ]
+  },
+  'ae7-spacecraft-2': {
+    kind: 'steps',
+    title: 'Solar power and life support',
+    prompts: [
+      '1,360 watts per square metre, 24 square metres of cells, 30% efficient. Write the multiplication chain in order, then solve.',
+      '0.84 kg of oxygen per crew member per day, 7 crew, 14 days. Show the multiplication and round to one decimal.',
+      'Write both of those formulas in words.',
+      'Make the mission 28 days instead. Does the oxygen double? Does the array output? Explain the difference between the two.'
+    ]
+  },
   /* ---------------- AEROSPACE Q1 — 4 of 10 lessons ---------------- */
   'ae7-how-airplanes-fly': {
     kind: 'diagram',

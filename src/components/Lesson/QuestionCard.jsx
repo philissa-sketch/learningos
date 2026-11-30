@@ -57,14 +57,37 @@ export function QuestionCard({ question, index, total, onSubmit, locked, lastRes
           className="mt-4 w-full rounded-lg border border-space-600 bg-space-900 px-4 py-2 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
         />
       ) : (
-        <input
-          type="text"
-          disabled={locked}
-          value={textValue}
-          onChange={(e) => setTextValue(e.target.value)}
-          placeholder="Type your answer"
-          className="mt-4 w-full rounded-lg border border-space-600 bg-space-900 px-4 py-2 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
-        />
+        <>
+          {/*
+            ---- A CALCULATION ASKS FOR WORKING, NOT JUST A NUMBER (Nov 30, 2026) ----
+
+            A numeric question lands in this branch: one box, one number. On
+            Nov 29 every Q2 Aerospace lesson gained two of them, and nothing on
+            the screen said where the working should go — so it went nowhere,
+            and work that is never written down cannot be graded, checked or
+            corrected.
+
+            This line is in the renderer rather than typed into each of the
+            forty-four questions on purpose: Q3, Q4 and Summer will add more,
+            and a reminder that has to be remembered is one that gets missed.
+            The lesson's working sheet is offered separately, on the roster,
+            where he starts the lesson.
+          */}
+          {question.type === 'numeric' && (
+            <p className="mt-4 text-xs text-ink-300">
+              Work it out on paper first — then enter the number here. A wrong answer with
+              visible working is worth more than a right one without.
+            </p>
+          )}
+          <input
+            type="text"
+            disabled={locked}
+            value={textValue}
+            onChange={(e) => setTextValue(e.target.value)}
+            placeholder={question.type === 'numeric' ? 'Enter your answer — just the number' : 'Type your answer'}
+            className="mt-2 w-full rounded-lg border border-space-600 bg-space-900 px-4 py-2 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
+          />
+        </>
       )}
 
       {lastResult && (

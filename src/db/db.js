@@ -1009,6 +1009,22 @@ export async function bulkPutSelfExplanations(rows) {
  * travel. The tombstone alone would have fixed half the bug and left the half
  * nobody notices.
  */
+/**
+ * Placement diagnostics. One row per sitting; see db.version(37) for why the
+ * raw responses are kept rather than only the computed placement.
+ */
+export async function loadAllDiagnostics() {
+  return db.diagnostics.toArray();
+}
+export async function saveDiagnosticResult(entry) {
+  const now = new Date().toISOString();
+  return db.diagnostics.add({ syncId: newSyncId(), updatedAt: now, ...entry });
+}
+export async function bulkPutDiagnostics(rows) {
+  if (!rows || !rows.length) return null;
+  return db.diagnostics.bulkPut(rows);
+}
+
 export async function loadAllReadingLog() {
   return db.readingLog.toArray();
 }
@@ -2544,6 +2560,69 @@ db.version(36).stores({
 });
 
 /**
+ * ---- v37: PLACEMENT DIAGNOSTICS (Nov 30, 2026) ----
+ *
+ * The parent cancelled IXL, and with it the Real-Time Diagnostic that was the
+ * only thing telling her where he actually sat per strand. Her words, handing
+ * over his Aug 7 Action Plan: "we do something similar."
+ *
+ * One row per sitting, holding every item response rather than a summary, so a
+ * placement can be recomputed if the rule changes without asking him to sit it
+ * again. `takenAt` is indexed because the report that matters is the SECOND
+ * one, read against the first.
+ *
+ * It travels. She asked for that directly -- "yes travel I want him to view
+ * it" -- so it is his work by the same rule as lessonProgress, not a parent
+ * record like adminRecords.
+ */
+db.version(37).stores({
+  meta: 'id',
+  lessonProgress: 'lessonId',
+  writingEntries: '++id, promptId, completedAt',
+  typingScores: 'passageId',
+  weeklyWordState: 'skill',
+  schedule: 'id',
+  typingLessonProgress: 'lessonId',
+  attendance: 'date',
+  parentNotes: '++id, createdAt',
+  assignments: '++id, dueDate, completed, syncId',
+  readingLog: '++id, date, syncId', // v34: syncId
+  portfolio: '++id, dateCompleted, syncId', // v34: syncId
+  khanAcademyAssignments: '++id, subject, completed',
+  reviewSchedule: 'generatorId',
+  selfExplanations: '++id, lessonId, completedAt, syncId',
+  studyCycle: 'key',
+  peBodyMetrics: '++id, date',
+  peDailyLog: 'date',
+  peWorkoutLog: '++id, date, category',
+  peWeeklyGoals: 'weekKey',
+  peMeals: '++id, date, mealType, syncId', // v34: syncId
+  academicBooks: '++id, subject, slotId, status',
+  academicAssignments: '++id, subject, slotId, quarter, status, dueDate',
+  adminRecords: '++id, kind, date',
+  courseDescriptions: 'subject',
+  complianceChecks: 'key',
+  evidenceLinks: 'key',
+  parentAuth: 'id',
+  missionEvaluations: 'quarter',
+  rewards: '++id, active, createdAt, syncId',
+  rewardRedemptions: '++id, status, createdAt, syncId',
+  readinessAwards: 'skillId',
+  fieldTrips: '++id, date, status, syncId',
+  messages: '++id, createdAt',
+  khanDailyLog: 'date',
+  gardenLog: '++id, date, kind',
+  guitarLog: '++id, date, kind',
+  typingLog: '++id, date, kind',
+  ledger: 'entryId, currency, kind, at',
+  dreamGoals: 'syncId, status, createdAt',
+  morningMeetings: 'date',
+  learnerProfile: 'section',
+  diagnostics: '++id, subject, takenAt, syncId'
+});
+
+
+/**
  * A globally unique id for a row that has to survive being merged with the
  * same table from another computer.
  *
@@ -2600,6 +2679,7 @@ export const EXPORT_TABLE_POLICY = {
   peMeals: true,
   academicBooks: true,
   academicAssignments: true,
+  diagnostics: true,
   adminRecords: 'Her compliance records and her judgments. A file leaving his computer must not be able to overwrite them.',
   courseDescriptions: 'Her transcript writing. Same reason as adminRecords.',
   complianceChecks: 'Her checklist. Same reason as adminRecords.',

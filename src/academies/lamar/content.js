@@ -55,6 +55,7 @@ import { defaultSchedule } from './data/schedule/defaultSchedule.js';
 import { SCHOOL_HOLIDAYS } from './data/schedule/schoolHolidays.js';
 import { HOLIDAY_NOTE, WEEK_PATTERN } from './data/schedule/weekPattern.js';
 import { dailyDrills } from './data/writing/dailyDrills.js';
+import { MATH_DIAGNOSTIC } from './data/diagnostics/math7.js';
 import { DRILL_REQUIREMENTS } from './data/writing/drillRequirements.js';
 import { PROMPT_LESSONS } from './data/writing/promptLessons.js';
 import { spellingWordPool } from './data/writing/spellingWordPool.js';
@@ -98,6 +99,21 @@ export const schoolYear = { FIRST_DAY, PERIODS };
 export const subjects = { ACTIVE_SUBJECTS, KHAN_TAUGHT_SUBJECTS, LESSON_TRACK_SUBJECTS, PARTICIPATION_SUBJECTS, STRANDS, SUBJECT_ALIASES, SUBJECT_CARD_LABELS, SUBJECT_LABELS };
 
 export const timetable = { HOLIDAY_NOTE, SCHOOL_HOLIDAYS, WEEK_PATTERN, defaultSchedule };
+
+/**
+ * ---- THE PLACEMENT SLOT, FILLED AT LAST (Nov 30, 2026) ----
+ *
+ * `placement` has been in CONTENT_SLOTS since the slot contract was written
+ * and no Academy had ever filled it. It is filled now because IXL is
+ * cancelled and its Real-Time Diagnostic was the only thing that told her
+ * where he actually sat per strand, independent of what she taught.
+ *
+ * A ladder per strand, 4th/5th grade up to 7th/8th, because his Aug 7 IXL
+ * report put Fractions at 370-570 with a FIFTH grade recommendation while
+ * Algebra sat at 700-780 — and a test written only at seventh grade cannot
+ * locate a child working below it.
+ */
+export const placement = { available: [MATH_DIAGNOSTIC] };
 
 export const writing = { DRILL_REQUIREMENTS, EDCLUB_PORTAL_URL, ERGONOMICS_CHECKLIST, PROMPT_LESSONS, SCHOOL_YEAR_START, dailyDrills, spellingWordPool, typingLessons, vocabularyWordPool, weeklyWritingSchedule, writingPrompts };
 

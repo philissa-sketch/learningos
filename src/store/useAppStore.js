@@ -132,6 +132,9 @@ import {
   bulkPutFieldTrips,
   // v34 — the three tables that were missed on v31. See the v34 note in db.js.
   bulkPutReadingLog,
+  loadAllDiagnostics,
+  saveDiagnosticResult,
+  bulkPutDiagnostics,
   bulkPutPortfolio,
   bulkPutPEMeals,
   bulkPutAssignments,
@@ -162,6 +165,7 @@ import { applyTheme } from '../lib/themes.js';
 import { generateLearningPack, fieldTripSyncId, planFieldTripDedupe, planUndatedTripRestore, planDeletedTripRecovery } from '../lib/fieldTrips.js';
 import { planBookSwap } from '../lib/bookSwap.js';
 import { normalizeBookTitle } from '../lib/academicPortfolio.js';
+import { placeDiagnostic } from '../lib/diagnosticPlacement.js';
 import { READINESS_SKILLS } from '../lib/readiness.js';
 import { getCurrentQuarter, isQuarterlyBatchLabel, isCalendarYearBatchLabel, groupByQuarter, isQuarterAvailable, getQuarterDateRange, quarterRank, hasSchoolStarted } from '../lib/schoolQuarter.js';
 import { BUILD_STAMP } from '../lib/buildStamp.js';
@@ -1031,6 +1035,7 @@ const initialState = {
    */
   typingLog: [], // [{ id, date, kind: 'lesson' | 'speed', passageId, lessonId, wpm, accuracy, createdAt }, ...]
   academicBooks: [], // [{ id, subject, slotId, type, title, author, note, status, startedAt, completedAt, isCustom, createdAt }, ...] — Academic Success Center Family/Subject Library (PROJECT_PLAN.md Part 9)
+  diagnostics: [], // [{ id, syncId, subject, diagnosticId, takenAt, responses, placement }] — placement sittings; see db.version(37)
   adminRecords: [], // [{ id, kind, date, title, detail, hours, subject, createdAt }, ...] — Part 8 field trips, volunteer hours, extracurriculars, awards, test records
   courseDescriptions: {}, // subject -> { description, updatedAt } — formal per-subject descriptions for transcripts
   complianceChecks: {}, // requirement id -> { done, completedAt, note } — the state checklist, what the PARENT says she did
@@ -2005,6 +2010,7 @@ export const useAppStore = create((set, get) => ({
       studyCycleRows: loadAllStudyCycle(),
       peBodyMetricsRows: loadAllPEBodyMetrics(),
       peDailyLogRows: loadAllPEDailyLog(),
+      diagnosticRows: loadAllDiagnostics(),
       peWorkoutLogRows: loadAllPEWorkoutLog(),
       peWeeklyGoalsRows: loadAllPEWeeklyGoals(),
       // Full table, not a window: the garden produces a handful of rows a
@@ -2061,6 +2067,7 @@ export const useAppStore = create((set, get) => ({
       studyCycleRows,
       peBodyMetricsRows,
       peDailyLogRows,
+      diagnosticRows,
       peWorkoutLogRows,
       peWeeklyGoalsRows,
       peMealsRows,
@@ -5741,6 +5748,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       typingLog: [...typingLogRows].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
       academicBooks,
       academicAssignments,
+      diagnostics: [...diagnosticRows].sort((a, b) => (b.takenAt || '').localeCompare(a.takenAt || '')),
       adminRecords: [...adminRecordRows].sort((a, b) => (b.date || '').localeCompare(a.date || '')),
       courseDescriptions: Object.fromEntries(
         courseDescriptionRows.map((r) => [r.subject, { description: r.description, updatedAt: r.updatedAt }])
@@ -7434,7 +7442,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       dbTypingScores,
       dbWeeklyWordState,
       dbKhanDailyLog,
-      dbMorningMeetings
+      dbMorningMeetings,
+      dbDiagnostics
     ] = await Promise.all([
       loadAllWritingEntries(),
       loadAllKhanAcademyAssignments(),
@@ -7458,7 +7467,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       loadAllTypingScores(),
       loadAllWeeklyWordState(),
       loadAllKhanDailyLog(),
-      loadAllMorningMeetings()
+      loadAllMorningMeetings(),
+      loadAllDiagnostics()
     ]);
 
     const exportPayload = {
@@ -7571,6 +7581,15 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       typingLog: dbTypingLog,
       studyCycles: state.studyCycles,
       reviewSchedule: state.reviewSchedule,
+
+      /**
+       * Placement diagnostics. They travel because she asked for exactly that
+       * — "yes travel I want him to view it" — so a sitting he takes on his
+       * computer reaches her records, and the report he reads is the same one
+       * she reads. Whole rows with their syncId, merged like the Reading Log.
+       */
+      diagnostics: dbDiagnostics,
+
 
       /**
        * ---- The eight tables added Aug 9, 2026 (see the header note) ----
@@ -8136,13 +8155,22 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
      */
     const readingKey = (r) => (r?.title ? `${r.title}|${r.date}` : null);
     const portfolioKey = (p) => (p?.title ? `${p.title}|${p.dateCompleted}` : null);
+    /**
+     * A sitting is identified by which diagnostic it was and when it was
+     * taken. Two sittings of the same diagnostic on different days are two
+     * real records — the whole point is reading the second against the first
+     * — so the date is part of the key, not a tiebreak.
+     */
+    const diagnosticKey = (d) => (d?.diagnosticId ? `${d.diagnosticId}|${d.takenAt}` : null);
 
-    const [allReadingRows, allPortfolioRows] = await Promise.all([
+    const [allReadingRows, allPortfolioRows, allDiagnosticRows] = await Promise.all([
       loadAllReadingLog(),
-      loadAllPortfolio()
+      loadAllPortfolio(),
+      loadAllDiagnostics()
     ]);
     const readingMerge = mergeBySyncId(allReadingRows, importedData.readingLog, readingKey);
     const portfolioMerge = mergeBySyncId(allPortfolioRows, importedData.portfolio, portfolioKey);
+    const diagnosticMerge = mergeBySyncId(allDiagnosticRows, importedData.diagnostics, diagnosticKey);
 
     const [writingIds, khanIds] = await db.transaction(
       'rw',
@@ -8158,6 +8186,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     // updates are: a failure there must not leave half a merge behind.
     await Promise.all([
       bulkPutReadingLog(readingMerge.changed),
+      bulkPutDiagnostics(diagnosticMerge.changed),
       bulkPutPortfolio(portfolioMerge.changed)
     ]);
 
@@ -9841,6 +9870,34 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     await deleteReadingLogEntry(row.id);
     set({ readingLog: state.readingLog.filter((r) => r.id !== row.id) });
     return { ok: true };
+  },
+
+  /**
+   * ---- A PLACEMENT SITTING (Nov 30, 2026) ----
+   *
+   * Stores the RAW responses as well as the computed placement. The placement
+   * is a reading of the responses under today's rule; if the rule changes, a
+   * stored band would silently become a claim nobody can check, and asking a
+   * twelve-year-old to sit the test again to recover it is not acceptable.
+   * Responses are the record; placement is the report.
+   *
+   * No XP. A diagnostic that paid out would be worth farming, and a score he
+   * has a reason to inflate stops measuring anything.
+   */
+  async recordDiagnosticSitting(diagnostic, responses) {
+    if (!diagnostic?.id) return { ok: false, reason: 'no-diagnostic' };
+    const placement = placeDiagnostic(diagnostic, responses || {});
+    const record = {
+      diagnosticId: diagnostic.id,
+      subject: diagnostic.subject || null,
+      title: diagnostic.title || null,
+      takenAt: new Date().toISOString(),
+      responses: { ...(responses || {}) },
+      placement
+    };
+    const id = await saveDiagnosticResult(record);
+    set({ diagnostics: [{ id, ...record }, ...get().diagnostics] });
+    return { ok: true, id, placement };
   },
 
   async addReadingLogEntry(title, author, amount, unit, notes) {
