@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// THE SUBJECTS MISSION CONTROL ACTUALLY TEACHES, AND WHETHER THEY FIT THE YEAR.
+// THE SUBJECTS THE ACADEMY ACTUALLY TEACHES, AND WHETHER THEY FIT THE YEAR.
 //
 // ---- WHY THIS EXISTS (Nov 30, 2026) ----
 //

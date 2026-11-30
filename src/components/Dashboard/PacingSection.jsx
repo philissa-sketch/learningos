@@ -65,7 +65,7 @@ export function PacingSection() {
    *
    * Everything above counts KHAN ROWS. Social Studies, Aerospace, Technology
    * and Robotics each own a real block five days a week and carry a full
-   * Mission Control lesson course, and not one of them appeared here — so
+   * Academy lesson course, and not one of them appeared here — so
    * Technology reported itself healthy ("six rows, none left before Summer")
    * while its real course sat at seven of forty.
    *
@@ -124,20 +124,20 @@ export function PacingSection() {
       </div>
 
       {/**
-        * THE MISSION CONTROL COURSES — the track the panel above cannot see.
+        * THE ACADEMY LESSON COURSES — the track the panel above cannot see.
         * See the comment on `course` for why this is here and why the combined
         * figure is printed rather than left for her to add up.
         */}
       <div className="rounded-xl border border-space-700 bg-space-800 p-5 shadow-panel">
         <p className="text-xs font-display uppercase tracking-widest text-signal-cyan">
-          Mission Control courses
+          Lesson courses
         </p>
         <h3 className="mt-1 font-display text-lg font-700 text-ink-100">
           Do his own lesson courses fit the year?
         </h3>
         <p className="mt-2 text-sm text-ink-300">
           Everything above counts Khan rows. These four subjects each own a block every school day and
-          carry a Mission Control lesson course of their own — {course.weeksLeft.toFixed(0)} weeks remain
+          carry a lesson course of their own — {course.weeksLeft.toFixed(0)} weeks remain
           to the last day of school.
         </p>
         <p className="mt-2 text-sm text-ink-300">

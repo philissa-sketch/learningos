@@ -8,8 +8,8 @@ import { gradeLabel } from '../../lib/diagnosticPlacement.js';
  * PLACEMENT DIAGNOSTIC — where he is, per strand.
  * =============================================================================
  *
- * Built Nov 30, 2026 after the parent handed over his IXL Diagnostic Action
- * Plan (Aug 7, 2026): "we do something similar." IXL is cancelled and nothing
+ * Built Nov 30, 2026 after the parent handed over his outside Diagnostic Action
+ * Plan (Aug 7, 2026): "we do something similar." That service is cancelled and nothing
  * had replaced the one thing it did that no lesson score can — tell her where
  * he actually sits in each strand, independent of what she taught him.
  *
@@ -163,7 +163,7 @@ export function DiagnosticView() {
         <button
           type="button" onClick={() => setShowParent((v) => !v)}
           className="rounded-lg border border-space-600 px-4 py-2 text-sm font-display font-600 text-ink-300"
-        >{showParent ? 'Hide' : 'Show'} the detail for Mom</button>
+        >{showParent ? 'Hide' : 'Show'} the detail for a parent</button>
 
         {showParent && (
           <div className="rounded-xl border border-space-700 bg-space-900 p-5">
@@ -172,7 +172,7 @@ export function DiagnosticView() {
               <div key={s.strandId} className="mt-4">
                 <p className="font-display text-sm font-600 text-ink-200">
                   {s.label} &mdash; {s.band}
-                  {s.ixlBand && <span className="text-ink-500"> &middot; IXL Aug 7, 2026: {s.ixlBand}</span>}
+                  {s.ixlBand && <span className="text-ink-500"> &middot; Prior screening Aug 7, 2026: {s.ixlBand}</span>}
                   {s.inconsistent && <span className="text-signal-amber"> &middot; uneven answer pattern &mdash; worth re-checking</span>}
                 </p>
                 {s.misses.length === 0
@@ -193,7 +193,7 @@ export function DiagnosticView() {
             <p className="mt-4 text-xs text-ink-600">
               Criterion-referenced: measured against the grade each standard belongs to. No percentile and
               no grade-equivalent &mdash; those need a normed sample, and this does not have one. It does not
-              replace the nationally standardized test Georgia asks for every three years.
+              replace the nationally standardized test your state asks for every three years.
             </p>
           </div>
         )}
