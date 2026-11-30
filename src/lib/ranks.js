@@ -50,7 +50,16 @@
 // ---------------------------------------------------------------------------
 
 /** The curriculum size the thresholds below were last tuned against. */
-export const CALIBRATED_LESSON_COUNT = 356;
+// RECALIBRATED AGAIN Nov 30, 2026, against 357 lessons. The Technology Q1
+// checkpoint exam was added after lesson 10, taking the curriculum 356 -> 357,
+// and verify-curriculum caught the drift on the same run that added it.
+//
+// Scaled by 357/356 and rounded: Tiers 1-4 land on the same integers they
+// already held, and Tiers 5-8 each rise by one (188->189, 242->243, 290->291,
+// 333->334). He sits at 84 mastered on Tier 3, so nothing he has already
+// earned moves - which is the rule this file has kept since August: no child
+// loses a rank for content he did not ask for.
+export const CALIBRATED_LESSON_COUNT = 357;
 
 // Names unified Aug 6, 2026 to Part 1's 8-mission arc (parent-confirmed), so
 // ranks, badges, and the Mission Map all speak one language. Each rank IS a
@@ -62,10 +71,10 @@ export const RANKS = [
   { tier: 2, name: 'Flight Cadet', minXp: 500, minMasteredForTier: 32, blurb: 'Take flight. Sharpen your core skills across every subject.' },
   { tier: 3, name: 'Rocket Builder', minXp: 1200, minMasteredForTier: 75, blurb: 'Start building. Put what you know to work on real problems.' },
   { tier: 4, name: 'Aircraft Designer', minXp: 2100, minMasteredForTier: 129, blurb: 'Design and refine. Think like an engineer solving for people.' },
-  { tier: 5, name: 'Mission Specialist', minXp: 3200, minMasteredForTier: 188, blurb: 'Own the mission. Go deep in your specialties.' },
-  { tier: 6, name: 'Space Explorer', minXp: 4500, minMasteredForTier: 242, blurb: 'Push the frontier. Take on advanced, unfamiliar challenges.' },
-  { tier: 7, name: 'Aerospace Innovator', minXp: 6000, minMasteredForTier: 290, blurb: 'Invent. Combine everything you have mastered into new ideas.' },
-  { tier: 8, name: 'College Ready Engineer', minXp: 7800, minMasteredForTier: 333, blurb: 'Mission complete — ready for college-level engineering.' }
+  { tier: 5, name: 'Mission Specialist', minXp: 3200, minMasteredForTier: 189, blurb: 'Own the mission. Go deep in your specialties.' },
+  { tier: 6, name: 'Space Explorer', minXp: 4500, minMasteredForTier: 243, blurb: 'Push the frontier. Take on advanced, unfamiliar challenges.' },
+  { tier: 7, name: 'Aerospace Innovator', minXp: 6000, minMasteredForTier: 291, blurb: 'Invent. Combine everything you have mastered into new ideas.' },
+  { tier: 8, name: 'College Ready Engineer', minXp: 7800, minMasteredForTier: 334, blurb: 'Mission complete — ready for college-level engineering.' }
 ];
 
 /**

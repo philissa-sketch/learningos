@@ -11,6 +11,7 @@ import { aerospaceSummerExam } from '../src/academies/lamar/data/exams/aerospace
 import { socialStudiesQ1Exam } from '../src/academies/lamar/data/exams/socialStudiesQ1Exam.js';
 import { socialStudiesQ2Exam } from '../src/academies/lamar/data/exams/socialStudiesQ2Exam.js';
 import { technologyQ1Exam } from '../src/academies/lamar/data/exams/technologyQ1Exam.js';
+import { technologyCheckpointQ1Exam } from '../src/academies/lamar/data/exams/technologyCheckpointQ1Exam.js';
 import { technologyQ2Exam } from '../src/academies/lamar/data/exams/technologyQ2Exam.js';
 import { allLessons } from '../src/academies/lamar/data/lessons/index.js';
 
@@ -28,10 +29,24 @@ const OLD_ss = [
   ...socialStudiesLessons7.slice(18)
 ].map((l) => l.id);
 
+// NOV 30, 2026 - the expected order gained one entry, deliberately.
+//
+// This file's job is to prove the id-based splicing still produces exactly the
+// order the old hard-coded index constants produced. That is only worth
+// anything while the expected side is written out independently, so when a new
+// exam is spliced in on purpose it has to be added HERE too, by hand, in the
+// position it is meant to occupy. If it is not, this check goes red - which is
+// what happened on the run that added the Technology Q1 checkpoint.
+//
+// The checkpoint sits after tech7-internet-research-2 (lesson 10 of 22),
+// because Technology Q1 carries 22 lessons where every other quarter carries
+// 8 to 10, and its first exam otherwise sat at item 23 of 43.
+const t0 = technologyLessons7.findIndex((l) => l.id === 'tech7-internet-research-2');
 const t1 = technologyLessons7.findIndex((l) => l.id === 'tech7-automation');
 const t2 = technologyLessons7.findIndex((l) => l.id === 'tech7-automation-2');
 const OLD_tech = [
-  ...technologyLessons7.slice(0, t1 + 1), technologyQ1Exam,
+  ...technologyLessons7.slice(0, t0 + 1), technologyCheckpointQ1Exam,
+  ...technologyLessons7.slice(t0 + 1, t1 + 1), technologyQ1Exam,
   ...technologyLessons7.slice(t1 + 1, t2 + 1), technologyQ2Exam,
   ...technologyLessons7.slice(t2 + 1)
 ].map((l) => l.id);

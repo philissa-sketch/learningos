@@ -10617,7 +10617,33 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         if (l.isQuarterlyExam || !l.quarter) continue;
         lessonsSatInQuarter.set(l.quarter, (lessonsSatInQuarter.get(l.quarter) || 0) + 1);
       }
-      const examWeight = (lesson) => Math.max(1, lessonsSatInQuarter.get(lesson.quarter) || 1);
+      const attemptedIds = new Set(attemptedLessons.map((l) => l.id));
+
+      /**
+       * ==================================================================
+       * A CHECKPOINT WEIGHS WHAT IT COVERS. (Nov 30, 2026.)
+       * ==================================================================
+       *
+       * Technology Q1 carries 22 lessons where every other quarter carries
+       * 8 to 10, so its first exam sat at item 23 of 43 and he was 15
+       * lessons from any graded checkpoint. A checkpoint exam now sits
+       * after lesson 10.
+       *
+       * The rule above would have weighed it at 22 - the whole quarter -
+       * the same as the cumulative exam that tests twice as much material.
+       * Two exams would then have been two thirds of the Technology Q1
+       * grade. Weight 1 was the other option and she had already ruled
+       * that out in August: he could fail it and finish with an A.
+       *
+       * So an exam that declares 'coversLessons' weighs the lessons it
+       * actually covers and that he actually sat. Same rule as above, not
+       * a new one - an assessment counts for as much as the material it
+       * covers. Quarterly exams declare no coversLessons and do not move.
+       */
+      const examWeight = (lesson) =>
+        Array.isArray(lesson.coversLessons) && lesson.coversLessons.length
+          ? Math.max(1, lesson.coversLessons.filter((id) => attemptedIds.has(id)).length)
+          : Math.max(1, lessonsSatInQuarter.get(lesson.quarter) || 1);
 
       /**
        * ==================================================================

@@ -28,6 +28,7 @@ import { socialStudiesQ4Exam } from '../exams/socialStudiesQ4Exam.js';
 import { technologyQ1Exam } from '../exams/technologyQ1Exam.js';
 import { technologyQ2Exam } from '../exams/technologyQ2Exam.js';
 import { technologyQ3Exam } from '../exams/technologyQ3Exam.js';
+import { technologyCheckpointQ1Exam } from '../exams/technologyCheckpointQ1Exam.js';
 import { roboticsQ4Exam } from '../exams/roboticsQ4Exam.js';
 
 // Quarterly exams are inserted directly into a subject's lesson sequence,
@@ -125,6 +126,7 @@ const technologyWithExams = spliceExamsByLastLessonId(
     // Q1 grew from 16 lessons to 22 on Aug 9 2026, but each moved lesson was
     // placed directly behind its Part I half, so Automation is still the last
     // Q1 lesson in file order and this anchor still lands the exam correctly.
+    { after: 'tech7-internet-research-2', exam: technologyCheckpointQ1Exam },
     { after: 'tech7-automation', exam: technologyQ1Exam },
     { after: 'tech7-automation-2', exam: technologyQ2Exam },
     { after: 'tech7-assemblies-tolerances-2', exam: technologyQ3Exam }
