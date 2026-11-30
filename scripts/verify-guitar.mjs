@@ -245,8 +245,14 @@ ok(!/fridays:/i.test(block9?.label || ''),
 // block-9 shrank from 45 to 30 minutes the same day Social Studies left it
 // for block-5c (Nov 3, 2026) — her list named both Aerospace and Technology
 // at 30 minutes each, not 45.
-ok(block9?.startTime === '14:00' && block9?.endTime === '14:30',
-  'block-9 keeps its shipped times — only the label and length changed');
+// MOVED TO THE MORNING Nov 30, 2026. It ran at 2:00pm and was not getting
+// done - 0.50 lessons a week against a daily block, while Social Studies at
+// 9:45 ran 1.25. It trades hours with Science (block-5), which is Khan-taught
+// and survives a late slot. The ID did not move: block-9 is still Aerospace
+// everywhere that counts it. See the note on block-9 in defaultSchedule.js
+// and scripts/verify-aerospace-hour.mjs, which guards the migration.
+ok(block9?.startTime === '10:15' && block9?.endTime === '10:45',
+  'block-9 keeps its shipped times — only the label, length and hour changed');
 
 // ===========================================================================
 console.log('\n--- 4. migrateSavedSchedule (behavioural) ---');

@@ -1341,6 +1341,49 @@ export function migrateSavedSchedule(saved) {
     }
   }
 
+  // --- Aerospace and Science trade hours, Nov 30, 2026 -------------------
+  //
+  // Aerospace sat at 2:00pm, the fourteenth of nineteen blocks, and was not
+  // getting done: 0.50 lessons a week against a daily block, with Technology
+  // (2:30) at 0.38 and Robotics (3:00) at zero, while Social Studies at 9:45
+  // ran at 1.25 and the midday writing blocks at 2.38. The rate falls away
+  // with the clock, and his recorded active time was a median of 80 minutes
+  // a day against a timetable running 8:30 to 3:45 — so the last blocks of
+  // the day were hours past the end of his real one.
+  //
+  // Changing defaultSchedule.js alone reaches nobody who already has a saved
+  // schedule, which is this whole family. Hence this.
+  //
+  // HER TIMES STAY HERS. This only fires when BOTH blocks are still sitting
+  // exactly where they shipped. If she has moved either one — by a minute —
+  // she has made a decision about her own day and this does nothing. Nothing
+  // is added, removed or reordered; two existing blocks swap their hours.
+  {
+    const OLD_SCIENCE = { startTime: '10:15', endTime: '10:45' };
+    const OLD_LATE = { startTime: '14:00', endTime: '14:30' };
+    const science = blocks.find((b) => b && b.id === 'block-5');
+    const late = blocks.find((b) => b && b.id === 'block-9');
+    const untouched =
+      science && late &&
+      science.startTime === OLD_SCIENCE.startTime && science.endTime === OLD_SCIENCE.endTime &&
+      late.startTime === OLD_LATE.startTime && late.endTime === OLD_LATE.endTime;
+    if (untouched) {
+      const next = blocks === saved ? [...blocks] : blocks;
+      const si = next.findIndex((b) => b && b.id === 'block-5');
+      const li = next.findIndex((b) => b && b.id === 'block-9');
+      next[si] = { ...next[si], ...OLD_LATE };
+      next[li] = { ...next[li], ...OLD_SCIENCE };
+      blocks = next;
+      changed = true;
+    }
+  }
+
+  // ORDER MATTERS, and this sits above the guitar block on purpose. The
+  // block-10 migration below decides where to put Guitar by asking whether
+  // block-9 is still at its shipped end time. Run after this swap, that test
+  // sees the corrected hour and answers correctly; run before it, a schedule
+  // still on the old 14:30 end would look "moved by the parent" and Guitar
+  // would be appended to the end of the day instead of its 3:30 slot.
   // --- Electric Guitar practice (block-10), added to the default Aug 8, 2026 ---
   // Adding a block to defaultSchedule.js alone reaches NOBODY who already has a
   // saved schedule — and both of this family's computers do. scheduleBlocks is
@@ -1859,6 +1902,7 @@ export function migrateSavedSchedule(saved) {
       changed = true;
     }
   }
+
 
   return changed ? blocks : saved;
 }

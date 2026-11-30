@@ -159,7 +159,16 @@ ok(scheduleStatus(defaultSchedule, { minutes: toMinutes(gardenB.endTime) - 1, is
 const typing = defaultSchedule.find((b) => b.id === 'block-5b');
 ok(!!typing, 'the printed schedule carries the typing block');
 ok(toMinutes(typing.endTime) - toMinutes(typing.startTime) === 15, 'typing runs 15 minutes');
-ok(typing.startTime === SCIENCE.endTime, 'typing starts the moment Science ends');
+// Until Nov 30, 2026 this read `typing.startTime === SCIENCE.endTime`, and it
+// went red the day Aerospace and Science traded hours - not because the day
+// had a hole in it, but because the block in front of Typing was now a
+// different subject. The property that matters is that the day has no gap
+// before Typing, whoever is standing there, so that is what is asserted now.
+const beforeTyping = defaultSchedule
+  .filter((b) => toMinutes(b.endTime) <= toMinutes(typing.startTime))
+  .sort((a, b) => toMinutes(b.endTime) - toMinutes(a.endTime))[0];
+ok(!!beforeTyping && beforeTyping.endTime === typing.startTime,
+  `typing starts the moment the block before it ends — no gap (it follows ${beforeTyping?.label})`);
 const lunchB = defaultSchedule.find((b) => b.id === 'block-6');
 ok(typing.endTime === lunchB.startTime, 'typing ends the moment lunch starts — a hard edge, not a judgement call');
 

@@ -73,7 +73,36 @@ export const defaultSchedule = [
   // on screen. No `days` restriction — same as Math and Science.
   // ------------------------------------------------------------------------
   { id: 'block-5c', startTime: '09:45', endTime: '10:15', label: 'Social Studies', colorKey: 'science' },
-  { id: 'block-5', startTime: '10:15', endTime: '10:45', label: 'Science', colorKey: 'science' },
+  // ------------------------------------------------------------------------
+  // block-9 — AEROSPACE, MOVED INTO THE MORNING. (Nov 30, 2026.)
+  //
+  // It sat at 2:00pm, the fourteenth of nineteen blocks, and it was not
+  // getting done. What the day actually produced, measured Oct 1 - Nov 27:
+  //
+  //     9:45am   Social Studies        1.25 / wk
+  //     12:30pm  Writing               2.38 / wk
+  //     2:00pm   Aerospace             0.50 / wk
+  //     2:30pm   Technology            0.38 / wk
+  //     3:00pm   Robotics              0.00 / wk   (never once touched)
+  //
+  // It falls away with the clock. His recorded active time over those weeks
+  // was a median of 80 minutes a day against a timetable that runs 8:30 to
+  // 3:45, so a block at 2:00pm is hours past the end of his real day. The
+  // three engineering subjects were the last three blocks on the schedule,
+  // and they are the three that were not happening.
+  //
+  // So his signature course - the one his whole curriculum is themed on, the
+  // thing he says he wants to be - was the subject the timetable was quietly
+  // starving. It trades places with Science, which is Khan-taught and
+  // self-paced and survives a late slot far better than a course that needs
+  // him fresh.
+  //
+  // THE ID DOES NOT MOVE. block-9 is Aerospace in the compliance counter, in
+  // pacing.js and across the dashboard; only its hour changed. Technology
+  // (block-9b) and Robotics (block-9c) deliberately stay where they are for
+  // now - one change, then four weeks of data before touching anything else.
+  // ------------------------------------------------------------------------
+  { id: 'block-9', startTime: '10:15', endTime: '10:45', label: 'Aerospace Engineering', colorKey: 'science' },
   // ------------------------------------------------------------------------
   // block-5b — Typing, 15 minutes a day. Runs against EdClub (see
   // data/writing/typingLessons.js) with the built-in lessons and speed test
@@ -133,7 +162,7 @@ export const defaultSchedule = [
   // Gardening session all shift an hour later to make room; none of their
   // own durations changed.
   // ------------------------------------------------------------------------
-  { id: 'block-9', startTime: '14:00', endTime: '14:30', label: 'Aerospace Engineering', colorKey: 'science' },
+  { id: 'block-5', startTime: '14:00', endTime: '14:30', label: 'Science', colorKey: 'science' },
   { id: 'block-9b', startTime: '14:30', endTime: '15:00', label: 'Technology & Computer Science', colorKey: 'science' },
   { id: 'block-9c', startTime: '15:00', endTime: '15:30', label: 'Robotics & Automation', colorKey: 'science' },
   // ------------------------------------------------------------------------

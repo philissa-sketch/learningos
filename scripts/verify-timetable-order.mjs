@@ -119,7 +119,13 @@ console.log('\n--- 2. the sort is right, on her real timetable ---');
   });
   const sorted = [...starts].sort((a, b) => a.start.localeCompare(b.start)).map((x) => x.s);
   ok('sorting the subjects by their block start gives the school day',
-    JSON.stringify(sorted) === JSON.stringify(['math', 'reading', 'science', 'typing', 'ela', 'spelling', 'pe', 'guitar']),
+    // NOV 30, 2026 — Science moved from 10:15 to 14:00, trading places with
+    // Aerospace, which was at 2:00pm and was not getting done (see the note
+    // on block-9 in defaultSchedule.js). Science is the only subject in this
+    // list whose hour changed, so it is the only one that moves here: it now
+    // falls after PE instead of before Typing. The expected order is written
+    // out by hand on purpose — that is what makes it worth checking.
+    JSON.stringify(sorted) === JSON.stringify(['math', 'reading', 'typing', 'ela', 'spelling', 'pe', 'science', 'guitar']),
     JSON.stringify(sorted));
   ok('...which is NOT the order the rows were written in',
     JSON.stringify(sorted) !== JSON.stringify(order),
