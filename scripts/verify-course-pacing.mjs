@@ -138,6 +138,66 @@ ok(/combinedPerWeek/.test(panel),
 ok(/coursePacing\(/.test(panel) && /DAILY_SUBJECTS/.test(panel),
   'the panel feeds course pacing every daily-block subject, not a hand-written list');
 
+// ---- 6. a target beats a habit ---------------------------------------
+//
+// Added Nov 30, 2026. Before targets, a course was judged against the rate he
+// had happened to keep in it, which flatters exactly the starved courses: his
+// Aerospace ran at 0.5/wk and the row read "fits", because 0.5 was also the
+// bar. These prove the target is what the row is measured on, and that a
+// course meeting the plan but not the target is called out rather than
+// painted green.
+{
+  const base = {
+    subject: 'technology', lessons: LESSONS, lessonProgress: PROGRESS,
+    today: '2026-11-30', lastDay: '2027-05-31', blocksPerWeek: 5
+  };
+  const noTarget = subjectCourse(base);
+  const withTarget = subjectCourse({ ...base, target: 1.5 });
+
+  ok(noTarget.target === null, 'a course with no target set says so, rather than inventing one');
+  ok(withTarget.target === 1.5, 'a course carries the target it was given');
+  ok(withTarget.required <= 1.5, 'fixture sanity: the remaining rows do fit inside the target');
+  ok(withTarget.demonstrated !== null && withTarget.demonstrated < 1.5,
+     'fixture sanity: his kept pace is below that target');
+  ok(withTarget.state === 'behind',
+     `a course inside its target but below it in practice reads 'behind', not 'fits' (got ${withTarget.state})`);
+
+  const keeping = subjectCourse({ ...base, target: 0.1 });
+  ok(keeping.state !== 'behind',
+     'a course he is out-pacing is not flagged behind');
+
+  const tooMuch = subjectCourse({ ...base, target: 0.01 });
+  ok(tooMuch.state === 'stretch',
+     'a target smaller than the year needs is a stretch, and the target is what says so');
+
+  const note = courseNote({ ...withTarget, state: 'behind' }, 'Technology');
+  ok(/1\.5\/wk/.test(note) && /0\.\d\/wk/.test(note),
+     `the 'behind' sentence prints both the target and his own pace — got: ${note}`);
+  ok(!DEMANDS.test(note),
+     `the 'behind' sentence is still not a demand on him — got: ${note}`);
+}
+
+// ---- 7. the targets are the school's, not the platform's --------------
+{
+  const pacing = read('src/lib/coursePacing.js');
+  ok(!/aerospace|technology|socialStudies/.test(pacing),
+     'coursePacing names no subject — targets arrive as data, so a second Academy can set its own');
+
+  const subjectsFile = read('src/academies/lamar/subjects.js');
+  ok(/WEEKLY_LESSON_TARGETS/.test(subjectsFile),
+     'the targets live in the Academy that set them');
+
+  const contentFile = read('src/academies/lamar/content.js');
+  ok(/WEEKLY_LESSON_TARGETS/.test(contentFile),
+     'and they are exported through the subjects slot, or the panel cannot read them');
+
+  const panelSrc = read('src/components/Dashboard/PacingSection.jsx');
+  ok(/WEEKLY_LESSON_TARGETS/.test(panelSrc) && /targets:/.test(panelSrc),
+     'the panel passes the targets in rather than hard-coding a number');
+  ok(/combinedTarget/.test(panelSrc),
+     'the panel shows the combined target beside the combined need');
+}
+
 if (fails.length) {
   console.log(`\n${pass} passed, ${fails.length} failed`);
   fails.forEach((f) => console.log(`  FAIL: ${f}`));

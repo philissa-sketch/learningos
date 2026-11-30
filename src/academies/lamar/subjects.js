@@ -26,6 +26,45 @@
 export const ACTIVE_SUBJECTS = ['aerospace', 'technology', 'socialStudies', 'pe', 'robotics'];
 
 /**
+ * THE WEEKLY LESSON TARGET PER COURSE. (Nov 30, 2026.)
+ *
+ * Until today the pacing panel judged each course against the rate he had
+ * HAPPENED to keep in it. That reads backwards: a course starved of weeks
+ * looks fine, because the thing it is measured against is the starvation.
+ *
+ * What the week actually held, measured from Oct 1 to Nov 27:
+ *
+ *     Writing        2.38 / wk      <- half of everything
+ *     Social Studies 1.25 / wk
+ *     Aerospace      0.50 / wk
+ *     Technology     0.38 / wk
+ *     Reading        0.38 / wk
+ *     ------------------------
+ *     total          4.89 / wk
+ *
+ * He was not working slowly. He was doing nearly five lessons a week and
+ * half of them went into Writing - which finished on Nov 27, all 59 of 59,
+ * with eight months of school left. Nothing reallocated the freed time, so
+ * his signature course kept running at half a lesson a week.
+ *
+ * 1.5 each clears the remaining pre-Summer rows by the end of Q4 and comes
+ * to 4.5 a week - UNDER the 4.89 he has already demonstrated. That is the
+ * whole reason these numbers are what they are: the targets had to fit
+ * inside a week he has already worked, because of her standing constraint,
+ * "I don't want there to be an overwhelming amount of work for him."
+ *
+ * Robotics is deliberately absent. It is Q4-only and takes Technology's
+ * slot as Technology finishes, so it inherits that time rather than asking
+ * for its own. A course with no entry here is judged the old way, against
+ * the rate he has kept.
+ */
+export const WEEKLY_LESSON_TARGETS = {
+  aerospace: 1.5,
+  technology: 1.5,
+  socialStudies: 1.5
+};
+
+/**
  * SUBJECTS TAUGHT ON KHAN ACADEMY, NOT SUBJECTS THAT ENDED.
  *
  * This list used to be called ARCHIVED_SUBJECTS, and the Parent Dashboard

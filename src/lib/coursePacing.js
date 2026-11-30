@@ -78,7 +78,7 @@ export function demonstratedRate(dates) {
  * the difference between "this needs a change of pace" and "this cannot fit,
  * whatever he does".
  */
-export function subjectCourse({ subject, lessons, lessonProgress = {}, today, lastDay, blocksPerWeek = 5 }) {
+export function subjectCourse({ subject, lessons, lessonProgress = {}, today, lastDay, blocksPerWeek = 5, target = null }) {
   const own = lessons.filter((l) => l.subject === subject && !isExam(l));
   const preSummer = own.filter((l) => !isSummer(l));
   const summer = own.filter(isSummer);
@@ -90,9 +90,40 @@ export function subjectCourse({ subject, lessons, lessonProgress = {}, today, la
   const required = remaining / weeksLeft;
   const demonstrated = demonstratedRate(mastered.map((l) => lessonProgress[l.id]?.lastCompletedDate));
 
+  /**
+   * A TARGET BEATS A HABIT. (Nov 30, 2026.)
+   *
+   * This used to judge a course against the rate he had happened to keep in
+   * it, which flatters exactly the courses that have been starved: measure a
+   * course against its own starvation and it always looks fine. Where the
+   * school sets a target for a course, that is what the row is judged on.
+   * Where it sets none, the old reading stands.
+   *
+   * `demonstrated` is still carried either way - the target says what the
+   * plan asks, and his own pace says whether the plan is honest.
+   */
   let state;
   if (remaining === 0) state = 'done';
   else if (required > blocksPerWeek) state = 'overflow';
+  else if (target !== null) {
+    /**
+     * "FITS" MUST NOT MEAN "FINE". (Nov 30, 2026.)
+     *
+     * The first cut of this returned 'fits' whenever the remaining rows fit
+     * inside the target - and every daily course came back green while he
+     * was running at a third of the rate they were set to. That is the same
+     * blindness this file was written to end: a panel that reported health
+     * while Technology sat at seven of forty.
+     *
+     * So the plan fitting and him keeping to it are two answers, not one.
+     * 'behind' means the year still works IF the target is met, and he is
+     * not meeting it yet - which is a scheduling conversation, not a verdict
+     * on him.
+     */
+    if (required > target) state = 'stretch';
+    else if (demonstrated !== null && demonstrated < target) state = 'behind';
+    else state = 'fits';
+  }
   else if (demonstrated === null) state = 'unstarted';
   else if (required <= demonstrated) state = 'fits';
   else state = 'stretch';
@@ -107,6 +138,7 @@ export function subjectCourse({ subject, lessons, lessonProgress = {}, today, la
     weeksLeft,
     required,
     demonstrated,
+    target,
     blocksPerWeek,
     state
   };
@@ -119,14 +151,20 @@ export function subjectCourse({ subject, lessons, lessonProgress = {}, today, la
  * this file exists for was a subject being absent from pacing entirely, and a
  * row that says "done" is how absence stays visible.
  */
-export function coursePacing({ lessons = [], lessonProgress = {}, subjects = [], today, lastDay, blocksPerWeek = 5 }) {
+export function coursePacing({ lessons = [], lessonProgress = {}, subjects = [], today, lastDay, blocksPerWeek = 5, targets = {} }) {
   const rows = subjects
     .filter((subject) => lessons.some((l) => l.subject === subject && !isExam(l)))
-    .map((subject) => subjectCourse({ subject, lessons, lessonProgress, today, lastDay, blocksPerWeek }));
+    .map((subject) =>
+      subjectCourse({
+        subject, lessons, lessonProgress, today, lastDay, blocksPerWeek,
+        target: Number.isFinite(targets[subject]) ? targets[subject] : null
+      })
+    );
 
   return {
     rows,
     combinedPerWeek: rows.reduce((n, r) => n + r.required, 0),
+    combinedTarget: rows.reduce((n, r) => n + (r.target ?? 0), 0),
     weeksLeft: rows[0]?.weeksLeft ?? weeksBetween(today, lastDay)
   };
 }
@@ -145,9 +183,21 @@ export function courseNote(row, label) {
       return `${row.remaining} left needs ${per(row.required)}, more than the ${row.blocksPerWeek} blocks a week ${name} owns. This cannot fit as it stands — it needs Summer rows or a shorter list, not a faster pace.`;
     case 'unstarted':
       return `${row.remaining} left, none started yet. The year wants ${per(row.required)}; the blocks are there for it.`;
+    case 'behind':
+      return `${row.remaining} left at ${per(row.required)}, inside the ${per(row.target)} this course is set to — so the year still works at the target. He has been doing ${per(row.demonstrated)}, which is the gap to close.`;
     case 'fits':
+      if (row.target !== null) {
+        const his = row.demonstrated === null ? 'nothing yet' : per(row.demonstrated);
+        return `${row.remaining} left at ${per(row.required)}, inside the ${per(row.target)} this course is set to. He has been doing ${his}.`;
+      }
       return `${row.remaining} left at ${per(row.required)}. He has been doing ${per(row.demonstrated)} — this fits at the pace he already keeps.`;
     case 'stretch':
+      if (row.target !== null) {
+        const spill = row.summerRows > 0
+          ? `${name} has ${row.summerRows} Summer rows to spill into`
+          : `${name} has no Summer rows to spill into`;
+        return `${row.remaining} left wants ${per(row.required)}, above the ${per(row.target)} this course is set to. The target needs raising or the list needs shortening — ${spill}.`;
+      }
       return `${row.remaining} left wants ${per(row.required)}, against the ${per(row.demonstrated)} he has kept so far. The blocks exist; the gap is weeks that went by empty${row.summerRows > 0 ? `, and ${name} has ${row.summerRows} Summer rows to spill into` : ', and this subject has no Summer rows to spill into'}.`;
     default:
       return '';

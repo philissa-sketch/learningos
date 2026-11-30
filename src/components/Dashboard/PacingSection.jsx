@@ -4,7 +4,7 @@ import { coursePacing, courseNote } from '../../lib/coursePacing.js';
 import { academyContent } from '../../content/academyContent.js';
 import { todayDateStr } from '../../lib/scheduler.js';
 
-const { SUBJECT_LABELS = {} } = academyContent().subjects;
+const { SUBJECT_LABELS = {}, WEEKLY_LESSON_TARGETS = {} } = academyContent().subjects;
 
 /** The last day of school this panel paces toward. */
 const LAST_DAY = '2027-05-26';
@@ -13,6 +13,7 @@ const STATE_TONE = {
   done: 'text-ink-500',
   fits: 'text-signal-green',
   unstarted: 'text-ink-300',
+  behind: 'text-signal-amber',
   stretch: 'text-signal-amber',
   overflow: 'text-signal-red'
 };
@@ -20,6 +21,7 @@ const STATE_WORD = {
   done: 'Done',
   fits: 'Fits',
   unstarted: 'Not started',
+  behind: 'Behind target',
   stretch: 'Behind its pace',
   overflow: 'Will not fit'
 };
@@ -81,7 +83,8 @@ export function PacingSection() {
     lessonProgress,
     subjects: DAILY_SUBJECTS,
     today: todayDateStr(),
-    lastDay: LAST_DAY
+    lastDay: LAST_DAY,
+    targets: WEEKLY_LESSON_TARGETS
   });
 
   return (
@@ -144,7 +147,14 @@ export function PacingSection() {
           Together they come to{' '}
           <span className="font-display font-700 text-ink-100">
             {course.combinedPerWeek.toFixed(1)} lessons a week
-          </span>{' '}
+          </span>
+          {course.combinedTarget > 0 && (
+            <> , against a set target of{' '}
+              <span className="font-display font-700 text-ink-100">
+                {course.combinedTarget.toFixed(1)} a week
+              </span>
+            </>
+          )}{' '}
           — on top of the Khan core. That total, not any one row, is what makes a week heavy.
         </p>
 
@@ -155,6 +165,7 @@ export function PacingSection() {
               <th className="pb-1 pr-3 font-500">Done</th>
               <th className="pb-1 pr-3 font-500">Left</th>
               <th className="pb-1 pr-3 font-500">Needs</th>
+              <th className="pb-1 pr-3 font-500">Target</th>
               <th className="pb-1 pr-3 font-500">His pace</th>
               <th className="pb-1 font-500">Verdict</th>
             </tr>
@@ -166,6 +177,9 @@ export function PacingSection() {
                 <td className="py-1 pr-3">{row.done} of {row.total}</td>
                 <td className="py-1 pr-3">{row.remaining}</td>
                 <td className="py-1 pr-3">{row.required.toFixed(1)}/wk</td>
+                <td className="py-1 pr-3 text-ink-200">
+                  {row.target === null ? '—' : `${row.target.toFixed(1)}/wk`}
+                </td>
                 <td className="py-1 pr-3">
                   {row.demonstrated === null ? '—' : `${row.demonstrated.toFixed(1)}/wk`}
                 </td>

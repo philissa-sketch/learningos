@@ -27,7 +27,7 @@
   "schoolYear"
  ],
  "files": 63,
- "reads": 96,
+ "reads": 97,
  "legacyImports": [],
  "names": [
   "ACADEMIC_ASSIGNMENT_TYPES",
@@ -82,6 +82,7 @@
   "SUBJECT_LABELS",
   "TRADE_EVENT",
   "TRAJECTORY_EVENT",
+  "WEEKLY_LESSON_TARGETS",
   "WEEK_PATTERN",
   "WEIGHT_BUDGET_CATEGORIES",
   "WEIGHT_BUDGET_TOTAL_POINTS",
@@ -158,6 +159,7 @@
   "ACADEMIC_SUCCESS_CENTER_QUARTER_ORDER": "academicCenter",
   "SUBJECT_LABELS": "subjects",
   "writingPrompts": "writing",
+  "dailyDrills": "writing",
   "RUBRIC_LEVELS": "academicCenter",
   "criteriaForFormat": "academicCenter",
   "suggestedGradeFromRubric": "academicCenter",
@@ -195,6 +197,7 @@
   "ACTIVE_SUBJECTS": "subjects",
   "KHAN_TAUGHT_SUBJECTS": "subjects",
   "PARTICIPATION_SUBJECTS": "subjects",
+  "WEEKLY_LESSON_TARGETS": "subjects",
   "QUIZ_PLATFORMS": "games",
   "SCIENCE_COURSES": "khanSequences",
   "SCIENCE_COURSE_CHALLENGES": "khanSequences",
@@ -227,7 +230,6 @@
   "typingLessons": "writing",
   "bookRecommendations": "academicCenter",
   "stateName": "compliance",
-  "dailyDrills": "writing",
   "HQ_CREW": "rewards",
   "SCHOOL_YEAR_START": "writing",
   "weeklyWritingSchedule": "writing",
@@ -294,7 +296,8 @@
    {
     "slot": "writing",
     "names": [
-     "writingPrompts"
+     "writingPrompts",
+     "dailyDrills"
     ]
    }
   ],
@@ -533,7 +536,14 @@
    {
     "slot": "subjects",
     "names": [
-     "SUBJECT_LABELS"
+     "SUBJECT_LABELS",
+     "WEEKLY_LESSON_TARGETS"
+    ]
+   },
+   {
+    "slot": "lessons",
+    "names": [
+     "allLessons"
     ]
    }
   ],
