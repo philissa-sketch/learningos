@@ -309,6 +309,30 @@ export const aerospaceQ2Exam = {
       explanation: 'True — none of these systems can simply be "finished" and set aside; mission operations track all of them around the clock.',
       choiceFeedback: [null, 'This is exactly how these systems actually operate — the statement is True.'],
       xp: 10
+    },
+    {
+    id: 'q23',
+    type: 'numeric',
+    prompt: "A rocket stage has a fuelled mass of 360,000 kilograms and a dry mass of 18,000 kilograms. What is its mass ratio (fuelled mass divided by dry mass)?",
+    answer: "20",
+    explanation: "360,000 / 18,000 = 20.\n\nThe stage is twenty times heavier full than empty, so 95% of it was propellant. That is the central problem of rocket design: almost everything you lift is the fuel needed to lift it.",
+    commonMistakes: {
+      "342000": "That subtracts, giving the mass of propellant in kilograms. Mass ratio is a division, so it has no units.",
+      "0.05": "That is dry divided by fuelled. The larger, fuelled mass goes on top, so a mass ratio is always greater than 1."
+    },
+    xp: 10
+    },
+    {
+    id: 'q24',
+    type: 'numeric',
+    prompt: "An airliner's maximum takeoff weight is 190,000 pounds and its empty weight is 104,000 pounds. It is loaded with 38,000 pounds of fuel and 21,000 pounds of passengers and cargo. How many pounds below its maximum takeoff weight is it?",
+    answer: "27000",
+    explanation: "Work out what it actually weighs, then compare with the limit.\n\n104,000 + 38,000 + 21,000 = 163,000 pounds loaded\n190,000 - 163,000 = 27,000 pounds of margin left\n\nThat remaining margin is what a pilot checks before every flight. Useful load here is 190,000 - 104,000 = 86,000 pounds, and 59,000 of it is used.",
+    commonMistakes: {
+      "86000": "That is the total useful load -- everything the aircraft COULD carry. The question asks how much of that is still unused, so subtract what is already loaded.",
+      "163000": "That is the loaded weight. The question asks for the gap between it and the 190,000-pound limit."
+    },
+    xp: 10
     }
-  ]
+]
 };

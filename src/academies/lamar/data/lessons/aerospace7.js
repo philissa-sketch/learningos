@@ -2807,6 +2807,30 @@ export const aerospaceLessons7 = [
           'Weight changes from fuel burn affect all aircraft, including large airliners.'
         ],
         xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "A small aircraft has an empty weight of 1,450 pounds. It carries two people at 180 pounds each, 60 pounds of baggage, and 240 pounds of fuel. What is its total weight, in pounds?",
+        answer: "2110",
+        explanation: "Total weight is everything the wings have to lift, added together.\n\nEmpty weight: 1,450\nTwo people at 180 each: 180 x 2 = 360\nBaggage: 60\nFuel: 240\n\n1,450 + 360 + 60 + 240 = 2,110 pounds.\n\nFuel counts. It is part of the weight at takeoff and it is usually the only part that gets smaller during the flight.",
+        commonMistakes: {
+            "1870": "That total leaves the fuel out. Fuel is real weight at takeoff -- on this aircraft it is 240 pounds, more than the baggage and one passenger combined.",
+            "1930": "That looks like one passenger at 180 instead of two. There are two people, so that line is 180 x 2 = 360 pounds."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "Baggage weighing 50 pounds is loaded 8 feet behind the center of gravity. Its moment is weight multiplied by distance. What is the moment, in pound-feet?",
+        answer: "400",
+        explanation: "A moment is how hard a weight twists the aircraft about its center of gravity, and it is weight x distance.\n\n50 pounds x 8 feet = 400 pound-feet.\n\nThis is why WHERE the bag goes matters as much as how heavy it is. The same 50 pounds at 2 feet would be only 100 pound-feet; at 8 feet it twists the nose up four times as hard.",
+        commonMistakes: {
+            "58": "That adds the weight and the distance. A moment multiplies them -- 50 x 8 -- because doubling either one doubles the twist.",
+            "6.25": "That divides 50 by 8. Dividing would make a heavy bag placed far back seem to matter LESS, which is backwards."
+        },
+        xp: 10
       }
     ]
   },
@@ -3034,6 +3058,30 @@ export const aerospaceLessons7 = [
           "These figures have very real, direct safety implications — that's exactly why they're certified requirements."
         ],
         xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "An airliner has a maximum takeoff weight of 174,000 pounds and an empty weight of 98,000 pounds. What is its useful load, in pounds?",
+        answer: "76000",
+        explanation: "Useful load is everything you are allowed to add to the aircraft itself -- fuel, passengers, cargo. It is the gap between the heaviest it may legally be and what it weighs with nothing in it.\n\n174,000 - 98,000 = 76,000 pounds.\n\nEvery pound of structure an engineer saves turns into a pound of useful load.",
+        commonMistakes: {
+            "272000": "That adds the two weights. Empty weight is already part of the 174,000 -- adding them counts the aircraft twice.",
+            "174000": "That is the maximum takeoff weight, which includes the aircraft itself. Useful load is only the part you add to it."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "The same airliner may not land weighing more than 145,000 pounds. It takes off at its maximum takeoff weight of 174,000 pounds. How many pounds of fuel must it burn before it is light enough to land?",
+        answer: "29000",
+        explanation: "Landing gear and structure take a harder hit on landing than on takeoff, so the maximum landing weight is lower.\n\n174,000 - 145,000 = 29,000 pounds of fuel to burn off.\n\nThis is exactly why an airliner that has to turn back shortly after takeoff may circle to burn fuel, or dump it: it is too heavy to land safely yet.",
+        commonMistakes: {
+            "47000": "That subtracts the empty weight from the landing weight. The question is how much must come OFF the takeoff weight, so compare 174,000 with 145,000.",
+            "76000": "That is the useful load. Only the amount above the landing limit has to go."
+        },
+        xp: 10
       }
     ]
   },
@@ -3247,6 +3295,30 @@ export const aerospaceLessons7 = [
           "Vibration at high speed is a structural concern, not a cosmetic one."
         ],
         xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "Engineers build a wind tunnel model at one-eighth scale. The real aircraft's wing span is 112 feet. What is the model's wing span, in feet?",
+        answer: "14",
+        explanation: "One-eighth scale means every length on the model is one-eighth of the real thing.\n\n112 / 8 = 14 feet.\n\nA model that size fits in a tunnel, costs a fraction of the real wing, and can be broken on purpose -- which is the whole point of testing it first.",
+        commonMistakes: {
+            "896": "That multiplies by 8. A one-eighth scale model is SMALLER than the aircraft, so the real span gets divided.",
+            "104": "That subtracts 8. Scale is a ratio, not a fixed amount taken off -- every length shrinks by the same factor."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "A wing must carry a limit load of 12,000 pounds, and certification requires a safety factor of 1.5. To how many pounds must the static load test take the wing?",
+        answer: "18000",
+        explanation: "A safety factor means the structure has to survive more than it will ever meet in service.\n\n12,000 x 1.5 = 18,000 pounds.\n\nThe wing is loaded with sandbags or jacks until it reaches that number. If it holds, the real load of 12,000 pounds has a margin of half again on top of it.",
+        commonMistakes: {
+            "8000": "That divides by 1.5. A safety factor makes the test load HIGHER than the real load, never lower.",
+            "13500": "That adds 1,500 pounds. The 1.5 is a multiplier, not a number of pounds -- it means one and a half times as much."
+        },
+        xp: 10
       }
     ]
   },
@@ -3443,6 +3515,30 @@ export const aerospaceLessons7 = [
           "A bouncing ball demonstrates energy and elasticity, not aerodynamic stability in flight.",
           "A kite with NO tail is actually a classic example of INSTABILITY — it's the tail (like a dart's fletching) that provides the stabilizing effect."
         ],
+        xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "A wing has a span of 36 feet and the same chord of 4 feet all the way along. Aspect ratio is span divided by chord. What is this wing's aspect ratio?",
+        answer: "9",
+        explanation: "Aspect ratio describes how long and slender a wing is.\n\n36 / 4 = 9.\n\nA high number means a long thin wing, like a glider's -- efficient, less induced drag. A low number means a short stubby wing, like a fighter's -- stronger and quicker to roll.",
+        commonMistakes: {
+            "144": "That multiplies span by chord, which gives wing AREA in square feet, not aspect ratio. Aspect ratio is a division, so it has no units.",
+            "32": "That subtracts chord from span. Aspect ratio compares the two by dividing, so a wing twice as long has twice the ratio."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "Ribs are spaced 18 inches apart along a half-wing 27 feet long, with one rib at each end. How many ribs are there?",
+        answer: "19",
+        explanation: "Work in the same units first. 27 feet x 12 = 324 inches.\n\n324 / 18 = 18 gaps between ribs.\n\nBut ribs sit at the ENDS of those gaps, so there is one more rib than there are gaps: 18 + 1 = 19 ribs.\n\nThis catches engineers out too. Count the posts, not the spaces.",
+        commonMistakes: {
+            "18": "That is the number of GAPS. A fence with 18 panels needs 19 posts -- there is a rib at each end of every gap, so add one.",
+            "324": "That is the half-wing length in inches, before dividing by the 18-inch spacing."
+        },
         xp: 10
       }
     ]
@@ -3714,6 +3810,30 @@ export const aerospaceLessons7 = [
           'This is genuinely true, not a myth — solid rockets are less controllable once ignited.'
         ],
         xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "A rocket's core stage produces 1.7 million pounds of thrust, and each of its two solid boosters produces 3.3 million pounds. What is the total thrust at liftoff, in millions of pounds?",
+        answer: "8.3",
+        explanation: "Add every engine firing at liftoff.\n\nTwo boosters: 3.3 x 2 = 6.6 million\nCore stage: 1.7 million\n\n6.6 + 1.7 = 8.3 million pounds of thrust.\n\nThe boosters are doing most of the work -- which is why they can be dropped once they are empty.",
+        commonMistakes: {
+            "5": "That counts only one booster. There are two, so the booster line is 3.3 x 2 = 6.6 million.",
+            "8.3 million": "The number is right -- enter just the number, 8.3, since the question already asks for millions of pounds."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "A rocket weighs 1,200,000 pounds at liftoff and delivers a payload of 50,000 pounds. What percentage of its liftoff weight is payload? Round to one decimal place.",
+        answer: "4.2",
+        explanation: "A percentage is the part divided by the whole, times 100.\n\n50,000 / 1,200,000 = 0.041666...\n0.041666... x 100 = 4.2%\n\nThat small number is the hard truth of rocketry: almost everything you launch is the vehicle and its propellant. Getting payload fraction up by even one percent is a major engineering achievement.",
+        commonMistakes: {
+            "24": "That divides the liftoff weight by the payload. The payload is the part and the liftoff weight is the whole, so the payload goes on top.",
+            "4.17": "Close -- that is the unrounded answer. The question asks for one decimal place, so 4.1666... rounds to 4.2."
+        },
+        xp: 10
       }
     ]
   },
@@ -3915,6 +4035,30 @@ export const aerospaceLessons7 = [
           "It's the opposite — the liquid hydrogen/liquid oxygen engine is significantly MORE efficient, not less.",
           "100 times overstates it — the real difference is roughly 7-fold (about 450 seconds versus about 60 seconds)."
         ],
+        xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "A rocket stage has a fuelled mass of 500,000 kilograms and a dry mass of 25,000 kilograms. Mass ratio is fuelled mass divided by dry mass. What is its mass ratio?",
+        answer: "20",
+        explanation: "500,000 / 25,000 = 20.\n\nThe stage is twenty times heavier full than empty, which means 95% of it was propellant. A high mass ratio is what lets a rocket reach orbit at all -- it is mostly fuel tank, built as thin as it dares.",
+        commonMistakes: {
+            "475000": "That subtracts dry mass from fuelled mass, which gives the mass of PROPELLANT in kilograms. Mass ratio is a division, so it has no units.",
+            "0.05": "That is upside down -- dry divided by fuelled. Mass ratio puts the larger, fuelled mass on top, so it is always greater than 1."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "A liquid hydrogen and oxygen engine has a specific impulse of 450 seconds. A solid booster has 250 seconds. How many times more efficient is the liquid engine? Round to one decimal place.",
+        answer: "1.8",
+        explanation: "\"How many times\" is a division.\n\n450 / 250 = 1.8\n\nThe liquid engine is 1.8 times as efficient with its propellant. That is why the Space Shuttle used liquid hydrogen in its three main engines and kept the solids only for the brute shove off the pad.",
+        commonMistakes: {
+            "200": "That subtracts, which gives the DIFFERENCE in seconds. \"How many times\" asks for a ratio, so divide.",
+            "0.6": "That divides the wrong way round -- 250 / 450. The engine being compared, the liquid one, goes on top."
+        },
         xp: 10
       }
     ]
@@ -4137,6 +4281,30 @@ export const aerospaceLessons7 = [
           "There genuinely is a trade-off — high bypass isn't always better for every mission.",
           'Bypass ratio is fundamentally a performance trade-off, not a cost consideration.'
         ],
+        xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "A jet engine's compressor raises the pressure of incoming air from 15 pounds per square inch to 600 pounds per square inch. What is its pressure ratio?",
+        answer: "40",
+        explanation: "A pressure ratio is the pressure out divided by the pressure in.\n\n600 / 15 = 40.\n\nSqueezing air forty times tighter before the fuel is lit is what makes a jet engine efficient -- and it is also why the compressor has more blades than any other part of the engine.",
+        commonMistakes: {
+            "585": "That subtracts, giving the pressure RISE in pounds per square inch. A ratio compares the two by dividing, so it has no units.",
+            "9000": "That multiplies the two pressures. The ratio asks how many times bigger the outlet pressure is, so divide."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "An airliner has two engines, each producing 74,000 pounds of thrust, and a maximum takeoff weight of 444,000 pounds. What is its thrust-to-weight ratio? Round to two decimal places.",
+        answer: "0.33",
+        explanation: "Add the engines first, then compare with weight.\n\nTwo engines: 74,000 x 2 = 148,000 pounds of thrust\n148,000 / 444,000 = 0.333...\n\nRounded: 0.33.\n\nLess than 1 means this aircraft cannot climb straight up -- it needs its wings to make lift. A fighter with a ratio above 1 can.",
+        commonMistakes: {
+            "0.17": "That uses one engine. The aircraft has two, so the thrust is 74,000 x 2 = 148,000 pounds.",
+            "3": "That divides weight by thrust. Thrust-to-weight puts thrust on top, in that order."
+        },
         xp: 10
       }
     ]
@@ -4365,6 +4533,30 @@ export const aerospaceLessons7 = [
           "The two bypass ratio approaches are genuinely, meaningfully different in fuel efficiency, noise, and thrust character — not interchangeable."
         ],
         xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "A turbofan takes in 1,300 pounds of air every second. 100 pounds per second goes through the core, and the rest bypasses it. Bypass ratio is bypass air divided by core air. What is the bypass ratio?",
+        answer: "12",
+        explanation: "Work out the bypass air first.\n\n1,300 - 100 = 1,200 pounds per second bypassing the core\n1,200 / 100 = 12\n\nA bypass ratio of 12:1 means twelve pounds of air go around the core for every one pound through it. That huge, slow-moving column of air is why modern airliner engines are both quiet and efficient.",
+        commonMistakes: {
+            "13": "That divides the TOTAL air by the core air. Bypass ratio compares only the air that goes AROUND the core with the air through it, so subtract the core first: 1,300 - 100 = 1,200.",
+            "1200": "That is the bypass air in pounds per second, before dividing by the 100 that goes through the core."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "Two engines produce the same thrust. One burns 0.55 pounds of fuel per pound of thrust per hour; the other burns 0.35. On a 6-hour flight at 70,000 pounds of thrust, how many fewer pounds of fuel does the efficient engine burn?",
+        answer: "84000",
+        explanation: "Find the saving per pound of thrust per hour, then scale it up.\n\n0.55 - 0.35 = 0.20 pounds saved per pound of thrust per hour\n0.20 x 70,000 = 14,000 pounds saved per hour\n14,000 x 6 = 84,000 pounds saved over the flight\n\nThat is the whole argument for high-bypass engines, in one number.",
+        commonMistakes: {
+            "14000": "That is the saving for ONE hour. The flight is 6 hours long, so multiply by 6.",
+            "231000": "That looks like the total fuel the thirsty engine burns (0.55 x 70,000 x 6), not the difference between the two."
+        },
+        xp: 10
       }
     ]
   },
@@ -4587,6 +4779,30 @@ export const aerospaceLessons7 = [
           "Life support is needed continuously throughout the ISS's entire operation."
         ],
         xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "A capsule returning from low Earth orbit meets the atmosphere at about 7,800 metres per second. How many kilometres per hour is that?",
+        answer: "28080",
+        explanation: "Two steps: metres to kilometres, then seconds to hours.\n\n7,800 metres = 7.8 kilometres per second\nThere are 3,600 seconds in an hour: 7.8 x 3,600 = 28,080 kilometres per hour\n\nAll of that speed has to become heat somewhere, and the heat shield is what decides where.",
+        commonMistakes: {
+            "2167": "That divides by 3.6 instead of multiplying. Going from per-second to per-hour means covering 3,600 times as much ground, so the number gets bigger.",
+            "468000": "That multiplies by 60 only, which converts to kilometres per MINUTE. An hour is 60 minutes, so multiply by 60 twice -- or by 3,600 once."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "An ablative heat shield weighs 1,400 pounds before reentry, and 18% of its mass chars away during the descent. How many pounds of shield remain?",
+        answer: "1148",
+        explanation: "If 18% burns away, 82% is left.\n\n100% - 18% = 82%\n1,400 x 0.82 = 1,148 pounds\n\nAblative means the shield protects the capsule by sacrificing itself -- the charring carries the heat away. That is exactly why it cannot simply be flown again.",
+        commonMistakes: {
+            "252": "That is the mass that burned AWAY (1,400 x 0.18). The question asks what remains, which is the other 82%.",
+            "1382": "That subtracts 18 pounds. The 18 is a percentage, not a number of pounds -- 18% of 1,400 is 252."
+        },
+        xp: 10
       }
     ]
   },
@@ -4798,6 +5014,30 @@ export const aerospaceLessons7 = [
           "That reverses the actual definitions — attitude is orientation/pointing direction, altitude is height.",
           "Both terms are standard, actively used spacecraft engineering terms, just describing different things."
         ],
+        xp: 10
+      },
+      {
+        id: 'q11',
+        type: 'numeric',
+        prompt: "Sunlight delivers about 1,360 watts per square metre in space. A spacecraft's solar array has 24 square metres of cells that convert 30% of the sunlight hitting them into electricity. How many watts does the array produce?",
+        answer: "9792",
+        explanation: "Three things multiply together: how strong the sunlight is, how much area catches it, and how much of it the cells can use.\n\n1,360 x 24 = 32,640 watts of sunlight landing on the array\n32,640 x 0.30 = 9,792 watts of electricity\n\nThe other 70% becomes heat, which is the thermal control system's problem.",
+        commonMistakes: {
+            "32640": "That is the sunlight falling on the array, before the cells convert it. Only 30% becomes electricity, so multiply by 0.30.",
+            "408": "That multiplies 1,360 by 0.30 and forgets the area. A bigger array catches more sunlight, so the 24 square metres has to be in there."
+        },
+        xp: 10
+      },
+      {
+        id: 'q12',
+        type: 'numeric',
+        prompt: "Each crew member aboard a spacecraft needs about 0.84 kilograms of oxygen per day. How many kilograms of oxygen does a crew of 7 need for a 14-day mission? Round to one decimal place.",
+        answer: "82.3",
+        explanation: "Per person per day, times people, times days.\n\n0.84 x 7 = 5.88 kilograms per day for the whole crew\n5.88 x 14 = 82.32 kilograms\n\nRounded: 82.3 kilograms.\n\nThis is why the space station recycles instead of carrying everything up -- 82 kilograms is just the oxygen, for two weeks, before you count water or food.",
+        commonMistakes: {
+            "11.8": "That multiplies by the 14 days but not by the 7 crew. Every crew member breathes, so all three numbers multiply together.",
+            "5.9": "That is one day's oxygen for the whole crew. The mission lasts 14 days, so multiply by 14."
+        },
         xp: 10
       }
     ]
