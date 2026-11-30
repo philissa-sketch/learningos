@@ -41,7 +41,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const moduleUrl = (rel) => pathToFileURL(path.join(REPO, rel)).href;
 
 const ao = await import(moduleUrl('src/lib/academicOrder.js'));
-const { buildAcademicPortfolio } = await import(moduleUrl('src/lib/academicPortfolio.js'));
+const { buildAcademicPortfolio, normalizeBookTitle } = await import(moduleUrl('src/lib/academicPortfolio.js'));
 
 let passed = 0;
 const failures = [];
@@ -206,9 +206,34 @@ console.log('\n--- 5. logging a session moves the book off not-started ---');
     'twenty books all read not-started, including the one he had read for two nights');
   ok('...only from not-started — a finished book stays finished',
     /status === 'not-started'/.test(fn));
-  ok('...matched on normalized title, the same join the Library already uses',
-    /trim\(\)\.toLowerCase\(\)/.test(fn),
-    'the reading log has no book id and never will retroactively');
+  /**
+   * ---- WHY THIS NO LONGER MATCHES A PATTERN (Nov 30, 2026) ----
+   *
+   * This assertion used to be `/trim\(\)\.toLowerCase\(\)/.test(fn)` -- it
+   * checked that the promotion contained that LITERAL TEXT. It went red the day
+   * the join was fixed, because the fix replaced the inline trim-and-lowercase
+   * with a call to the shared `normalizeBookTitle`, which is strictly better:
+   * trim-and-lowercase could never match "A Long Walk to Water - weekly chapter
+   * pacing" against "A Long Walk to Water", and nine of her nine logged reading
+   * rows joined nothing because of it.
+   *
+   * A check that goes red when the code gets better was testing the wrong
+   * thing. So it now RUNS the join the promotion runs, instead of describing
+   * how the promotion is spelled.
+   */
+  const promotes = (bookTitle, loggedTitle) =>
+    normalizeBookTitle(bookTitle) === normalizeBookTitle(loggedTitle);
+  ok('...a night logged from a Reading Assignment promotes the book it was read from',
+    promotes('A Long Walk to Water', 'A Long Walk to Water \u2014 weekly chapter pacing'),
+    'the log stores the assignment title, pacing suffix and all');
+  ok('...an exactly-titled log row still promotes it',
+    promotes('Ghost', 'Ghost'));
+  ok('...and a DIFFERENT book is not promoted by it',
+    !promotes('Hatchet', 'A Long Walk to Water \u2014 weekly chapter pacing'),
+    'a join loose enough to fix the bug would file his reading under the wrong book');
+  ok('...with one copy of that join, shared with the Library',
+    /normalizeBookTitle\(/.test(fn) && !/const norm = \(t\) =>/.test(fn),
+    'the promotion kept its own private normalizer until Nov 30, 2026');
   const unlog = store.slice(store.indexOf('async unlogBookReading'));
   ok('un-ticking tonight does NOT un-start the book',
     !/setAcademicBookStatus/.test(unlog.slice(0, unlog.indexOf('\n  },'))),

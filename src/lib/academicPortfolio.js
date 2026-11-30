@@ -67,6 +67,11 @@ export function buildAcademicPortfolio({
     items.push({
       key: `writing::${entry.id}`,
       source: 'writing-journal',
+      // Carried so a consumer can tell WHICH pool resolved this row. The
+      // records packet summarises the daily drills instead of listing
+      // thirty-four of them, and the id is the only honest way to spot one
+      // (Nov 30, 2026).
+      promptId: entry.promptId,
       sourceLabel:
         category === 'experiment' ? 'Project / Experiment' : category === 'project' ? 'Journal Project' : 'Writing',
       title: titleById.get(entry.promptId) || entry.promptId,
@@ -101,9 +106,29 @@ export function buildAcademicPortfolio({
       sourceLabel: 'Logged Project',
       title: entry.title,
       subject: entry.subject || null,
-      completedAt: entry.dateCompleted,
+      /**
+       * `dateCompleted` is the real column (db.js: `portfolio: '++id, dateCompleted'`),
+       * and `completedAt` is the fallback for a row that arrived from the other
+       * computer's export or from an older build. Both are needed: dropping the
+       * fallback made every legacy row read "no date", which is the Aug 13, 2026
+       * bug in a new place. verify-field-trip-records holds this line.
+       */
+      completedAt: entry.dateCompleted || entry.completedAt,
       grade: null,
-      detail: entry.reflection || null
+      /**
+       * The reflection goes in `reflection`, NOT in `detail` (Nov 30, 2026).
+       *
+       * It used to be put in `detail`, which was invisible while this builder
+       * only fed the Portfolio screen -- the screen prints both fields. The
+       * records packet labels the reflection ("Reflection: ...") and prints
+       * `detail` plainly, so leaving it in `detail` dropped the label from every
+       * field trip in the packet, and setting BOTH printed it twice.
+       */
+      reflection: entry.reflection || null,
+      detail: null,
+      // Carried so the records packet can still print "File: <link>" for a row
+      // she filed with one. Nov 30, 2026 -- the packet reads this builder now.
+      driveUrl: entry.driveUrl || null
     });
   }
 
@@ -123,14 +148,53 @@ export function buildAcademicPortfolio({
  * is deliberately NOT part of the match, since the same book is often
  * logged with and without an author.
  */
-function normalizeTitle(title) {
-  return (title || '').trim().toLowerCase();
+/**
+ * ---- THE LOG AND THE LIBRARY DO NOT SPELL A BOOK THE SAME WAY (Nov 30, 2026) ----
+ *
+ * An audit of the current export found nine reading-log rows and NOT ONE of
+ * them joined to a book. Trim-and-lowercase was not wrong, it was incomplete.
+ *
+ * A reading-log row is written from whatever title the thing he ticked carries,
+ * and the thing he ticks is a Reading Assignment, whose title is the book plus
+ * a pacing note:
+ *
+ *   log:     "A Long Walk to Water — weekly chapter pacing"
+ *   library: "A Long Walk to Water"
+ *
+ * — the assignment titles in data/academicSuccessCenter/placeholders.js, and
+ * the same string documented in lib/bookSwap.js. One of them carries two
+ * suffixes ("Chasing Space: Young Readers' Edition — Leland Melvin — weekly
+ * pacing"), so the cut is at the FIRST separator, not the last.
+ *
+ * ---- WHY ONLY A SPACED DASH, AND NOTHING CLEVERER ----
+ *
+ * The separator must be one a real title never contains. Checked against the
+ * twenty books actually in her library: none holds a spaced em dash, a spaced
+ * en dash, or a spaced hyphen. Hyphens and colons appear INSIDE real titles
+ * ("Red-Tail Angels: The Story of…"), which is exactly why the plain hyphen is
+ * not a separator here and the colon is left alone.
+ *
+ * No fuzzy matching, no prefix or containment fallback. A wrong join files his
+ * reading under the wrong book, which is worse than leaving a row unmatched
+ * where `matchReadingLogToBooks` already reports it. Rows that still do not
+ * join are rows whose book is not in the library, and that is hers to add, not
+ * this function's to guess.
+ *
+ * EXPORTED because the store's "and the library learns he has opened it"
+ * promotion (useAppStore.logBookReading) ran its own trim-and-lowercase copy
+ * and therefore never promoted a suffixed title off not-started. Two copies of
+ * a join rule is one too many.
+ */
+const TITLE_SUFFIX = /\s[\u2014\u2013]\s.*$/;
+
+export function normalizeBookTitle(title) {
+  return (title || '').trim().replace(TITLE_SUFFIX, '').trim().toLowerCase();
 }
 
 export function matchReadingLogToBooks(books = [], readingLog = []) {
   const byTitle = new Map();
   for (const book of books) {
-    const key = normalizeTitle(book.title);
+    const key = normalizeBookTitle(book.title);
     if (!key) continue;
     if (!byTitle.has(key)) byTitle.set(key, []);
     byTitle.get(key).push(book);
@@ -139,7 +203,7 @@ export function matchReadingLogToBooks(books = [], readingLog = []) {
   const logByBookId = new Map();
   const unmatched = [];
   for (const entry of readingLog) {
-    const matches = byTitle.get(normalizeTitle(entry.title));
+    const matches = byTitle.get(normalizeBookTitle(entry.title));
     if (!matches || matches.length === 0) {
       unmatched.push(entry);
       continue;

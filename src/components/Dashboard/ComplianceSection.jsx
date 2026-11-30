@@ -38,6 +38,9 @@ export function ComplianceSection() {
   const allAttendance = useAppStore((s) => s.allAttendance);
   const adminRecords = useAppStore((s) => s.adminRecords);
   const readingLog = useAppStore((s) => s.readingLog);
+  // Section 5 of the packet is a record of completed work, and his completed
+  // assignments are most of it (Nov 30, 2026).
+  const academicAssignments = useAppStore((s) => s.academicAssignments);
   const portfolio = useAppStore((s) => s.portfolio);
   // Completed trips from the Planner belong in section 6 alongside the ones
   // she types by hand. The packet dedups them on destination + date.
@@ -152,6 +155,7 @@ export function ComplianceSection() {
       reportCard: getReportCardData(),
       readingLog,
       portfolio,
+      academicAssignments,
       adminRecords,
       fieldTrips,
       courseDescriptions,

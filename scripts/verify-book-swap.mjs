@@ -64,6 +64,12 @@ console.log('--- 1. the Hatchet case, exactly as it stands in her data ---');
 /**
  * Hatchet is NOT in his library — `book::reading::1` became Ghost on Aug 7 —
  * but the Q1 assignments still name it. This is the real input.
+ *
+ * Nov 30, 2026: her library DOES now hold a Hatchet row again, as a separate
+ * slot (`book::reading::4`), added so six logged reading nights had something
+ * to attach to. The fixture below is deliberately left as it was: the case this
+ * guard exists for is a swap whose author cannot be found in the library, and
+ * keeping that library short is what makes it test anything.
  */
 const LIB = [
   { id: 11, title: 'Ghost', author: 'Jason Reynolds' },

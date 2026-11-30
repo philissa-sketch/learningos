@@ -161,6 +161,7 @@ import { DEFAULT_REWARDS } from '../lib/rewards.js';
 import { applyTheme } from '../lib/themes.js';
 import { generateLearningPack, fieldTripSyncId, planFieldTripDedupe, planUndatedTripRestore, planDeletedTripRecovery } from '../lib/fieldTrips.js';
 import { planBookSwap } from '../lib/bookSwap.js';
+import { normalizeBookTitle } from '../lib/academicPortfolio.js';
 import { READINESS_SKILLS } from '../lib/readiness.js';
 import { getCurrentQuarter, isQuarterlyBatchLabel, isCalendarYearBatchLabel, groupByQuarter, isQuarterAvailable, getQuarterDateRange, quarterRank, hasSchoolStarted } from '../lib/schoolQuarter.js';
 import { BUILD_STAMP } from '../lib/buildStamp.js';
@@ -9813,11 +9814,17 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
      * and un-ticking tonight's log does not un-start the book, because he did
      * start it. Matched on normalized title, the same join
      * matchReadingLogToBooks already uses — the log has no book id and never
-     * will retroactively.
+     * will retroactively. Nov 30, 2026: that join now lives in ONE place,
+     * lib/academicPortfolio.js's normalizeBookTitle, because this copy was a
+     * plain trim-and-lowercase and a log row written from a Reading Assignment
+     * carries a pacing suffix ("... - weekly chapter pacing"). It therefore
+     * never matched, and reading a book never promoted it off not-started.
      */
-    const norm = (t) => (t || '').trim().toLowerCase();
     const opened = get().academicBooks.filter(
-      (b) => b.title && b.status === 'not-started' && norm(b.title) === norm(title)
+      (b) =>
+        b.title &&
+        b.status === 'not-started' &&
+        normalizeBookTitle(b.title) === normalizeBookTitle(title)
     );
     for (const book of opened) await get().setAcademicBookStatus(book.id, 'in-progress');
 

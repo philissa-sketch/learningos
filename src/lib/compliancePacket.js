@@ -5,6 +5,8 @@ import { parseDateStr } from './scheduler.js';
 import { EVIDENCE_FOLDERS } from './driveLinks.js';
 import { READINESS_SKILLS } from './readiness.js';
 import { academyContent } from '../content/academyContent.js';
+import { buildAcademicPortfolio } from './academicPortfolio.js';
+import { projectPools } from '../content/slots/projects.js';
 import { isSchoolDay as slotIsSchoolDay } from '../content/slots/timetable.js';
 
 // `stateName` is the generic key every Academy's compliance slot answers; the
@@ -80,6 +82,9 @@ export function buildCompliancePacket({
   reportCard = [],
   readingLog = [],
   portfolio = [],
+  // Section 5 is a record of COMPLETED WORK, and completed assignments are
+  // most of his. See the section itself for what went wrong without this.
+  academicAssignments = [],
   adminRecords = [],
   fieldTrips = [],
   courseDescriptions = {},
@@ -220,11 +225,73 @@ export function buildCompliancePacket({
   }
 
   // ---- Portfolio ----
+  /**
+   * ---- THE PACKET WAS SHOWING SIX FIELD TRIPS AND NOTHING ELSE (Nov 30, 2026) ----
+   *
+   * The Nov 29-30 audit read this section against her real export. It printed
+   * six rows, all of them field trips, under the heading "PORTFOLIO OF
+   * COMPLETED WORK" -- while the app's own Portfolio screen
+   * (components/Academic/AcademicPortfolioView.jsx) showed those six PLUS every
+   * graded writing entry and every completed Academic Success Center
+   * assignment. The screen aggregates three sources through
+   * buildAcademicPortfolio; this section read the raw `portfolio` table, which
+   * only ever holds the manually-logged projects and the field trips.
+   *
+   * So the one document that represents his year to anyone outside this house
+   * was the only place his completed academic work did not appear. It was not
+   * a missing link between assignments and the portfolio -- that link already
+   * existed on screen. It was this section reading a different source from the
+   * screen that shares its name.
+   *
+   * Now both read the same function, so the packet cannot disagree with the
+   * screen she checked it against.
+   */
   out.push(section('5. PORTFOLIO OF COMPLETED WORK'));
-  if (portfolio.length === 0) {
+  const portfolioItems = buildAcademicPortfolio({
+    writingEntries,
+    academicAssignments,
+    portfolio,
+    // The same pools the Portfolio screen hands it, so a writing entry prints
+    // its real prompt title here instead of a bare promptId.
+    /**
+     * dailyDrills is in here for a reason found while building this section:
+     * 34 of her 70 writing entries are daily drills, and without their pool the
+     * builder falls back to the raw promptId -- so this section, and the
+     * Portfolio screen that has always used this builder, printed rows reading
+     * "wd-w17-d1". The drills carry a real `title` already; they were simply
+     * never handed over.
+     */
+    promptPools: [
+      academyContent().writing?.writingPrompts || [],
+      academyContent().writing?.dailyDrills || [],
+      ...projectPools(academyContent()).map((p) => p.items)
+    ]
+  });
+  /**
+   * ---- THE DAILY DRILLS ARE COUNTED, NOT LISTED (Nov 30, 2026) ----
+   *
+   * The parent, on reading the first version of this section: "Daily drills
+   * should be summarized." Thirty-four of his seventy writing entries are the
+   * fifteen-minute daily writing drill, and thirty-four nearly identical lines
+   * buried the twenty-two pieces of work a reader of this packet is looking
+   * for. They are not dropped -- every one is counted, dated and graded in a
+   * single line, which is more than a list of titles told anyone.
+   *
+   * The Portfolio SCREEN still lists them one by one on purpose: that is the
+   * view she grades from, where each row is a thing to open.
+   */
+  const drillIds = new Set((academyContent().writing?.dailyDrills || []).map((d) => d.id));
+  const drillItems = portfolioItems.filter((i) => i.promptId && drillIds.has(i.promptId));
+  const listedItems = portfolioItems.filter((i) => !(i.promptId && drillIds.has(i.promptId)));
+
+  if (portfolioItems.length === 0) {
     out.push('No portfolio entries yet.');
   } else {
-    for (const item of portfolio.slice(0, 100)) {
+    out.push(line('Entries', String(portfolioItems.length)));
+    if (drillItems.length > 0) {
+      out.push(line('...of which daily writing drills, summarised below', String(drillItems.length)));
+    }
+    for (const item of listedItems.slice(0, 100)) {
       const subject = item.subject ? ` [${SUBJECT_LABELS[item.subject] || item.subject}]` : '';
       /**
        * THE FIELD IS dateCompleted, NOT completedAt. (Fixed Aug 13, 2026.)
@@ -243,11 +310,35 @@ export function buildCompliancePacket({
        * `completedAt` is kept as a fallback because a row that arrives from
        * the other computer's export, or from an older build, may carry it.
        */
-      out.push(`${formatDate(item.dateCompleted || item.completedAt)} — ${item.title}${subject}`);
+      const kind = item.sourceLabel ? ` — ${item.sourceLabel}` : '';
+      const grade = item.grade ? ` — graded ${item.grade}` : '';
+      out.push(`${formatDate(item.completedAt || item.dateCompleted)} — ${item.title}${subject}${kind}${grade}`);
+      if (item.detail) out.push(`    ${item.detail}`);
       if (item.reflection) out.push(`    Reflection: ${item.reflection}`);
       if (item.driveUrl) out.push(`    File: ${item.driveUrl}`);
     }
-    if (portfolio.length > 100) out.push(`...and ${portfolio.length - 100} more entries.`);
+    if (listedItems.length > 100) out.push(`...and ${listedItems.length - 100} more entries.`);
+
+    if (drillItems.length > 0) {
+      const dated = drillItems.map((i) => i.completedAt).filter(Boolean).sort();
+      const graded = drillItems.filter((i) => i.grade);
+      const spread = {};
+      for (const i of graded) spread[i.grade] = (spread[i.grade] || 0) + 1;
+      const skills = [...new Set(
+        drillItems
+          .map((i) => (academyContent().writing?.dailyDrills || []).find((d) => d.id === i.promptId)?.skillLabel)
+          .filter(Boolean)
+      )];
+      out.push('');
+      out.push(`DAILY WRITING DRILLS — ${drillItems.length} entries, 15 minutes each`);
+      if (dated.length) {
+        out.push(`    ${formatDate(dated[0])} to ${formatDate(dated[dated.length - 1])}`);
+      }
+      out.push(`    ${graded.length} of ${drillItems.length} graded${
+        graded.length ? `: ${Object.keys(spread).sort().map((g) => `${g} ×${spread[g]}`).join(' · ')}` : ''
+      }`);
+      if (skills.length) out.push(`    Structures drilled: ${skills.join(', ')}`);
+    }
   }
 
   // ---- Administrative records ----

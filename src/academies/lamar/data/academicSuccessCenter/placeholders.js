@@ -70,6 +70,21 @@ export const subjectBookPlaceholders = {
     { slotId: 'book::reading::1', type: 'Required', title: 'Ghost', author: 'Jason Reynolds', blackExcellence: true, note: 'Required grade-level novel' },
     { slotId: 'book::reading::2', type: 'Recommended', title: 'Hidden Figures: Young Readers\' Edition', author: 'Margot Lee Shetterly', blackExcellence: true, note: 'Recommended independent read' },
     { slotId: 'book::reading::3', type: 'Optional', title: 'Tristan Strong Punches a Hole in the Sky', author: 'Kwame Mbalia', blackExcellence: true, note: 'Optional free-choice read' },
+    /**
+     * HATCHET, BACK AS ITS OWN SLOT (Nov 30, 2026) -- parent-approved in chat.
+     *
+     * It is NOT a re-swap. Hatchet WAS `book::reading::1` until Aug 7, 2026,
+     * when she replaced it with Ghost on purpose; that decision stands and
+     * reading::1 is untouched. What this adds is the row the library never
+     * had for a book he actually read: the Nov 29-30 audit found SIX logged
+     * reading nights for Hatchet (Oct 6-16) with no book to attach to, and
+     * the Q1 Reading Assignment and Book Report both still name it.
+     *
+     * Seeds as 'not-started' like every other slot. He has in fact finished
+     * it -- that is hers to tick, because the seeder may not decide on her
+     * behalf that a book is complete.
+     */
+    { slotId: 'book::reading::4', type: 'Required', title: 'Hatchet', author: 'Gary Paulsen', note: 'Q1 assigned novel, read Oct 6-16; the Q1 Reading Assignment and Book Report name it' },
     // Came from the retired `writing` subject in the merge (Aug 6, 2026),
     // placed here in ACADEMIC_BOOK_TYPES order rather than appended —
     // Required, Recommended, Optional, Reference. A grammar or
@@ -100,7 +115,18 @@ export const subjectBookPlaceholders = {
     { slotId: 'book::aerospace::1', type: 'Required', title: 'Black Wings: Courageous Stories of African Americans in Aviation and Space History', author: 'Von Hardesty', blackExcellence: true, note: 'Aerospace/aviation nonfiction or a NASA publication, paced alongside the quarterly Aerospace lessons' },
     { slotId: 'book::aerospace::2', type: 'Recommended', title: 'Eugene Bullard: World\'s First Black Fighter Pilot', author: 'Larry W. Greenly', blackExcellence: true, note: 'Biography or autobiography of a real aerospace engineer, astronaut, or aviation pioneer' },
     { slotId: 'book::aerospace::3', type: 'Reference', title: 'Rocketry: Investigate the Science and Technology of Rockets and Ballistics', author: 'Carla Mooney', note: 'Reference kept on the shelf all year (rocketry, flight, or engineering-design handbook)' },
-    { slotId: 'book::aerospace::4', type: 'Required', title: 'Chasing Space: Young Readers\' Edition', author: 'Leland Melvin', blackExcellence: true, note: 'Black American Excellence — biography or memoir of a Black American aerospace engineer, astronaut, mathematician, or aviator (see the Black American Excellence Library for real, verified titles)' }
+    { slotId: 'book::aerospace::4', type: 'Required', title: 'Chasing Space: Young Readers\' Edition', author: 'Leland Melvin', blackExcellence: true, note: 'Black American Excellence — biography or memoir of a Black American aerospace engineer, astronaut, mathematician, or aviator (see the Black American Excellence Library for real, verified titles)' },
+    /**
+     * APOLLO 8 (Nov 30, 2026) -- parent-approved in chat.
+     *
+     * `asg::aerospace::Q1::1` has assigned it since Aug (due 2026-10-16) and
+     * he logged a reading night against it on Oct 26, but the library held no
+     * row for it, so that night joined nothing. It existed in the repo only as
+     * `rec-apollo8`, a candidate offered for book::aerospace::1 -- a slot that
+     * went to Black Wings instead. Title, author, publisher and year here are
+     * the ones already verified in bookRecommendations.js, not re-sourced.
+     */
+    { slotId: 'book::aerospace::5', type: 'Required', title: 'Apollo 8: The Mission That Changed Everything', author: 'Martin W. Sandler', note: 'Q1 Aerospace reading spine, assigned by asg::aerospace::Q1::1 (due 2026-10-16)' },
   ],
   science: [
     { slotId: 'book::science::1', type: 'Recommended', title: 'The Immortal Life of Henrietta Lacks: The Young Reader’s Edition', author: 'Rebecca Skloot and Gregory Mone', blackExcellence: true, note: 'Life-science read paced alongside Khan Academy MS Biology (cells, body systems, genetics, ecosystems)' },

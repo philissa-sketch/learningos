@@ -6,7 +6,7 @@ import { academyContent } from '../../content/academyContent.js';
 import { projectPools } from '../../content/slots/projects.js';
 
 const { SUBJECT_LABELS = {} } = academyContent().subjects;
-const { writingPrompts = [] } = academyContent().writing;
+const { writingPrompts = [], dailyDrills = [] } = academyContent().writing;
 
 const FILTERS = [
   { id: 'all', label: 'Everything' },
@@ -38,8 +38,10 @@ export function AcademicPortfolioView() {
     writingEntries,
     academicAssignments,
     portfolio,
-    // The writing prompts, then every project pool this school declares.
-    promptPools: [writingPrompts, ...projectPools(academyContent()).map((p) => p.items)]
+    // The writing prompts, the daily drills, then every project pool this
+    // school declares. The drills were missing until Nov 30, 2026, which is why
+    // 34 of his 70 writing rows showed here as a bare "wd-w17-d1".
+    promptPools: [writingPrompts, dailyDrills, ...projectPools(academyContent()).map((p) => p.items)]
   });
 
   const visible = filter === 'all' ? items : items.filter((i) => i.source === filter);
