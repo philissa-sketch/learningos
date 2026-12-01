@@ -40,7 +40,12 @@
 
 import { isoWeekdayOf } from '../config/schedule.js';
 import { pickWarmUp } from './reviewQueue.js';
-import { SENTENCE_FIX_BANK } from '../data/skillsBlock/sentenceFixBank.js';
+import { SENTENCE_FIX_BANK, gradeSentenceFix } from '../data/skillsBlock/sentenceFixBank.js';
+
+// Re-exported so SkillsBlockView.jsx can pull every Skills Block helper from
+// this one file, the same as pickSentenceFix beside it — rather than reaching
+// into data/skillsBlock/sentenceFixBank.js directly for grading alone.
+export { gradeSentenceFix };
 
 // ---------------------------------------------------------------------------
 // A SMALL SEEDED RNG, LOCAL TO THIS FILE.
