@@ -32,6 +32,18 @@ import { READING_M1 } from './readingM1.js';
 import { READING_M2 } from './readingM2.js';
 import { READING_M3 } from './readingM3.js';
 import { READING_M4 } from './readingM4.js';
+import { READING_M5 } from './readingM5.js';
+import { READING_M6 } from './readingM6.js';
+import { READING_M7 } from './readingM7.js';
+import { READING_M8 } from './readingM8.js';
+import { READING_M9 } from './readingM9.js';
+import { READING_M10 } from './readingM10.js';
+import { READING_M11 } from './readingM11.js';
+import { READING_M12 } from './readingM12.js';
+import { READING_M13 } from './readingM13.js';
+import { READING_M14 } from './readingM14.js';
+import { READING_M15 } from './readingM15.js';
+import { READING_M16 } from './readingM16.js';
 
 export const READING_PLAN = {
   modules: 16,
@@ -50,22 +62,22 @@ export const READING_REGISTER = [
   { n: 2, quarter: 1, title: 'The Moon', status: 'written' },
   { n: 3, quarter: 1, title: 'Where People Live', status: 'written' },
   { n: 4, quarter: 1, title: 'From Seed to Sprout', status: 'written' },
-  { n: 5, quarter: 2, title: 'Stories from the Garden', status: 'planned' },
-  { n: 6, quarter: 2, title: 'Herbs in the Kitchen', status: 'planned' },
-  { n: 7, quarter: 2, title: 'Bees, Butterflies and Helpers', status: 'planned' },
-  { n: 8, quarter: 2, title: 'Poems for Every Season', status: 'planned' },
-  { n: 9, quarter: 3, title: 'Black Americans Who Healed', status: 'planned' },
-  { n: 10, quarter: 3, title: 'Black Growers and Plant Scientists', status: 'planned' },
-  { n: 11, quarter: 3, title: 'Inside the Body', status: 'planned' },
-  { n: 12, quarter: 3, title: 'Garden Mysteries', status: 'planned' },
-  { n: 13, quarter: 4, title: 'Plant Tales from Around the World', status: 'planned' },
-  { n: 14, quarter: 4, title: 'How a Doctor Thinks', status: 'planned' },
-  { n: 15, quarter: 4, title: 'One Long Story, Six Parts', status: 'planned' },
-  { n: 16, quarter: 4, title: 'Two Texts, One Topic', status: 'planned' },
+  { n: 5, quarter: 2, title: 'Stories from the Garden', status: 'written' },
+  { n: 6, quarter: 2, title: 'Herbs in the Kitchen', status: 'written' },
+  { n: 7, quarter: 2, title: 'Bees, Butterflies and Helpers', status: 'written' },
+  { n: 8, quarter: 2, title: 'Poems for Every Season', status: 'written' },
+  { n: 9, quarter: 3, title: 'Black Americans Who Healed', status: 'written' },
+  { n: 10, quarter: 3, title: 'Black Growers and Plant Scientists', status: 'written' },
+  { n: 11, quarter: 3, title: 'Inside the Body', status: 'written' },
+  { n: 12, quarter: 3, title: 'Garden Mysteries', status: 'written' },
+  { n: 13, quarter: 4, title: 'Plant Tales from Around the World', status: 'written' },
+  { n: 14, quarter: 4, title: 'How a Doctor Thinks', status: 'written' },
+  { n: 15, quarter: 4, title: 'One Long Story, Six Parts', status: 'written' },
+  { n: 16, quarter: 4, title: 'Two Texts, One Topic', status: 'written' },
 ];
 
 /** Only the modules that exist on disk. The register says what is owed. */
-export const READING_MODULES = [READING_M1, READING_M2, READING_M3, READING_M4];
+export const READING_MODULES = [READING_M1, READING_M2, READING_M3, READING_M4, READING_M5, READING_M6, READING_M7, READING_M8, READING_M9, READING_M10, READING_M11, READING_M12, READING_M13, READING_M14, READING_M15, READING_M16];
 
 export function readingModule(n) {
   return READING_MODULES.find((m) => m.module === n) || null;
