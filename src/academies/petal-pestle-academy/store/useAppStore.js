@@ -117,6 +117,7 @@ import { getCurrentRank } from '../lib/ranks.js';
 import { DEFAULT_SCHEDULE } from '../config/schedule.js';
 import { wordCount } from '../data/journal/journalPrompts.js';
 import { WRITING_FINAL_STEP } from '../data/writing/writingPieces.js';
+import { applyMathOutcome, pickSkillsReview } from '../lib/skillsBlock.js';
 // LOCAL date for her monitor check-ins — see the comment in lib/academicCenter.js.
 import { todayDateStr } from '../../../lib/scheduler.js';
 
@@ -133,6 +134,22 @@ function daysBetween(aKey, bKey) {
   const b = new Date(`${bKey}T00:00:00`);
   return Math.round((b - a) / 86400000);
 }
+
+/**
+ * The Skills Block's resting state, before she has ever run it.
+ *
+ * tier starts at 1 (Addition facts) — every child starts a brand new
+ * adaptive track at its easiest tier, never at a guess. recentSentenceFixIds
+ * is capped at 20 by the action that writes it, so this file never grows
+ * without bound in the meta table.
+ */
+const DEFAULT_SKILLS_BLOCK_STATE = {
+  mathTier: 1,
+  mathCorrectStreak: 0,
+  mathWrongStreak: 0,
+  lastSkillsDay: null,
+  recentSentenceFixIds: []
+};
 
 export const useAppStore = create((set, get) => ({
   hydrated: false,
@@ -189,6 +206,8 @@ export const useAppStore = create((set, get) => ({
   attempts: [],
   reviewItems: {},
   lastWarmUpDay: null,
+  /** The Skills Block's own small state — never a grade. See lib/skillsBlock.js. */
+  skillsBlockState: DEFAULT_SKILLS_BLOCK_STATE,
   /** Which bought room look is showing. null = the original greenhouse. */
   roomLook: null,
   /** Khan progress a grown-up has typed in. Newest first. */
@@ -232,6 +251,7 @@ export const useAppStore = create((set, get) => ({
         reviewRows,
         lastWarmUpDay,
         roomLook,
+        skillsBlockState,
         khanGradeRows,
         writingMarkRows,
         itemEventRows,
@@ -265,6 +285,12 @@ export const useAppStore = create((set, get) => ({
         readReviewItems(),
         readMeta('lastWarmUpDay', null),
         readMeta('roomLook', null),
+        // Nov 30 2026 — the Skills Block's own small state: her adaptive math
+        // tier, both streak counters, which day she last ran it, and which
+        // sentence-fix ids she saw most recently. Kept with readMeta/writeMeta
+        // like lastWarmUpDay beside it, never in reviewItems or attempts — see
+        // lib/skillsBlock.js's header for why that separation is load-bearing.
+        readMeta('skillsBlockState', null),
         readKhanGrades(),
         readWritingMarks(),
         readItemEvents(),
@@ -338,6 +364,7 @@ export const useAppStore = create((set, get) => ({
         attempts: (attemptRows || []).sort((a, b) => (a.at < b.at ? -1 : 1)),
         lastWarmUpDay,
         roomLook: roomLook || null,
+        skillsBlockState: skillsBlockState || DEFAULT_SKILLS_BLOCK_STATE,
         khanGrades: (khanGradeRows || []).sort((a, b) => (a.at < b.at ? 1 : -1)),
         writingMarks: (writingMarkRows || []).sort((a, b) => (a.at < b.at ? 1 : -1)),
         hydrated: true,
@@ -2088,6 +2115,114 @@ export const useAppStore = create((set, get) => ({
     const today = dayKeyOf();
     await writeMeta('lastWarmUpDay', today);
     set({ lastWarmUpDay: today });
+  },
+
+  // -------------------------------------------------------------------------
+
+  // -------------------------------------------------------------------------
+  // THE SKILLS BLOCK — Nov 30 2026. lib/skillsBlock.js builds the questions;
+  // this is where a finished session is recorded. One call, at the end of
+  // the whole session (math, then reading & writing, then review) — not one
+  // call per track — so a session that is only ever abandoned mid-way writes
+  // nothing at all rather than a half-written one.
+  //
+  // ⚠️ NEITHER THE MATH TIER NOR THE SENTENCE-FIX HISTORY EVER TOUCHES
+  // reviewItems OR attempts. Those two back her real Georgia record. Giving
+  // this its own small state (skillsBlockState, readMeta/writeMeta, same
+  // mechanism as lastWarmUpDay) is what makes rule 3 in lib/skillsBlock.js's
+  // header true by construction rather than by a filter somebody has to
+  // remember to keep correct.
+  //
+  // The Missed-Questions Review track is the one exception, and it is meant
+  // to be one: those items are real bank questions she has already met, and
+  // moving their Leitner boxes on a SECOND correct retrieval the same day is
+  // exactly what the warm-up already does — same evidenceSource ('review'),
+  // same recordReview, different source label so the two are told apart in
+  // her answer history.
+  // -------------------------------------------------------------------------
+
+  /** Today's Skills Block, already run or not. */
+  skillsBlockDoneToday() {
+    return get().skillsBlockState?.lastSkillsDay === dayKeyOf();
+  },
+
+  /**
+   * The pool for the Missed-Questions Review track: everything eligible,
+   * minus whatever she has already answered today anywhere (including this
+   * morning's warm-up) — so the Skills Block never just repeats the doorway.
+   * May come back shorter than `count`, or empty on her first few weeks; the
+   * screen skips the track rather than padding it with strangers.
+   */
+  skillsReviewPool(count) {
+    return pickSkillsReview(
+      get().reviewItems,
+      dayKeyOf(),
+      get().eligibleQuestionIds(),
+      get().answeredTodayIds(),
+      count
+    );
+  },
+
+  /**
+   * One finished Skills Block session.
+   *
+   *   mathOutcomes   — [bool], in the order she answered them (first try)
+   *   sentenceFixIds — the Sentence Fix item ids she just saw, any order
+   *   reviewResults  — [{ questionId, correct, chosen }], Missed-Questions
+   *                    Review only — [] on a day that track had nothing to
+   *                    offer
+   */
+  async recordSkillsBlockSession({ mathOutcomes = [], sentenceFixIds = [], reviewResults = [] } = {}) {
+    const dayKey = dayKeyOf();
+    const prior = get().skillsBlockState || DEFAULT_SKILLS_BLOCK_STATE;
+
+    let mathState = {
+      tier: prior.mathTier,
+      correctStreak: prior.mathCorrectStreak,
+      wrongStreak: prior.mathWrongStreak
+    };
+    for (const correct of mathOutcomes) mathState = applyMathOutcome(mathState, !!correct);
+
+    // Most-recent-first, capped at 20 — enough to steer clear of an
+    // immediate repeat without this file growing without bound.
+    const recentSentenceFixIds = [
+      ...new Set([...sentenceFixIds, ...(prior.recentSentenceFixIds || [])])
+    ].slice(0, 20);
+
+    const nextState = {
+      mathTier: mathState.tier,
+      mathCorrectStreak: mathState.correctStreak,
+      mathWrongStreak: mathState.wrongStreak,
+      lastSkillsDay: dayKey,
+      recentSentenceFixIds
+    };
+    await writeMeta('skillsBlockState', nextState);
+    set({ skillsBlockState: nextState });
+
+    if (reviewResults.length) {
+      await get().recordItemEvents(
+        reviewResults.map((r) => ({
+          questionId: r.questionId,
+          evidenceSource: 'review',
+          correct: r.correct,
+          chosen: r.chosen ?? null,
+          attemptNumber: 1
+        }))
+      );
+      await get().recordReview(reviewResults, 'skills-block');
+    }
+
+    // Petals for SHOWING UP — once for the whole session, same rule as the
+    // warm-up it sits beside. Never for the score.
+    await get().addLedgerEntry(
+      makeEntry({
+        currency: 'petal',
+        amount: PETALS.skillsBlock,
+        kind: 'grant',
+        source: 'skills-block',
+        note: 'Skills Block'
+      })
+    );
   },
 
   // -------------------------------------------------------------------------

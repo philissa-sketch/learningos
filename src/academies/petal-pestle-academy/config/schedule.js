@@ -16,6 +16,20 @@
 // taught every day Monday to Thursday (30 minutes each) — 5h45 of teaching,
 // running 9:00 to 3:35 once the two remaining breaks are counted, four days a week.
 //
+// Nov 30: Gigi approved a daily Skills Block (Math Fluency / Reading & Writing
+// Foundations / Missed-Questions Review — see lib/skillsBlock.js), and to make
+// room for it, The Science Lab, Social Studies and The Human Body moved from
+// DAILY at 30 minutes to TUESDAY & THURSDAY ONLY at 25 minutes. That freed 90
+// minutes on Monday/Wednesday and 15 minutes on Tuesday/Thursday. Her own
+// choice of what to do with the freed time (of three options put to her): a
+// full 30-minute Skills Block on Monday/Wednesday plus the REST of that freed
+// time going to Garden & Herbalism Projects and Free Reading, rather than
+// ending the day early or running a 90-minute Skills Block in one sitting. A
+// short 15-minute blended Skills Block on Tuesday/Thursday uses exactly what
+// those two days freed. See BLOCK DAYS below — this is the first block in this
+// file whose PRESENCE, not just its label, depends on which day it is, and
+// `days` / `minutesByDay` on a block is how that is declared.
+//
 // The arithmetic is not negotiable and is worth stating plainly: three subjects
 // at an hour each is three hours before her own course, Science, Social
 // Studies, the Journal or Morning Circle get any time at all. A four-hour day
@@ -25,11 +39,11 @@
 // Hers is now slightly more teaching in a shorter elapsed day, which is why a
 // third break was added rather than leaving her one gap between lunch and home.
 //
-// Those two numbers are kept separate on purpose, and scripts/check-schedule.mjs
-// verifies the first one. The initial draft of this file claimed four hours and
-// contained three hours twenty, because breaks had quietly been counted toward
-// the total. An hours figure that might one day be copied onto a state form has
-// to be instruction only.
+// Those two numbers are kept separate on purpose, and checks/check-timetable-
+// trimmed.mjs verifies the first one, for EACH day shape. The initial draft of
+// this file claimed four hours and contained three hours twenty, because
+// breaks had quietly been counted toward the total. An hours figure that might
+// one day be copied onto a state form has to be instruction only.
 //
 // Four focused hours is not a shortcut. Homeschooling a nine-year-old one-to-one
 // removes almost everything a classroom spends its day on — roll, transitions,
@@ -71,6 +85,30 @@
  *   'doing'   — participation: singing, movement, garden, kitchen
  *   'break'   — not instruction, and not counted as such
  *   'open'    — journal, reading, her own choosing
+ *
+ * ---- BLOCK DAYS (added Nov 30 2026) ----
+ *
+ * `days` — the ISO weekdays (1=Mon, 2=Tue, 3=Wed, 4=Thu) this block appears on.
+ * Omitted means every weekday, 1-4, which is every block that existed before
+ * Nov 30 and is still the default for anything new that does not set it.
+ * Friday is never in this list on purpose: Friday is catch-up and introduces
+ * nothing new (see catchUp.js), so nothing in this file claims it.
+ *
+ * `minutesByDay` — an override of `minutes` keyed by ISO weekday, for a block
+ * that is the SAME block every day it runs but a different length on different
+ * days (the Skills Block: 30 on Monday/Wednesday, 15 on Tuesday/Thursday). A
+ * day missing from `minutesByDay` falls back to `minutes`.
+ *
+ * Both are read ONLY through blockVisibleOnDay / blockMinutesOnDay /
+ * orderedBlocksForDay / instructionalMinutesForDay below — never compare
+ * `block.days` or `block.minutesByDay` directly, since the fallback to "every
+ * day" / "plain `minutes`" lives in those functions, not on the object.
+ *
+ * `start` stays a single fixed clock time even for a day-shaped block. That is
+ * only safe because no two day-shaped blocks that SHARE a start slot are ever
+ * both visible on the same day — verified by check-timetable-trimmed.mjs,
+ * which checks each day shape (Mon/Wed and Tue/Thu) for gaps and overlaps
+ * separately rather than assuming one chain fits every day.
  */
 export const DEFAULT_SCHEDULE = [
   {
@@ -162,6 +200,34 @@ export const DEFAULT_SCHEDULE = [
     note: 'Get up, go outside, look at something green.'
   },
   {
+    // ---- SKILLS BLOCK (added Nov 30 2026) ----
+    //
+    // Gigi approved a daily Skills Block — Math Fluency, Reading & Writing
+    // Foundations, Missed-Questions Review — adaptive, untimed, and NOT
+    // counted toward subject grades (see lib/skillsBlock.js and
+    // lib/skillsGrade.js). Math Fluency is fill-in, never multiple choice.
+    //
+    // It runs every school day, but not the same length every day — a FULL
+    // session Monday/Wednesday (30 min, her choice from the three freed-time
+    // options below) and a SHORTER, blended session Tuesday/Thursday (15 min,
+    // exactly what those two days freed when The Science Lab, Social Studies
+    // and The Human Body moved to 25 minutes). `minutesByDay` is how one block
+    // is two different lengths on different days — see the note on BLOCK DAYS
+    // above.
+    id: 'blk-skills',
+    subject: 'skills',
+    label: 'Skills Block',
+    icon: '🧩',
+    start: '13:50',
+    minutes: 30,
+    minutesByDay: { 1: 30, 2: 15, 3: 30, 4: 15 },
+    kind: 'signature',
+    note: 'Quick practice, not graded. Math Fluency, Reading & Writing Foundations, or a Missed-Questions round — Dr. Marigold picks.'
+  },
+  {
+    // Tue/Thu only from Nov 30 2026 (was daily, 30 min) — see the Skills Block
+    // note above for why. `days` makes this block disappear on Monday and
+    // Wednesday rather than merely renaming or shortening it.
     id: 'blk-science',
     subject: 'science',
     // v3.42: was 'Science'. §4 of the master plan has called this block
@@ -170,8 +236,9 @@ export const DEFAULT_SCHEDULE = [
     // fault this version exists to fix.
     label: 'The Science Lab',
     icon: '🔬',
-    start: '13:50',
-    minutes: 30,
+    start: '14:05',
+    minutes: 25,
+    days: [2, 4],
     kind: 'core',
     // v3.5 — this block ALTERNATES BY QUARTER, declared in config/curriculumPlan.js
     // and enforced by scripts/check-curriculum-volume.mjs, which fails if the two
@@ -186,13 +253,13 @@ export const DEFAULT_SCHEDULE = [
     //           she opens the app for, and it is not counted as her science.
     //
     // Alternating by quarter rather than by day keeps the three-lessons-then-a-
-    // review-day week intact for both. Alternating by day would give each course
-    // two lessons a week and no week at all.
+    // review-day week intact for both. Alternating by day would give each
+    // course two lessons a week and no week at all.
     // Sept 23, 2026: this line is read to her by Dr. Marigold ("Right now it is
     // …"). It used to end "— The Human Body moved to the 2:45 rotating block at
     // v3.22", a note for grown-ups that she heard aloud. That history lives in
     // the comment above.
-    note: 'The Science Lab this quarter. In Q3 and Q4 this time is for the garden and your projects.'
+    note: 'The Science Lab this quarter, Tuesday and Thursday. In Q3 and Q4 this time is for the garden and your projects.'
   },
   {
     // ---- THIS BLOCK CHANGES SUBJECT BY DAY (v3.22) ----
@@ -200,14 +267,17 @@ export const DEFAULT_SCHEDULE = [
     // Gigi: "I will like social studies and the human body to be 2 days a week.
     // They can rotate ex. mon social studies, tues Human Body, etc."
     //
-    //   Mon  Social Studies      Tue  The Human Body
-    //   Wed  Social Studies      Thu  The Human Body
-    //   Fri  catch-up, as every block is
+    //   Tue  Social Studies      Thu  Social Studies
     //
-    // The label and icon stored here are the MONDAY ones and are resolved at
+    // Nov 30 2026: this block (and Science, and the Human Body below) moved
+    // from daily-at-30-minutes to Tuesday/Thursday-only at 25 minutes, to make
+    // room for the new Skills Block. It used to meet Monday to Thursday; see
+    // the Skills Block note above for why.
+    //
+    // The label and icon stored here are the TUESDAY ones and are resolved at
     // render time by src/lib/rotatingBlock.js — this is one day template reused
-    // Monday to Friday, so no stored string can be right on more than one day.
-    // Her brother's app hit the same wall and solved it the same way.
+    // Tuesday and Thursday, so no stored string can be right on more than one
+    // day. Her brother's app hit the same wall and solved it the same way.
     //
     // What it bought: Social Studies went from 96 lessons to 64, and The Human
     // Body stopped sitting idle for two quarters of every year.
@@ -216,8 +286,9 @@ export const DEFAULT_SCHEDULE = [
     rotating: true,
     label: 'Social Studies',
     icon: '🌍',
-    start: '14:20',
-    minutes: 30,
+    start: '14:30',
+    minutes: 25,
+    days: [2, 4],
     kind: 'core',
     // NOT Khan. Khan Academy has no elementary social studies at all — their
     // own support desk says so, and their SY26-27 content announcement covers
@@ -225,19 +296,53 @@ export const DEFAULT_SCHEDULE = [
     // This block has no lesson behind it until the app grows one. The Grown-Up
     // Corner says that rather than sending a nine-year-old to a course written
     // for a seventeen-year-old.
-    note: 'Social Studies, Monday to Thursday. The app teaches it — Khan has no elementary social studies at all.'
+    note: 'Social Studies, Tuesday and Thursday. The app teaches it — Khan has no elementary social studies at all.'
   },
   {
-    // Nov 1 2026: Gigi wanted both subjects every day, Monday to Thursday, 30 minutes each.
-    // This used to share the Social Studies slot on alternate days.
+    // Tue/Thu only from Nov 30 2026 (was Mon-Thu, 30 min) — see the Skills
+    // Block note above.
     id: 'blk-body',
     subject: 'body',
     label: 'The Human Body',
     icon: '🫀',
+    start: '14:55',
+    minutes: 25,
+    days: [2, 4],
+    kind: 'core',
+    note: 'The Human Body, Tuesday and Thursday.'
+  },
+  {
+    // ---- GARDEN & HERBALISM PROJECTS (added Nov 30 2026) ----
+    //
+    // Monday/Wednesday only. Her own choice for the time The Science Lab,
+    // Social Studies and The Human Body freed on those two days once they
+    // moved to Tuesday/Thursday: rather than a 90-minute Skills Block, or
+    // ending the day early, the rest goes to hands-on herbalism/garden work
+    // and Free Reading (below). No subject — like Singing & Movement, there is
+    // nothing on a screen for this one.
+    id: 'blk-garden',
+    label: 'Garden & Herbalism Projects',
+    icon: '🪴',
+    start: '14:20',
+    minutes: 30,
+    days: [1, 3],
+    kind: 'doing',
+    note: 'Hands in the dirt — garden chores, or the next step of a Herbalism project.'
+  },
+  {
+    // Monday/Wednesday only — see Garden & Herbalism Projects above. Open, not
+    // subject-linked, on purpose: her own book, her own pace. This is NOT the
+    // old Journal & Quiet Reading block (removed Nov 1 2026 at Gigi's request,
+    // and check-timetable-trimmed.mjs still asserts it stays gone) — it has no
+    // journal component and a different id and subject.
+    id: 'blk-freeread',
+    label: 'Free Reading',
+    icon: '📚',
     start: '14:50',
     minutes: 30,
-    kind: 'core',
-    note: 'The Human Body, Monday to Thursday.'
+    days: [1, 3],
+    kind: 'open',
+    note: 'Her own book, her own pace. Not her Reading-course lesson — that already happened this morning.'
   },
   {
     id: 'blk-doing',
@@ -262,6 +367,15 @@ export const DEFAULT_SCHEDULE = [
  * That is +90 minutes, so 240 became 340. The honest response was to change
  * this constant and let the check hold the rest of the app to it — not to widen
  * the check until the failure went away.
+ *
+ * Nov 30 2026: Science/Social/Body moved to Tuesday/Thursday-only at 25
+ * minutes and the Skills Block (plus, on Monday/Wednesday, Garden & Herbalism
+ * Projects and Free Reading) was added to fill the freed time. Both day
+ * shapes land on the SAME total by design — see the arithmetic in the Skills
+ * Block comment above — so this stays ONE number for every school day rather
+ * than splitting into a Monday/Wednesday figure and a Tuesday/Thursday figure.
+ * check-timetable-trimmed.mjs verifies this is still true for BOTH day shapes,
+ * not just assumed from the arithmetic in a comment.
  */
 // v3.3 — the Herbalism block grew from 40 to 45 so it matches the §10 lesson
 // specification (5 + 12 + 20 + 8). The alternative was cutting the Activity to
@@ -290,7 +404,13 @@ export function toClock(minutes) {
   return `${h12}:${String(m).padStart(2, '0')} ${period}`;
 }
 
-/** Blocks in clock order, each with start/end in minutes. Never mutates input. */
+/** Blocks in clock order, each with start/end in minutes. Never mutates input.
+ *
+ * This walks the blocks EXACTLY as given — it does not know about `days` or
+ * `minutesByDay` at all. For "today", use orderedBlocksForDay below, which
+ * resolves those first and then calls this. This one stays day-blind on
+ * purpose: the Grown-Up Corner editor (SchedulePanel) still wants to see and
+ * edit every block, including ones that are not visible today. */
 export function orderedBlocks(blocks) {
   return (blocks || [])
     .map((b) => {
@@ -311,6 +431,72 @@ export function blockAt(blocks, nowMinutes) {
  *  lunch as instruction is not a record anyone should file. */
 export function instructionalMinutes(blocks) {
   return orderedBlocks(blocks)
+    .filter((b) => b.kind !== 'break')
+    .reduce((sum, b) => sum + b.minutes, 0);
+}
+
+/**
+ * ---- DAY-SHAPED BLOCKS (added Nov 30 2026) ----
+ *
+ * Everything below resolves `days` and `minutesByDay` for one real calendar
+ * day, so a block that is not visible today is not shown today, and a block
+ * that is a different length today is that length today — WITHOUT changing
+ * what is stored (the Grown-Up Corner still edits one array, the same array
+ * for every day, exactly as it always has).
+ */
+
+/** ISO weekday for a Date, 1 = Monday … 7 = Sunday. Local calendar day, not
+ *  UTC, same rule as lib/rotatingBlock.js's isoWeekday — duplicated here
+ *  (three lines) rather than imported, so config/schedule.js never depends on
+ *  lib/, which only ever imports config/ today. */
+export function isoWeekdayOf(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return null;
+  const js = d.getDay(); // 0 = Sunday
+  return js === 0 ? 7 : js;
+}
+
+/** The ISO weekdays a block appears on. Omitted `days` means every weekday —
+ *  every block that existed before Nov 30 2026, and anything new that does not
+ *  set it, is unaffected by this. */
+export function blockDays(block) {
+  return Array.isArray(block?.days) && block.days.length ? block.days : [1, 2, 3, 4];
+}
+
+/** Is this block visible on this ISO weekday? Friday/weekend are never in a
+ *  block's `days`, so they are always false for a day-restricted block; a
+ *  block with no `days` is true every weekday and false on Friday/weekend too,
+ *  matching how Friday has always worked in this file (catchUp.js owns it). */
+export function blockVisibleOnDay(block, dow) {
+  return blockDays(block).includes(dow);
+}
+
+/** This block's length on this ISO weekday — `minutesByDay[dow]` if the block
+ *  has one, otherwise plain `minutes`. */
+export function blockMinutesOnDay(block, dow) {
+  if (block?.minutesByDay && Object.prototype.hasOwnProperty.call(block.minutesByDay, dow)) {
+    return Math.max(1, Math.floor(Number(block.minutesByDay[dow]) || 0));
+  }
+  return Math.max(1, Math.floor(Number(block?.minutes) || 0));
+}
+
+/** orderedBlocks, but for ONE real day: blocks not visible that day are
+ *  dropped, and a day-shaped block's length for that day replaces `minutes`
+ *  before start/end are computed. This is what every screen that shows "her
+ *  day" (Today, Morning Circle, the Home summary card, the bell) should call —
+ *  never orderedBlocks(blocks) directly, or Science/Social/Body/Skills Block
+ *  show up every day at the wrong length. */
+export function orderedBlocksForDay(blocks, date = new Date()) {
+  const dow = isoWeekdayOf(date);
+  const visible = (blocks || [])
+    .filter((b) => blockVisibleOnDay(b, dow))
+    .map((b) => ({ ...b, minutes: blockMinutesOnDay(b, dow) }));
+  return orderedBlocks(visible);
+}
+
+/** instructionalMinutes, but for ONE real day — see orderedBlocksForDay. */
+export function instructionalMinutesForDay(blocks, date = new Date()) {
+  return orderedBlocksForDay(blocks, date)
     .filter((b) => b.kind !== 'break')
     .reduce((sum, b) => sum + b.minutes, 0);
 }

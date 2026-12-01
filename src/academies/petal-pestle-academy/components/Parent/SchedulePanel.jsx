@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import {
   orderedBlocks,
+  orderedBlocksForDay,
   toClock,
   toMinutes,
   instructionalMinutes,
+  instructionalMinutesForDay,
   KIND_STYLES,
   DEFAULT_SCHEDULE
 } from '../../config/schedule.js';
@@ -139,11 +141,25 @@ export function SchedulePanel() {
   }
 
   // Overlaps, computed on the ordered view so the message names real neighbours.
+  //
+  // Nov 30 2026: some blocks now only appear on certain days (`days` on a
+  // block — see config/schedule.js), and two day-shaped blocks can share a
+  // clock slot on purpose as long as they never share a DAY (Tue/Thu Science
+  // Lab and Mon/Wed Garden & Herbalism Projects both start at different times
+  // but could in principle land on the same minutes without ever actually
+  // co-occurring). So overlaps are checked separately for a Monday/Wednesday
+  // and a Tuesday/Thursday, not once on the whole day-blind list — a flat check
+  // would warn about neighbours that never meet.
   const ord = orderedBlocks(draft);
+  const MONDAY = new Date('2026-11-30T00:00:00'); // a known Monday
+  const TUESDAY = new Date('2026-12-01T00:00:00'); // a known Tuesday
   const overlaps = [];
-  for (let i = 1; i < ord.length; i++) {
-    if (ord[i].startMin < ord[i - 1].endMin) {
-      overlaps.push(`${ord[i - 1].label} runs into ${ord[i].label}`);
+  for (const [dayName, sampleDate] of [['Mon/Wed', MONDAY], ['Tue/Thu', TUESDAY]]) {
+    const dayOrd = orderedBlocksForDay(draft, sampleDate);
+    for (let i = 1; i < dayOrd.length; i++) {
+      if (dayOrd[i].startMin < dayOrd[i - 1].endMin) {
+        overlaps.push(`${dayOrd[i - 1].label} runs into ${dayOrd[i].label} (${dayName})`);
+      }
     }
   }
   const badTimes = draft.filter((b) => toMinutes(b.start) == null);
@@ -300,9 +316,12 @@ export function SchedulePanel() {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-ink-500">
-            <span className="tnum font-700 text-ink-700">{instructionalMinutes(draft)}</span> minutes
-            of instruction, breaks excluded ·{' '}
-            <span className="tnum">{(instructionalMinutes(draft) / 60).toFixed(1)}</span> hours
+            <span className="tnum font-700 text-ink-700">{instructionalMinutesForDay(draft, MONDAY)}</span> minutes
+            of instruction Mon/Wed, {' '}
+            <span className="tnum font-700 text-ink-700">{instructionalMinutesForDay(draft, TUESDAY)}</span> minutes Tue/Thu —
+            breaks excluded ·{' '}
+            <span className="tnum">{(instructionalMinutesForDay(draft, MONDAY) / 60).toFixed(1)}</span> /{}
+            <span className="tnum">{(instructionalMinutesForDay(draft, TUESDAY) / 60).toFixed(1)}</span> hours
           </p>
           <div className="flex items-center gap-3">
             {saved && <span className="text-xs font-700 text-sage-700">Saved ✓</span>}

@@ -7,7 +7,7 @@ import { ALL_PETAL_ITEMS } from '../../data/rewards/petalCatalog.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 import { GoalLine } from './GoalLine.jsx';
 import { NotesPanel } from '../Messages/NotesPanel.jsx';
-import { orderedBlocks, toClock } from '../../config/schedule.js';
+import { orderedBlocksForDay, toClock } from '../../config/schedule.js';
 import { greetingFor, dailyLine } from '../../lib/marigold.js';
 import { marigoldCallsHer } from '../../lib/marigoldName.js';
 
@@ -139,7 +139,7 @@ function TodayCard({ onNavigate }) {
   const blocks = useAppStore((s) => s.scheduleBlocks);
   const done = useAppStore((s) => s.scheduleDays[dayKey]?.done || {});
 
-  const ordered = orderedBlocks(blocks);
+  const ordered = orderedBlocksForDay(blocks, d);
   if (ordered.length === 0) return null;
 
   const now = d.getHours() * 60 + d.getMinutes();

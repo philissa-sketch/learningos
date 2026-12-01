@@ -122,7 +122,11 @@ export const SUBJECT_OPTIONS = [
   ['herbalism', 'Herbalism & Botany'],
   ['body', 'The Human Body'],
   ['journal', 'The Journal'],
-  ['notes', 'Notes from Gigi and Mom']
+  ['notes', 'Notes from Gigi and Mom'],
+  // Nov 30 2026 — the Skills Block (lib/skillsBlock.js). Labeled "not graded"
+  // right here, in the one list a grown-up reads before attaching a subject
+  // to a block, so it is never mistaken for a course with a grade behind it.
+  ['skills', 'Skills Block (not graded)']
 ];
 
 /**
@@ -549,6 +553,28 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
     // versions, which is this project's oldest failure shape: a comment
     // describing what somebody meant to build.
     return lessonTarget('herbalism', 'Open my Herbalism lessons', 'Herbalism & Botany', lessonsRead);
+  }
+  // ---- SKILLS BLOCK — by subject, not by id (Nov 30 2026) ----
+  //
+  // Unlike Singing & Movement and Morning Circle this is matched by SUBJECT,
+  // the same way every graded course above it is. It carries a real subject
+  // ('skills') on purpose — minutesOf() must count it toward the Georgia
+  // instructional-minutes total, because it is instruction, just not graded
+  // instruction. (Contrast blk-doing, two sections up: that block carries NO
+  // subject on purpose, because singing and yoga must NOT count toward the
+  // minutes total. Two different kinds of "not graded" and two different
+  // mechanisms — a subject that is graded nowhere, versus no subject at all.)
+  //
+  // It needs neither lessonsRead nor grades — nothing it opens is a course
+  // with units to be further along in — so unlike 'science' and 'social' it
+  // does not call lessonTarget/courseFinished at all.
+  if (subject === 'skills') {
+    return {
+      kind: 'view',
+      label: 'Open Skills Block',
+      view: 'skillsBlock',
+      detail: 'Math, reading & writing, and a review round — not graded'
+    };
   }
   if (subject === 'body') {
     // v3.42: this used to open the HERB LIBRARY and say the course is "built

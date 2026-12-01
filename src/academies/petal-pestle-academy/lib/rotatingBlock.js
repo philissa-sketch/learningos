@@ -6,11 +6,12 @@
 //
 // ---- WHY THIS CANNOT BE DONE BY EDITING THE BLOCK'S LABEL ----
 //
-// `DEFAULT_SCHEDULE` is ONE day template reused Monday through Friday. There is
-// no Monday row and no Tuesday row. So no stored string can be correct on more
-// than one day — a label saying "Social Studies" is wrong every Tuesday, and a
-// label saying "Social Studies / The Human Body" is a slash list that tells her
-// nothing about what today actually is.
+// `DEFAULT_SCHEDULE` is ONE day template reused across the days a block is
+// visible on (see `days` on a block in config/schedule.js). So no stored
+// string can be correct on more than one day — a label saying "Social Studies"
+// is wrong on a day the rotation names something else, and a label saying
+// "Social Studies / The Human Body" is a slash list that tells her nothing
+// about what today actually is.
 //
 // Her brother's app hit this exact wall and solved it the same way, in
 // `src/lib/rotatingBlock.js`. His parent's words, from his log: "I dont
@@ -46,9 +47,9 @@
 // Gigi, Aug 17 2026: "I would prefer the human body to have full year courses.
 // Social Studies can have 2 qtrs or 1 if it doesn't really matter."
 //
-// The Human Body keeps Tuesday and Thursday every week of all four quarters.
-// Social Studies runs Quarters 1 to 3 and then stops, so Monday and Wednesday
-// have no course for the last eight teaching weeks.
+// The Human Body keeps its two days every week of all four quarters.
+// Social Studies runs Quarters 1 to 3 and then stops, so those two days have
+// no course for the last eight teaching weeks.
 //
 // ---- AND THE APP CANNOT ASK WHICH QUARTER TODAY IS IN ----
 //
@@ -58,9 +59,9 @@
 // that scolds her for a family trip is a schedule she stops opening."
 //
 // So this file does NOT learn about the calendar. It uses the marker the app
-// already trusts everywhere else — HER OWN PROGRESS. Monday and Wednesday hand
-// to Social Studies for as long as it has a week she has not finished. When she
-// has read every lesson of its last week, those two half-hours read open.
+// already trusts everywhere else — HER OWN PROGRESS. Its two days hand to
+// Social Studies for as long as it has a week she has not finished. When she
+// has read every lesson of its last week, those two days read open.
 //
 // That is self-correcting in both directions. If she runs long, the days stay
 // hers until she is actually done. If she races ahead, the garden time arrives
@@ -79,6 +80,17 @@
 // If a grown-up has typed her own name for a block, HERS IS SHOWN, untouched.
 // Same rule every migration in this app follows. The rotation renames a block
 // the app owns; it does not overwrite something Gigi wrote.
+//
+// ---- NOV 30 2026: TWO DAYS A WEEK, NOT FOUR ----
+//
+// `blk-social` (and `blk-science`, `blk-body`, neither of them rotating but
+// both carrying the same `days`) moved from Monday-to-Thursday to Tuesday and
+// Thursday only, to make room for the new Skills Block — see the comment on
+// `blk-skills` in config/schedule.js. `BLOCK_ROTATION['blk-social']` below only
+// lists 2 and 4 now. `courseForBlockOnDay` already returns null for any day
+// not in the rotation map, which is exactly "no course that day" — the SAME
+// path Friday has always used — so Monday and Wednesday did not need a new
+// rule, only two fewer entries in an existing one.
 // ---------------------------------------------------------------------------
 
 import { WEEKS } from '../config/assessment.js';
@@ -86,14 +98,13 @@ import { WEEKS } from '../config/assessment.js';
 /**
  * Which course a rotating block holds, by ISO weekday (1 = Monday).
  *
- * Friday is deliberately absent. Friday is catch-up and introduces nothing new,
- * so a rotating block has no course on it — `catchUp.js` owns that day.
+ * Only Tuesday (2) and Thursday (4) are listed — see "NOV 30 2026" above.
+ * Monday and Wednesday are deliberately absent, the same way Friday always
+ * has been: a day absent from this map is a day with no course on this block.
  */
 export const BLOCK_ROTATION = {
   'blk-social': {
-    1: 'social',
     2: 'social',
-    3: 'social',
     4: 'social'
   }
 };
@@ -136,7 +147,7 @@ export const ROTATION_COURSE_IDS = {
 export const ROTATION_ENDS = {
   social: {
     lastQuarter: 3,
-    why: 'Social Studies runs Quarters 1 to 3 — 48 lessons for roughly 37 Georgia elements. In Quarter 4 its Monday and Wednesday go back to the garden and her projects.'
+    why: 'Social Studies runs Quarters 1 to 3. In Quarter 4 its two days go back to the garden and her projects.'
   }
 };
 
@@ -161,9 +172,28 @@ export function isoWeekday(date) {
 /**
  * The course a rotating block holds on one day, or null.
  *
- * null means: no course today. Weekends and Friday both return null, and both
- * are correct — Friday has no new lesson in any subject.
+ * null means: no course today. Weekends, Friday, and (since Nov 30 2026)
+ * Monday and Wednesday all return null here, and all are correct for the same
+ * reason: a day absent from BLOCK_ROTATION is a day with no course on this
+ * block. Since v3.31 a day whose course she has FINISHED also returns null,
+ * which is the same answer for a different and equally honest reason.
+ *
+ * `lessonsRead` is optional. Omitting it means "do not apply the run-out rule",
+ * which is the pre-v3.31 behaviour and is right for a caller that genuinely has
+ * no progress to hand. It is NOT right for her timetable, so
+ * check-curriculum-volume asserts that TodayView passes it.
  */
+export function courseForBlockOnDay(blockId, date, lessonsRead = null) {
+  const rota = BLOCK_ROTATION[blockId];
+  if (!rota) return null;
+  const dow = isoWeekday(date);
+  if (!dow) return null;
+  const key = rota[dow] || null;
+  if (!key) return null;
+  if (lessonsRead && hasRunOut(key, lessonsRead)) return null;
+  return key;
+}
+
 /**
  * Has this rotation course run out for her?
  *
@@ -187,11 +217,12 @@ export function hasRunOut(rotationKey, lessonsRead = [], weeks = WEEKS) {
  * exactly one definition of "finished" in the app.
  *
  * It exists because The Science Lab needed the same question asked of it and
- * is NOT a rotating course. Its 2:10 block runs in Quarters 1 and 3 and is
- * declared open in 2 and 4 (§7.1), and the app has no calendar to know which
- * quarter it is — so the block reads her progress, exactly as the 2:45 block
- * has since v3.31. Writing that arithmetic a second time inside blockLinks.js
- * would have been two definitions of finished, drifting apart quietly.
+ * is NOT a rotating course. Its block runs Tuesday and Thursday and is
+ * declared open in Q2 and Q4 (§7.1), and the app has no calendar to know which
+ * quarter it is — so the block reads her progress, exactly as the rotating
+ * block has since v3.31. Writing that arithmetic a second time inside
+ * blockLinks.js would have been two definitions of finished, drifting apart
+ * quietly.
  *
  * PURE: ids in, boolean out, no store and no date. A check can call it with a
  * made-up list and get a real answer.
@@ -309,35 +340,13 @@ export function finishedRotationCourses(lessonsRead = [], weeks = WEEKS) {
 }
 
 /**
- * The course a rotating block holds on one day, or null.
- *
- * null means: no course today. Weekends and Friday both return null, and both
- * are correct — Friday has no new lesson in any subject. Since v3.31 a day whose
- * course she has FINISHED also returns null, which is the same answer for a
- * different and equally honest reason.
- *
- * `lessonsRead` is optional. Omitting it means "do not apply the run-out rule",
- * which is the pre-v3.31 behaviour and is right for a caller that genuinely has
- * no progress to hand. It is NOT right for her timetable, so
- * check-curriculum-volume asserts that TodayView passes it.
- */
-export function courseForBlockOnDay(blockId, date, lessonsRead = null) {
-  const rota = BLOCK_ROTATION[blockId];
-  if (!rota) return null;
-  const dow = isoWeekday(date);
-  if (!dow) return null;
-  const key = rota[dow] || null;
-  if (!key) return null;
-  if (lessonsRead && hasRunOut(key, lessonsRead)) return null;
-  return key;
-}
-
-/**
  * What the block should be CALLED on this day.
  *
  * `storedLabel` is whatever is saved on the block. If a grown-up has renamed it,
  * that wins and nothing here applies — the rotation may rename the app's own
- * block, never Gigi's words.
+ * block, never Gigi's words. A day absent from the rotation (Monday/Wednesday,
+ * since Nov 30 2026, the same way Friday always has been) reads "Garden &
+ * Projects" rather than "Social Studies", for the same reason Friday does.
  */
 export function blockLabelOnDay(block, date, appDefaultLabel = 'Social Studies', lessonsRead = null) {
   if (!block || !isRotatingBlock(block.id)) return block?.label || '';

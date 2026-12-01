@@ -223,7 +223,11 @@ export const PARENT_NAV = [
       // Oct 27 2026: every course, reached or not, so a grown-up can confirm they are all there.
       { id: 'courses', label: 'All her courses' },
       // Sept 30 2026: the weekly Kahoot / Blooket / Gimkit routine. Gigi: "put it in the Grown-up corner."
-      { id: 'games', label: 'Review games' }
+      { id: 'games', label: 'Review games' },
+      // Nov 30 2026: the Skills Block (lib/skillsBlock.js). Sits beside her
+      // schedule and her courses for the same reason they do — it is part of
+      // her day, not a test result, which is why it is not under Gradebook.
+      { id: 'skillsblock', label: 'Skills Block' }
     ]
   },
   {

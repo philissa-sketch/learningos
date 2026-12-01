@@ -1355,6 +1355,17 @@ export const TEST_FEEDBACK_AT_END = true;
  */
 export const PETALS = {
   warmUp: 3,
+  /**
+   * THE SKILLS BLOCK — added Nov 30 2026.
+   *
+   * Same rule as the warm-up it sits beside: paid for SHOWING UP, never for
+   * the score. It is one practice session a day (full Mon/Wed, a shorter
+   * blended one Tue/Thu) across Math Fluency, Reading & Writing Foundations,
+   * and Missed-Questions Review — see lib/skillsBlock.js. Priced between
+   * warmUp (a two-minute doorway) and lessonRevisit (a five-minute repair),
+   * because a full Skills Block session runs longer than either.
+   */
+  skillsBlock: 4,
   unitTest: 15,
   quarterTest: 40,
   // For going back and re-reading a lesson after a miss. Paid for the repair,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
-import { orderedBlocks, toClock, instructionalMinutes, KIND_STYLES } from '../../config/schedule.js';
+import { orderedBlocksForDay, toClock, instructionalMinutesForDay, KIND_STYLES } from '../../config/schedule.js';
 import {
   bellSupported,
   bellReady,
@@ -207,7 +207,7 @@ export function TodayView({ onNavigate }) {
   // tick inside the same minute cannot ring twice.
   const rungRef = useRef(new Set());
 
-  const ordered = orderedBlocks(blocks);
+  const ordered = orderedBlocksForDay(blocks, new Date());
   const current = ordered.find((b) => now >= b.startMin && now < b.endMin) || null;
   const next = ordered.find((b) => b.startMin > now) || null;
   const doneCount = ordered.filter((b) => done[b.id]).length;
@@ -773,7 +773,7 @@ export function TodayView({ onNavigate }) {
       </section>
 
       <p className="mt-5 text-center text-xs text-ink-500">
-        <span className="tnum">{instructionalMinutes(blocks)}</span> minutes of school today, not
+        <span className="tnum">{instructionalMinutesForDay(blocks, new Date())}</span> minutes of school today, not
         counting breaks. A grown-up can change any of it in the Grown-Up Corner.
       </p>
 

@@ -3,7 +3,7 @@ import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 import { NotesPanel } from '../Messages/NotesPanel.jsx';
 import { WarmUpCard } from '../Assess/WarmUpCard.jsx';
-import { orderedBlocks, toClock } from '../../config/schedule.js';
+import { orderedBlocksForDay, toClock } from '../../config/schedule.js';
 import { blockLabelOnDay, blockIconOnDay } from '../../lib/rotatingBlock.js';
 import { dayKeyOf } from '../../lib/reviewQueue.js';
 import {
@@ -56,7 +56,7 @@ export function MorningCircleView({ onNavigate }) {
   const canFinish = circleCanFinish({ warmUpDone, watered });
 
   const now = new Date();
-  const ordered = orderedBlocks(blocks);
+  const ordered = orderedBlocksForDay(blocks, now);
   const circleBlock = ordered.find((b) => b.id === CIRCLE_BLOCK_ID);
   const nextBlock = circleBlock
     ? ordered.find((b) => b.startMin >= circleBlock.endMin && b.kind !== 'break')

@@ -57,6 +57,7 @@ const LessonsView = lazy(() => import('../../components/Lessons/LessonsView.jsx'
 const JournalView = lazy(() => import('../../components/Journal/JournalView.jsx').then(pick('JournalView')));
 const WordStudyView = lazy(() => import('../../components/Assess/WordStudyView.jsx').then(pick('WordStudyView')));
 const ReadingCheckView = lazy(() => import('../../components/Assess/ReadingCheckView.jsx').then(pick('ReadingCheckView')));
+const SkillsBlockView = lazy(() => import('../../components/SkillsBlock/SkillsBlockView.jsx').then(pick('SkillsBlockView')));
 
 function ScreenLoading() {
   return (
@@ -179,6 +180,7 @@ export function HerSchool({ onSignOut }) {
           {view === 'herbs' && <HerbLibraryView />}
           {view === 'games' && <GamesView />}
           {view === 'movement' && <MovementView />}
+          {view === 'skillsBlock' && <SkillsBlockView onExit={() => navigate('today')} />}
         </Suspense>
       </ErrorBoundary>
     </div>
