@@ -33,6 +33,9 @@ if (process.argv.includes('--self-test')) {
     ['owed tests are not planted', 'lib/retakeGarden.js', (s) => s.replace("    plots.push({ testId, title: titleOf(testId, null), state: 'empty', tries: 0, best: null, at: null });\n", '')],
     ['reading tests left out', 'lib/retakeGarden.js', (s) => s.replace("'weekly', 'quarter', 'reading-test', 'reading-quarter'", "'weekly', 'quarter'")],
     ['a bloom is not a flower', 'lib/retakeGarden.js', (s) => s.replace("bloom: { icon: '🌷'", "bloom: { icon: '🟫'")],
+    ['every waiting plot shown again', 'lib/retakeGarden.js', (s) => s.replace('const shownWaiting = waiting.slice(0, maxWaiting);', 'const shownWaiting = waiting;')],
+    ['flowers hidden by the cap', 'lib/retakeGarden.js', (s) => s.replace('return { visible: [...shownWaiting, ...grown],', 'return { visible: [...shownWaiting, ...grown].slice(0, maxWaiting),')],
+    ['the garden ignores the cap', 'components/Rewards/RetakeGarden.jsx', (s) => s.replace('{visible.map((p) => {', '{plots.map((p) => {')],
     ['Catch-Up has no garden', 'components/Schedule/CatchUpView.jsx', (s) => s.split('{garden}').join('')],
     ['the garden is not told what is owed', 'components/Schedule/CatchUpView.jsx', (s) => s.replace('owedTestIds={(work.tests || []).map((t) => t.testId)}', 'owedTestIds={[]}')]
   ];
@@ -84,6 +87,18 @@ if (counts.bloom !== 2 || counts.wilted !== 1 || counts.empty !== 1 || counts.re
 if (plots[0]?.state !== 'wilted') fails.push('what she can do something about (wilted) should come first');
 if (G.PLOT_LOOK.bloom.icon === G.PLOT_LOOK.wilted.icon || G.PLOT_LOOK.bloom.icon === G.PLOT_LOOK.empty.icon) fails.push('a bloom looks the same as a wilted or empty plot');
 if (/🥀|💀|☠/.test(G.PLOT_LOOK.rested.icon)) fails.push('three tries is drawn as a dead plant');
+
+// ---- the cap: every flower, at most GARDEN_MAX_WAITING waiting plots ----
+const big = { ...attemptsByTest };
+const owedMany = Array.from({ length: 20 }, (_, i) => `owed-${i}`);
+const bigBed = G.retakeGarden({ attemptsByTest: big, owedTestIds: owedMany });
+const v = G.gardenView(bigBed.plots);
+const waitingShown = v.visible.filter((p) => p.state === 'wilted' || p.state === 'empty').length;
+if (waitingShown !== G.GARDEN_MAX_WAITING) fails.push(`the bed should show ${G.GARDEN_MAX_WAITING} waiting plots, showed ${waitingShown}`);
+if (v.hiddenWaiting !== bigBed.counts.wilted + bigBed.counts.empty - G.GARDEN_MAX_WAITING) fails.push('the waiting plots not shown are not counted');
+if (v.visible.filter((p) => p.state === 'bloom').length !== bigBed.counts.bloom) fails.push('a flower she grew is hidden by the cap');
+const gcomp = readFileSync(join(root, 'components/Rewards/RetakeGarden.jsx'), 'utf8');
+if (!gcomp.includes('{visible.map((p) => {') || !gcomp.includes('hiddenWaiting > 0')) fails.push('the garden screen shows every plot, or does not count the rest');
 
 const view = readFileSync(join(root, 'components/Schedule/CatchUpView.jsx'), 'utf8');
 if ((view.match(/\{garden\}/g) || []).length < 2) fails.push('Catch-Up should show the garden both with work open and when she is caught up');

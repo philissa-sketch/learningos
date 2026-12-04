@@ -29,6 +29,20 @@ import { weekById } from '../../config/assessment.js';
 //   lib/catchUp.js.
 // ---------------------------------------------------------------------------
 
+/**
+ * "3 more after these" (Dec 4 2026). Friday shows the next one per course,
+ * not the whole backlog — the rest are counted here so nothing is hidden.
+ */
+function MoreAfter({ n, what }) {
+  if (!n) return null;
+  return (
+    <p className="mt-3 text-xs text-ink-500" data-more-after>
+      + {n} more {what}
+      {n === 1 ? '' : 's'} after these. Each one you finish brings the next one up.
+    </p>
+  );
+}
+
 export function CatchUpView({ onNavigate }) {
   // Subscribe to the raw state and derive, for the same reason LessonsView does:
   // a selector that builds a fresh object re-renders on every unrelated change.
@@ -147,10 +161,10 @@ export function CatchUpView({ onNavigate }) {
           </h2>
           <p className="mt-1 text-xs text-ink-700">
             You read these, but the practice at the end did not pass yet. Do the practice again and each one
-            counts. They go in course order, so each button opens the next one in that course.
+            counts. Here is the next one in each course.
           </p>
           <div className="mt-3 space-y-2">
-            {work.redo.map((l) => (
+            {work.redoNext.shown.map((l) => (
               <button
                 key={l.lessonId}
                 type="button"
@@ -173,6 +187,7 @@ export function CatchUpView({ onNavigate }) {
               </button>
             ))}
           </div>
+          <MoreAfter n={work.redoNext.more} what="lesson" />
         </section>
       )}
 
@@ -219,14 +234,14 @@ export function CatchUpView({ onNavigate }) {
             <span className="text-sm font-400 text-ink-500">({work.tests.length})</span>
           </h2>
           <p className="mt-1 text-xs text-ink-700">
-            You have read all the lessons for these weeks, so the test is ready when you are.
+            You have read all the lessons for these weeks. Here is the next test in each course.
           </p>
           <div className="mt-3 space-y-2">
-            {work.tests.map((t) => (
+            {work.testsNext.shown.map((t) => (
               <button
                 key={t.testId}
                 type="button"
-                onClick={() => onNavigate?.('lessons')}
+                onClick={() => onNavigate?.('lessons', t.course)}
                 className="flex w-full items-center justify-between gap-3 rounded-petal border border-cream-300 bg-white px-4 py-3 text-left hover:border-lavender-500"
               >
                 <span>
@@ -241,6 +256,7 @@ export function CatchUpView({ onNavigate }) {
               </button>
             ))}
           </div>
+          <MoreAfter n={work.testsNext.more} what="test" />
         </section>
       )}
 
@@ -256,7 +272,7 @@ export function CatchUpView({ onNavigate }) {
           </p>
 
           <div className="mt-3 space-y-3">
-            {work.projects.map((p) => {
+            {work.projectsNext.shown.map((p) => {
               const open = openProject === p.id;
               return (
                 <article key={p.id} className="rounded-petal border border-cream-300 bg-white px-4 py-3.5">
@@ -314,6 +330,7 @@ export function CatchUpView({ onNavigate }) {
               );
             })}
           </div>
+          <MoreAfter n={work.projectsNext.more} what="project" />
         </section>
       )}
 

@@ -152,6 +152,29 @@ export function firstOwedByCourse(redo = [], lessons = []) {
 }
 
 /**
+ * NEXT PER COURSE (Dec 4 2026). On her Dec 4 data Friday listed 88 things —
+ * 31 lessons to try again, 48 tests, 9 projects — nearly all of it the rewind
+ * catching up on old work. Gigi chose to show only the next one per course:
+ * the first lesson to try again in each course (course order), the first test
+ * in each course (teaching order), and the first project. The rest are
+ * counted, not hidden: `more` says how many come after.
+ *
+ * Every item shown is one she can open now: a lesson she has read is always
+ * open, and a week's test does not wait on later weeks.
+ */
+export function nextPerCourse(list, courseOf = (x) => x.course) {
+  const seen = new Set();
+  const shown = [];
+  for (const x of list || []) {
+    const c = courseOf(x);
+    if (seen.has(c)) continue;
+    seen.add(c);
+    shown.push(x);
+  }
+  return { shown, more: (list || []).length - shown.length };
+}
+
+/**
  * The lessons set this week and not yet read, in course order.
  *
  * @param lessonReadRows   [{ lessonId, firstReadAt }]
@@ -299,7 +322,9 @@ export function catchUpList({
     return { started: false, marker: null, lessons, redo, firstOwed, tests, projects, total: 0 };
   }
 
+  const testCourse = new Map();
   for (const w of orderedWeeks()) {
+    testCourse.set(w.id, w.course);
     if (!isAtOrBefore(w, markers[w.course])) continue;
 
     // A weekly test is only owed once every lesson in that week has been read.
@@ -309,7 +334,7 @@ export function catchUpList({
     // (weekTestCleared) — sitting it once no longer clears it.
     const weekComplete = w.lessons.length === w.planned && w.lessons.every((l) => read.has(l));
     if (weekComplete && !weekTestCleared(attemptsByTest[w.id])) {
-      tests.push({ testId: w.id, quarter: w.quarter, week: w.n, weekTitle: w.title });
+      tests.push({ testId: w.id, course: w.course, quarter: w.quarter, week: w.n, weekTitle: w.title });
     }
   }
 
@@ -332,11 +357,18 @@ export function catchUpList({
     projects.push(p);
   }
 
+  // The redo shown for a course is the first in COURSE order — the one the
+  // lock opens first — while the full list stays oldest first.
+  const firstRedo = firstOwedByCourse(redo, []);
+  const redoShown = redo.filter((l) => firstRedo[l.course] === l.lessonId);
   return {
     started: true,
     marker: { quarter: marker.quarter, week: marker.n, title: marker.title },
     lessons,
     redo,
+    redoNext: { shown: redoShown, more: redo.length - redoShown.length },
+    testsNext: nextPerCourse(tests, (t) => testCourse.get(t.testId)),
+    projectsNext: nextPerCourse(projects, () => PROJECTS_COURSE),
     firstOwed,
     tests,
     projects,

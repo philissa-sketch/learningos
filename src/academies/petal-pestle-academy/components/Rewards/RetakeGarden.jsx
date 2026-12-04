@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { retakeGarden, PLOT_LOOK } from '../../lib/retakeGarden.js';
+import { retakeGarden, gardenView, PLOT_LOOK } from '../../lib/retakeGarden.js';
 import { weekById } from '../../config/assessment.js';
 
 /**
@@ -22,6 +22,8 @@ function titleOf(testId, latest) {
 
 export function RetakeGarden({ attemptsByTest, owedTestIds, onOpen }) {
   const { plots, counts } = retakeGarden({ attemptsByTest, owedTestIds, titleOf });
+  // Every flower, and at most a handful of waiting plots (lib/retakeGarden.js).
+  const { visible, hiddenWaiting } = gardenView(plots);
   const bed = useRef(null);
 
   useEffect(() => {
@@ -67,7 +69,7 @@ export function RetakeGarden({ attemptsByTest, owedTestIds, onOpen }) {
         ref={bed}
         className="mt-4 grid grid-cols-3 gap-2 rounded-petal border-4 border-[#8b6a4a] bg-[#6f4e37] p-2 sm:grid-cols-4"
       >
-        {plots.map((p) => {
+        {visible.map((p) => {
           const look = PLOT_LOOK[p.state];
           return (
             <button
@@ -92,6 +94,11 @@ export function RetakeGarden({ attemptsByTest, owedTestIds, onOpen }) {
           );
         })}
       </div>
+      {hiddenWaiting > 0 && (
+        <p className="mt-2 text-xs text-ink-700" data-garden-more>
+          + {hiddenWaiting} more {hiddenWaiting === 1 ? 'plot is' : 'plots are'} still waiting.
+        </p>
+      )}
       <p className="mt-2 text-[0.68rem] text-ink-500">
         🟫 ready to plant · 🥀 waiting for a re-take · 🌷 re-taken and passed · 🌱 resting
       </p>

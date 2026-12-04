@@ -70,3 +70,19 @@ export const PLOT_LOOK = {
   rested: { icon: '🌱', word: 'Resting — talk it over with a grown-up' },
   bloom: { icon: '🌷', word: 'Bloomed — re-taken and passed!' }
 };
+
+/**
+ * HOW MUCH OF THE BED TO SHOW (Dec 4 2026). On her Dec 4 data the bed would
+ * have had 48 waiting plots — the same wall of work Friday's lists were cut
+ * down from. So every flower she has grown (bloom, rested) is always shown,
+ * and at most `maxWaiting` of the waiting plots (wilted, then empty); the rest
+ * are counted.
+ */
+export const GARDEN_MAX_WAITING = 8;
+
+export function gardenView(plots, maxWaiting = GARDEN_MAX_WAITING) {
+  const waiting = (plots || []).filter((p) => p.state === 'wilted' || p.state === 'empty');
+  const grown = (plots || []).filter((p) => p.state === 'bloom' || p.state === 'rested');
+  const shownWaiting = waiting.slice(0, maxWaiting);
+  return { visible: [...shownWaiting, ...grown], hiddenWaiting: waiting.length - shownWaiting.length };
+}

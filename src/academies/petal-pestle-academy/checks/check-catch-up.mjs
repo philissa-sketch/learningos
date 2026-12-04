@@ -75,6 +75,26 @@ if (process.argv.includes('--self-test')) {
       f: (s) => s.replace('{(work.redo || []).length > 0 && (', '{false && (')
     },
     {
+      name: 'Friday lists every redo again',
+      file: 'components/Schedule/CatchUpView.jsx',
+      f: (s) => s.replace('{work.redoNext.shown.map((l) => (', '{work.redo.map((l) => (')
+    },
+    {
+      name: 'Friday lists every test again',
+      file: 'components/Schedule/CatchUpView.jsx',
+      f: (s) => s.replace('{work.testsNext.shown.map((t) => (', '{work.tests.map((t) => (')
+    },
+    {
+      name: 'the shown redo is not the one the lock opens',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace('const firstRedo = firstOwedByCourse(redo, []);', 'const firstRedo = {}; for (const l of redo) firstRedo[l.course] ||= l.lessonId;')
+    },
+    {
+      name: 'the rest are hidden, not counted',
+      file: 'components/Schedule/CatchUpView.jsx',
+      f: (s) => s.replace('<MoreAfter n={work.redoNext.more} what="lesson" />', '')
+    },
+    {
       name: 'a Catch-Up row opens the course index, not the lesson',
       file: 'components/Schedule/CatchUpView.jsx',
       f: (s) => s.split("onNavigate?.('lessons', l.course, firstDueByCourse[l.course])").join("onNavigate?.('lessons')")
@@ -186,6 +206,21 @@ if (resR.lessons.some((l) => l.course === 'humanbody')) fails.push('The Human Bo
 if ((resR.redo || []).some((l) => !l.readAt)) fails.push('a redo row does not say when she read it');
 if (resR.firstOwed?.humanbody !== body[1]) fails.push(`a Human Body row should open ${body[1]} (first owed in course order), got ${resR.firstOwed?.humanbody}`);
 if (resR.total !== resR.lessons.length + resR.redo.length + resR.tests.length + resR.projects.length) fails.push('redos are not counted in what is open');
+// ---- next per course (Gigi, Dec 4 2026: "Show next per course") ----
+// Human Body has two redos; only the first in COURSE order is shown — body[1]
+// (read Sep 24) — and the other is counted. Herbalism's one redo is shown.
+const shownIds = (resR.redoNext?.shown || []).map((l) => l.lessonId).sort();
+if (JSON.stringify(shownIds) !== JSON.stringify([body[1], hb[5]].sort())) fails.push(`the next redo per course should be ${body[1]} and ${hb[5]}, got ${shownIds.join(', ')}`);
+if (resR.redoNext?.more !== 1) fails.push(`one more redo should be counted after these (got ${resR.redoNext?.more})`);
+// Course order, not read order: read the later lesson FIRST and it is still
+// the earlier one in the course that is shown.
+const swapped = rowsR.map((r) => (r.lessonId === body[3] ? { ...r, firstReadAt: at('2026-09-01T15:00:00') } : r));
+const resS = cu.catchUpList({ lessonsRead: readsR, lessonReadRows: swapped, sessionsByCourse: sessR, today: FRIDAY });
+if (!resS.redoNext.shown.some((l) => l.lessonId === body[1])) fails.push('the redo shown is the oldest read, not the first in course order (the lock opens the first in course order)');
+const many = cu.nextPerCourse([{ course: 'a', id: 1 }, { course: 'a', id: 2 }, { course: 'b', id: 3 }, { course: 'a', id: 4 }]);
+if (JSON.stringify(many.shown.map((x) => x.id)) !== '[1,3]' || many.more !== 2) fails.push('nextPerCourse does not keep the first per course and count the rest');
+if (!(resR.tests || []).every((t) => t.course)) fails.push('a test row has no course, so it cannot open its course');
+
 if (cu.lessonsToRedo(rows).length) fails.push('lessons with practice passed (or read before the gate) are listed as redos');
 
 // Wiring: the store passes the timetable, the screen opens the lesson itself.
@@ -194,6 +229,12 @@ if (!store.includes('sessionsByCourse: scheduledSessionsThisWeek(')) fails.push(
 const view = readFileSync(join(root, 'components/Schedule/CatchUpView.jsx'), 'utf8');
 if (!view.includes("onNavigate?.('lessons', l.course, firstDueByCourse[l.course])")) fails.push('a Catch-Up lesson row no longer opens that lesson');
 if (!view.includes('{(work.redo || []).length > 0 && (')) fails.push('Friday shows no list of lessons to redo');
+if (!view.includes('{work.redoNext.shown.map((l) => (')) fails.push('Friday lists every redo, not the next per course');
+if (!view.includes('{work.testsNext.shown.map((t) => (')) fails.push('Friday lists every test, not the next per course');
+if (!view.includes('{work.projectsNext.shown.map((p) => {')) fails.push('Friday lists every project, not the next one');
+for (const m of ['<MoreAfter n={work.redoNext.more} what="lesson" />', '<MoreAfter n={work.testsNext.more} what="test" />', '<MoreAfter n={work.projectsNext.more} what="project" />']) {
+  if (!view.includes(m)) fails.push(`the rest are not counted: missing ${m}`);
+}
 if (!view.includes('const firstDueByCourse = work.firstOwed || {};')) fails.push('a row does not open the first owed lesson across both lists');
 
 if (fails.length) {
