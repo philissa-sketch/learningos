@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
-import { orderedBlocksForDay, toClock, instructionalMinutesForDay, KIND_STYLES } from '../../config/schedule.js';
+import { orderedBlocksForDay, toClock, instructionalMinutesForDay, KIND_STYLES, isoWeekdayOf } from '../../config/schedule.js';
 import {
   bellSupported,
   bellReady,
@@ -481,7 +481,29 @@ export function TodayView({ onNavigate }) {
 
       {/* The day */}
       <section className="mt-6 space-y-2">
-        {ordered.length === 0 && (
+        {ordered.length === 0 && isoWeekdayOf(new Date()) === 5 && (
+          // Dec 4 2026: Friday carries no blocks ON PURPOSE (catch-up day —
+          // see config/schedule.js's own comment, "Friday is never in this
+          // list"), so this branch fires every single Friday, not on a
+          // genuine config gap. The old message ("no blocks yet… a grown-up
+          // can add them") read like something was broken and pointed her at
+          // the wrong screen. This one names the day and opens the right one.
+          <div className="rounded-petal border-2 border-lavender-300 bg-white px-5 py-8 text-center shadow-petal">
+            <p className="font-display text-lg text-ink-900">It's Friday — catch-up day</p>
+            <p className="mt-2 text-sm text-ink-700">
+              No new lessons today. Finish anything from this week you haven't gotten to yet.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate?.('friday')}
+              className="mt-4 rounded-full bg-blush-500 px-5 py-2 text-sm font-700 text-white hover:bg-blush-700"
+            >
+              Open Catch-Up →
+            </button>
+          </div>
+        )}
+
+        {ordered.length === 0 && isoWeekdayOf(new Date()) !== 5 && (
           <p className="rounded-petal border border-dashed border-cream-300 px-4 py-8 text-center text-sm text-ink-500">
             There are no blocks in the day yet. A grown-up can add them in the Grown-Up Corner.
           </p>
