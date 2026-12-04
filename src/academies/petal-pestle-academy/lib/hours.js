@@ -35,6 +35,8 @@
 // believe she is behind a legal requirement she has actually met.
 // ---------------------------------------------------------------------------
 
+import { blockMinutesOnDay, isoWeekdayOf } from '../config/schedule.js';
+
 /** Georgia's requirement, as fetched Aug 16 2026. Sources in the header. */
 export const GEORGIA = {
   daysPerYear: 180,
@@ -55,9 +57,17 @@ export const GEORGIA = {
   ]
 };
 
-/** Minutes a block is worth. A block with no subject is a break and counts nothing. */
-function minutesOf(block) {
-  return block && block.subject ? Number(block.minutes) || 0 : 0;
+/** Minutes a block is worth ON THE DAY IT WAS TICKED. A block with no subject
+ *  is a break and counts nothing.
+ *
+ *  Dec 4 2026: day-aware. The Skills Block is 80 minutes Monday/Wednesday and
+ *  15 Tuesday/Thursday (`minutesByDay`), and reading plain `minutes` would have
+ *  credited 80 on a Tuesday — on a record meant for a state form. Same lookup
+ *  the timetable uses (blockMinutesOnDay), so the two cannot disagree. */
+function minutesOf(block, dayKey) {
+  if (!block || !block.subject) return 0;
+  const dow = dayKey ? isoWeekdayOf(new Date(`${dayKey}T00:00:00`)) : null;
+  return dow ? blockMinutesOnDay(block, dow) : Number(block.minutes) || 0;
 }
 
 /**
@@ -78,7 +88,7 @@ export function dailyLedger({ scheduleDays = {}, blocks = [] } = {}) {
     const subjects = {};
     for (const id of done) {
       const block = byId.get(id);
-      const m = minutesOf(block);
+      const m = minutesOf(block, dayKey);
       if (!m) continue;
       minutes += m;
       subjects[block.subject] = (subjects[block.subject] || 0) + m;

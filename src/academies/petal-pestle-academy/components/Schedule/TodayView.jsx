@@ -482,12 +482,13 @@ export function TodayView({ onNavigate }) {
       {/* The day */}
       <section className="mt-6 space-y-2">
         {ordered.length === 0 && isoWeekdayOf(new Date()) === 5 && (
-          // Dec 4 2026: Friday carries no blocks ON PURPOSE (catch-up day —
-          // see config/schedule.js's own comment, "Friday is never in this
-          // list"), so this branch fires every single Friday, not on a
-          // genuine config gap. The old message ("no blocks yet… a grown-up
-          // can add them") read like something was broken and pointed her at
-          // the wrong screen. This one names the day and opens the right one.
+          // Dec 4 2026: Friday is catch-up day. The default timetable now
+          // gives Friday two blocks (Skills Check-In, then Catch-Up), so this
+          // only fires when Friday has none — e.g. a schedule saved in the
+          // Grown-Up Corner before those blocks existed. The old message ("no
+          // blocks yet… a grown-up can add them") read like something was
+          // broken and pointed her at the wrong screen. This one names the
+          // day and opens the right one.
           <div className="rounded-petal border-2 border-lavender-300 bg-white px-5 py-8 text-center shadow-petal">
             <p className="font-display text-lg text-ink-900">It's Friday — catch-up day</p>
             <p className="mt-2 text-sm text-ink-700">

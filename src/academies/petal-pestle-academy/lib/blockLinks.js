@@ -126,7 +126,9 @@ export const SUBJECT_OPTIONS = [
   // Nov 30 2026 — the Skills Block (lib/skillsBlock.js). Labeled "not graded"
   // right here, in the one list a grown-up reads before attaching a subject
   // to a block, so it is never mistaken for a course with a grade behind it.
-  ['skills', 'Skills Block (not graded)']
+  ['skills', 'Skills Block (not graded)'],
+  // Dec 4 2026 — Friday's Catch-Up block opens the Catch-Up screen.
+  ['catchup', 'Friday Catch-Up']
 ];
 
 /**
@@ -569,12 +571,27 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
   // with units to be further along in — so unlike 'science' and 'social' it
   // does not call lessonTarget/courseFinished at all.
   if (subject === 'skills') {
+    // Dec 4 2026: on Friday the same screen runs the Skills Check-In
+    // (lib/skillsBlock.js, skillsBlockPlanForDay), so the link says so.
+    if (isoWeekday(date) === 5) {
+      return {
+        kind: 'view',
+        label: 'Open Skills Check-In',
+        view: 'skillsBlock',
+        detail: 'A short Friday check on the same three skills — not graded'
+      };
+    }
     return {
       kind: 'view',
       label: 'Open Skills Block',
       view: 'skillsBlock',
       detail: 'Math, reading & writing, and a review round — not graded'
     };
+  }
+  // Dec 4 2026 — Friday's Catch-Up block. Same destination the rotating
+  // block has always given on a Friday.
+  if (subject === 'catchup') {
+    return { kind: 'view', label: 'Open Catch-Up', view: 'friday', detail: 'Finish anything from this week' };
   }
   if (subject === 'body') {
     // v3.42: this used to open the HERB LIBRARY and say the course is "built

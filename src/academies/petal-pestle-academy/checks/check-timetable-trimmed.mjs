@@ -4,6 +4,10 @@
 // every day (30 min Mon/Wed, 15 min Tue/Thu); Garden & Herbalism Projects and
 // Free Reading are Mon/Wed-only at 30 min each — checked on BOTH day shapes,
 // not once on a day-blind list.
+// Dec 4: the Skills Block is 80 min Mon/Wed (three parts) and 15 Tue/Thu;
+// Garden & Herbalism Projects and Free Reading are gone; a 10-minute Stretch &
+// Reset closes the Mon/Wed gap; Friday carries a Skills Check-In and Catch-Up.
+// Every weekday is held to PROMISED_MINUTES_BY_DAY (335 / 345 / 135).
 // Run: node checks/check-timetable-trimmed.mjs        (self-test: --self-test)
 import { readFileSync, cpSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,19 +24,23 @@ const MONDAY = new Date('2026-11-30T00:00:00');
 const TUESDAY = new Date('2026-12-01T00:00:00');
 const WEDNESDAY = new Date('2026-12-02T00:00:00');
 const THURSDAY = new Date('2026-12-03T00:00:00');
+const FRIDAY = new Date('2026-12-04T00:00:00');
 
 if (process.argv.includes('--self-test')) {
   const bugs = {
     'break after Maths put back': (s) => s.replace("id: 'blk-reading',", "id: 'blk-break1', label: 'Snack & Move', start: '10:15', minutes: 20, kind: 'break' },\n  { id: 'blk-reading',"),
     'journal block put back': (s) => s.replace("id: 'blk-doing',", "id: 'blk-journal', subject: 'journal', label: 'Journal', start: '15:05', minutes: 30, kind: 'open' },\n  { id: 'blk-doing',"),
     'gap after Maths': (s) => s.replace("start: '10:15',\n    minutes: 60", "start: '10:35',\n    minutes: 60"),
-    'promised minutes stale': (s) => s.replace('PROMISED_INSTRUCTIONAL_MINUTES = 345', 'PROMISED_INSTRUCTIONAL_MINUTES = 315'),
+    'promised minutes stale': (s) => s.replace('PROMISED_MINUTES_BY_DAY = { 1: 335, 2: 345,', 'PROMISED_MINUTES_BY_DAY = { 1: 335, 2: 315,'),
     'Science Lab back to daily (days lost)': (s) => s.replace("    start: '14:05',\n    minutes: 25,\n    days: [2, 4],\n    kind: 'core',\n    // v3.5", "    start: '14:05',\n    minutes: 25,\n    kind: 'core',\n    // v3.5"),
     'Social Studies back to 30 minutes': (s) => s.replace("    start: '14:30',\n    minutes: 25,\n    days: [2, 4],", "    start: '14:30',\n    minutes: 30,\n    days: [2, 4],"),
     'Human Body lost its days restriction': (s) => s.replace("    start: '14:55',\n    minutes: 25,\n    days: [2, 4],", "    start: '14:55',\n    minutes: 25,"),
-    'Skills Block minutesByDay stale on Thursday': (s) => s.replace('minutesByDay: { 1: 30, 2: 15, 3: 30, 4: 15 }', 'minutesByDay: { 1: 30, 2: 15, 3: 30, 4: 30 }'),
-    'Garden & Herbalism Projects lost its days restriction': (s) => s.replace("    id: 'blk-garden',\n    label: 'Garden & Herbalism Projects',\n    icon: '🪴',\n    start: '14:20',\n    minutes: 30,\n    days: [1, 3],", "    id: 'blk-garden',\n    label: 'Garden & Herbalism Projects',\n    icon: '🪴',\n    start: '14:20',\n    minutes: 30,"),
-    'Free Reading lost its days restriction': (s) => s.replace("    id: 'blk-freeread',\n    label: 'Free Reading',\n    icon: '📚',\n    start: '14:50',\n    minutes: 30,\n    days: [1, 3],", "    id: 'blk-freeread',\n    label: 'Free Reading',\n    icon: '📚',\n    start: '14:50',\n    minutes: 30,")
+    'Skills Block minutesByDay stale on Thursday': (s) => s.replace('minutesByDay: { 1: 80, 2: 15, 3: 80, 4: 15 }', 'minutesByDay: { 1: 80, 2: 15, 3: 80, 4: 80 }'),
+    'Skills Block back to the bite-sized 30 on Monday/Wednesday': (s) => s.replace('minutesByDay: { 1: 80, 2: 15, 3: 80, 4: 15 }', 'minutesByDay: { 1: 30, 2: 15, 3: 30, 4: 15 }'),
+    'Garden & Herbalism Projects put back on Monday/Wednesday': (s) => s.replace("    id: 'blk-doing',", "    id: 'blk-garden', label: 'Garden & Herbalism Projects', start: '15:10', minutes: 30, days: [1, 3], kind: 'doing' },\n  {\n    id: 'blk-doing',"),
+    'Friday Skills Check-In lost': (s) => s.replace("id: 'blk-skills-checkin',", "id: 'blk-skills-checkinX',"),
+    'Catch-Up block no longer Friday-only': (s) => s.replace("    minutes: 115,\n    days: [5],", "    minutes: 115,\n    days: [4, 5],"),
+    'Mon/Wed closing Stretch & Reset lost': (s) => s.replace("    start: '15:10',\n    minutes: 10,\n    days: [1, 3],", "    start: '15:10',\n    minutes: 10,\n    days: [9],")
   };
   const rotBug = (s) => s.replace('    2: \'social\',\n    4: \'social\'', '    1: \'social\',\n    2: \'social\',\n    3: \'social\',\n    4: \'social\'');
   rotBug.file = 'lib/rotatingBlock.js';
@@ -69,12 +77,36 @@ function checkDay(dayName, date) {
     if (st !== prevEnd) fails.push(`${dayName}: ${blocks[i - 1].id} ends ${prevEnd} but ${blocks[i].id} starts ${st}`);
   }
   const total = m.instructionalMinutesForDay(m.DEFAULT_SCHEDULE, date);
-  if (total !== m.PROMISED_INSTRUCTIONAL_MINUTES) fails.push(`${dayName}: day teaches ${total} min, promise says ${m.PROMISED_INSTRUCTIONAL_MINUTES}`);
+  const promised = m.PROMISED_MINUTES_BY_DAY?.[date.getDay() === 0 ? 7 : date.getDay()];
+  if (total !== promised) fails.push(`${dayName}: day teaches ${total} min, promise says ${promised}`);
   return blocks;
 }
 
-const monBlocks = checkDay('Mon/Wed', MONDAY);
-const tueBlocks = checkDay('Tue/Thu', TUESDAY);
+const monBlocks = checkDay('Monday', MONDAY);
+const tueBlocks = checkDay('Tuesday', TUESDAY);
+checkDay('Wednesday', WEDNESDAY);
+checkDay('Thursday', THURSDAY);
+const friBlocks = checkDay('Friday', FRIDAY);
+if (m.PROMISED_INSTRUCTIONAL_MINUTES !== m.PROMISED_MINUTES_BY_DAY?.[2]) {
+  fails.push('PROMISED_INSTRUCTIONAL_MINUTES no longer matches the Tuesday/Thursday promise');
+}
+
+// Friday: testing and catch-up, nothing else — the Skills Check-In then
+// Catch-Up, and no block that teaches new material.
+const friIds = friBlocks.map((b) => b.id);
+if (JSON.stringify(friIds) !== JSON.stringify(['blk-skills-checkin', 'blk-catchup'])) {
+  fails.push(`Friday should be exactly Skills Check-In then Catch-Up (got ${friIds.join(', ') || 'nothing'})`);
+}
+for (const d of [MONDAY, TUESDAY, WEDNESDAY, THURSDAY]) {
+  const ids = m.orderedBlocksForDay(m.DEFAULT_SCHEDULE, d).map((b) => b.id);
+  if (ids.includes('blk-skills-checkin') || ids.includes('blk-catchup')) fails.push('a Friday block is showing Monday-Thursday');
+}
+
+// Mon/Wed: the 80-minute Skills Block is followed by a 10-minute Stretch &
+// Reset (a break — not instruction), then Singing & Movement.
+const brk3 = monBlocks.find((b) => b.id === 'blk-break3');
+if (!brk3 || brk3.kind !== 'break' || brk3.minutes !== 10) fails.push('Mon/Wed is missing its 10-minute Stretch & Reset after the Skills Block');
+if (tueBlocks.some((b) => b.id === 'blk-break3')) fails.push('the Mon/Wed Stretch & Reset is showing on Tuesday/Thursday');
 
 // Science/Social/Body: Tue/Thu only, 25 minutes, ABSENT Monday/Wednesday.
 for (const id of ['blk-science', 'blk-social', 'blk-body']) {
@@ -86,13 +118,13 @@ for (const id of ['blk-science', 'blk-social', 'blk-body']) {
 const bodyRaw = m.DEFAULT_SCHEDULE.find((b) => b.id === 'blk-body');
 if (!bodyRaw || bodyRaw.subject !== 'body') fails.push('The Human Body is not its own block with subject "body"');
 
-// Skills Block: every day, 30 min Mon/Wed, 15 min Tue/Thu, not counted toward
+// Skills Block: Mon-Thu, 80 min Mon/Wed, 15 min Tue/Thu, not counted toward
 // grades (subject 'skills', which lib/skillsGrade.js must exclude from the
 // gradebook — see check-skills-block.mjs for that half of the rule). Checked
 // on each of the four weekdays individually, not just one representative per
 // pair — minutesByDay is keyed per weekday, and a stale single day (Thursday
 // only, say) would hide behind a Tuesday-only check.
-const EXPECTED_SKILLS_MINUTES = { 1: 30, 2: 15, 3: 30, 4: 15 };
+const EXPECTED_SKILLS_MINUTES = { 1: 80, 2: 15, 3: 80, 4: 15 };
 const WEEKDAY_NAMES = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday' };
 for (const [dow, date] of [[1, MONDAY], [2, TUESDAY], [3, WEDNESDAY], [4, THURSDAY]]) {
   const blocks = m.orderedBlocksForDay(m.DEFAULT_SCHEDULE, date);
@@ -103,13 +135,10 @@ for (const [dow, date] of [[1, MONDAY], [2, TUESDAY], [3, WEDNESDAY], [4, THURSD
   }
 }
 
-// Garden & Herbalism Projects / Free Reading: Mon/Wed only, 30 minutes each,
-// ABSENT Tuesday/Thursday.
+// Garden & Herbalism Projects / Free Reading: removed Dec 4 2026 to make room
+// for the 80-minute Skills Block. Gone from every day, not just hidden.
 for (const id of ['blk-garden', 'blk-freeread']) {
-  if (tueBlocks.some((b) => b.id === id)) fails.push(`${id} is showing on Tuesday/Thursday — it is Monday/Wednesday-only`);
-  const b = monBlocks.find((x) => x.id === id);
-  if (!b) fails.push(`${id} is missing from Monday/Wednesday`);
-  else if (b.minutes !== 30) fails.push(`${id} is not a 30-minute block on Monday/Wednesday (got ${b.minutes})`);
+  if (m.DEFAULT_SCHEDULE.some((b) => b.id === id)) fails.push(`${id} is back in the schedule — it was removed Dec 4 2026`);
 }
 
 // The rotation map backing blk-social: Tue(2)/Thu(4) only, no Mon(1)/Wed(3)/Fri(5).
@@ -118,8 +147,10 @@ for (const d of [1, 3, 5]) if (rot.BLOCK_ROTATION['blk-social']?.[d]) fails.push
 
 if (fails.length) { console.log('FAIL\n- ' + fails.join('\n- ')); process.exit(1); }
 console.log(
-  'PASS: 2 breaks removed, Science/Social/Body Tue-Thu at 25 min, Skills Block every day ' +
-  '(30 Mon/Wed, 15 Tue/Thu), Garden & Herbalism Projects + Free Reading Mon/Wed, no gaps, ' +
-  m.PROMISED_INSTRUCTIONAL_MINUTES + ' instructional minutes both day shapes.\n' +
+  'PASS: 2 breaks removed, Science/Social/Body Tue-Thu at 25 min, Skills Block Mon-Thu ' +
+  '(80 Mon/Wed, 15 Tue/Thu), Garden & Free Reading gone, 10-min Stretch & Reset Mon/Wed, ' +
+  'Friday = Skills Check-In + Catch-Up, no gaps, instructional minutes ' +
+  'Mon/Wed ' + m.PROMISED_MINUTES_BY_DAY[1] + ', Tue/Thu ' + m.PROMISED_MINUTES_BY_DAY[2] +
+  ', Fri ' + m.PROMISED_MINUTES_BY_DAY[5] + '.\n' +
   'NOT TESTED HERE: how Today looks, or her bell on the Chromebook.'
 );

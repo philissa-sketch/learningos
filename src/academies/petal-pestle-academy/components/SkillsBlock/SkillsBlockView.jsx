@@ -102,7 +102,15 @@ export function SkillsBlockView({ onExit }) {
     wrongStreak: skillsBlockState?.mathWrongStreak || 0
   }));
   const [mathOutcomes, setMathOutcomes] = useState([]);
+  const [readingOutcomes, setReadingOutcomes] = useState([]);
   const [mathItem, setMathItem] = useState(null);
+
+  // Dec 4 2026. Friday is the check-in; Monday/Wednesday is the 80-minute
+  // version in three parts. Both are still one straight line with no menu —
+  // the part label only tells her where she is in it.
+  const isCheckIn = plan.kind === 'checkIn';
+  const parts = plan.parts || null;
+  const partLabel = (n, name, minutes) => (parts ? `Part ${n} of 3 · ${name} · about ${minutes} min` : name);
   const [reviewResults, setReviewResults] = useState([]);
   const [reviewQ, setReviewQ] = useState(null);
   const [reviewPicked, setReviewPicked] = useState(null);
@@ -145,6 +153,7 @@ export function SkillsBlockView({ onExit }) {
       : gradeSentenceFix(item, typed);
     setLastCorrect(correct);
     setSettled(true);
+    setReadingOutcomes((o) => [...o, correct]);
   }
 
   function afterReading() {
@@ -189,7 +198,9 @@ export function SkillsBlockView({ onExit }) {
     await recordSkillsBlockSession({
       mathOutcomes,
       sentenceFixIds: sentenceFix.map((x) => x.id),
-      reviewResults
+      reviewResults,
+      checkIn: isCheckIn,
+      readingOutcomes
     });
     setSaving(false);
     setStage('done');
@@ -200,10 +211,16 @@ export function SkillsBlockView({ onExit }) {
   if (stage === 'intro') {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
-        <p className="label-caps">Skills Block</p>
-        <h1 className="mt-1 font-display text-2xl text-ink-900">Quick practice</h1>
+        <p className="label-caps">{isCheckIn ? 'Friday Skills Check-In' : 'Skills Block'}</p>
+        <h1 className="mt-1 font-display text-2xl text-ink-900">
+          {isCheckIn ? 'How is your practice going?' : parts ? 'Skills practice — three parts' : 'Quick practice'}
+        </h1>
         <p className="mt-3 text-sm text-ink-700">
-          Math, then some reading and writing, then a short review. Not a test — nothing here is graded.
+          {isCheckIn
+            ? 'A short check of the same three things you practice: math facts, reading and writing, and review. It is not graded — it just shows how much you are growing.'
+            : parts
+              ? `Part 1 is math facts (about ${parts.math} min), Part 2 is reading and writing (about ${parts.reading} min), Part 3 is review (about ${parts.review} min). No clock — take your time. Nothing here is graded.`
+              : 'Math, then some reading and writing, then a short review. Not a test — nothing here is graded.'}
         </p>
         <p className="mt-2 text-xs text-ink-500">
           {MATH_TIER_LABELS[mathState.tier]} today.
@@ -227,7 +244,7 @@ export function SkillsBlockView({ onExit }) {
   if (stage === 'math' && mathItem) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
-        <p className="label-caps">Math Fluency · {i + 1} of {plan.math}</p>
+        <p className="label-caps">{partLabel(1, 'Math Fluency', parts?.math)} · {i + 1} of {plan.math}</p>
         <div className="mt-4 rounded-petal border-2 border-lavender-300 bg-white px-5 py-6 text-center shadow-petal">
           <p className="font-display text-4xl text-ink-900">{mathItem.prompt} = ?</p>
           <input
@@ -264,7 +281,7 @@ export function SkillsBlockView({ onExit }) {
     const isUnscramble = Boolean(item.scrambled);
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
-        <p className="label-caps">Reading & Writing · {i + 1} of {readingItems.length}</p>
+        <p className="label-caps">{partLabel(2, 'Reading & Writing', parts?.reading)} · {i + 1} of {readingItems.length}</p>
         <div className="mt-4 rounded-petal border-2 border-lavender-300 bg-white px-5 py-6 shadow-petal">
           {isUnscramble ? (
             <>
@@ -316,7 +333,7 @@ export function SkillsBlockView({ onExit }) {
   if (stage === 'review' && reviewQ) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
-        <p className="label-caps">Review · {i + 1} of {reviewIds.length}</p>
+        <p className="label-caps">{partLabel(3, 'Review', parts?.review)} · {i + 1} of {reviewIds.length}</p>
         <div className="mt-4 rounded-petal border-2 border-lavender-300 bg-white px-5 py-6 shadow-petal">
           <p className="font-display text-base leading-snug text-ink-900">{reviewQ.prompt}</p>
           <div className="mt-3 space-y-2">
@@ -368,7 +385,9 @@ export function SkillsBlockView({ onExit }) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
         <h1 className="font-display text-2xl text-ink-900">Nice work 🌱</h1>
-        <p className="mt-2 text-sm text-ink-700">Skills Block done for today.</p>
+        <p className="mt-2 text-sm text-ink-700">
+          {isCheckIn ? 'Check-in done. A grown-up can see how you are growing week by week.' : 'Skills Block done for today.'}
+        </p>
         <button
           type="button"
           onClick={onExit}

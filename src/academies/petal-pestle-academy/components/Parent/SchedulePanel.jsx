@@ -153,8 +153,9 @@ export function SchedulePanel() {
   const ord = orderedBlocks(draft);
   const MONDAY = new Date('2026-11-30T00:00:00'); // a known Monday
   const TUESDAY = new Date('2026-12-01T00:00:00'); // a known Tuesday
+  const FRIDAY = new Date('2026-12-04T00:00:00'); // a known Friday (Skills Check-In + Catch-Up, Dec 4 2026)
   const overlaps = [];
-  for (const [dayName, sampleDate] of [['Mon/Wed', MONDAY], ['Tue/Thu', TUESDAY]]) {
+  for (const [dayName, sampleDate] of [['Mon/Wed', MONDAY], ['Tue/Thu', TUESDAY], ['Fri', FRIDAY]]) {
     const dayOrd = orderedBlocksForDay(draft, sampleDate);
     for (let i = 1; i < dayOrd.length; i++) {
       if (dayOrd[i].startMin < dayOrd[i - 1].endMin) {
@@ -318,7 +319,8 @@ export function SchedulePanel() {
           <p className="text-xs text-ink-500">
             <span className="tnum font-700 text-ink-700">{instructionalMinutesForDay(draft, MONDAY)}</span> minutes
             of instruction Mon/Wed, {' '}
-            <span className="tnum font-700 text-ink-700">{instructionalMinutesForDay(draft, TUESDAY)}</span> minutes Tue/Thu —
+            <span className="tnum font-700 text-ink-700">{instructionalMinutesForDay(draft, TUESDAY)}</span> minutes Tue/Thu,{' '}
+            <span className="tnum font-700 text-ink-700">{instructionalMinutesForDay(draft, FRIDAY)}</span> minutes Fri —
             breaks excluded ·{' '}
             <span className="tnum">{(instructionalMinutesForDay(draft, MONDAY) / 60).toFixed(1)}</span> /{}
             <span className="tnum">{(instructionalMinutesForDay(draft, TUESDAY) / 60).toFixed(1)}</span> hours

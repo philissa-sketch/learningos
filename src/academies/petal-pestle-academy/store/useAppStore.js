@@ -117,7 +117,7 @@ import { getCurrentRank } from '../lib/ranks.js';
 import { DEFAULT_SCHEDULE } from '../config/schedule.js';
 import { wordCount } from '../data/journal/journalPrompts.js';
 import { WRITING_FINAL_STEP } from '../data/writing/writingPieces.js';
-import { applyMathOutcome, pickSkillsReview } from '../lib/skillsBlock.js';
+import { applyMathOutcome, pickSkillsReview, addCheckIn, buildCheckInRecord } from '../lib/skillsBlock.js';
 // LOCAL date for her monitor check-ins — see the comment in lib/academicCenter.js.
 import { todayDateStr } from '../../../lib/scheduler.js';
 
@@ -148,7 +148,9 @@ const DEFAULT_SKILLS_BLOCK_STATE = {
   mathCorrectStreak: 0,
   mathWrongStreak: 0,
   lastSkillsDay: null,
-  recentSentenceFixIds: []
+  recentSentenceFixIds: [],
+  /** Friday Skills Check-In results, newest first (Dec 4 2026). */
+  checkIns: []
 };
 
 export const useAppStore = create((set, get) => ({
@@ -2171,8 +2173,19 @@ export const useAppStore = create((set, get) => ({
    *   reviewResults  — [{ questionId, correct, chosen }], Missed-Questions
    *                    Review only — [] on a day that track had nothing to
    *                    offer
+   *   checkIn        — true for Friday's Skills Check-In (Dec 4 2026): the
+   *                    session is also saved to skillsBlockState.checkIns so
+   *                    the Grown-Up Corner can show progress week over week
+   *   readingOutcomes — [bool], Reading & Writing items, first try; only
+   *                    stored for a check-in
    */
-  async recordSkillsBlockSession({ mathOutcomes = [], sentenceFixIds = [], reviewResults = [] } = {}) {
+  async recordSkillsBlockSession({
+    mathOutcomes = [],
+    sentenceFixIds = [],
+    reviewResults = [],
+    checkIn = false,
+    readingOutcomes = []
+  } = {}) {
     const dayKey = dayKeyOf();
     const prior = get().skillsBlockState || DEFAULT_SKILLS_BLOCK_STATE;
 
@@ -2189,12 +2202,29 @@ export const useAppStore = create((set, get) => ({
       ...new Set([...sentenceFixIds, ...(prior.recentSentenceFixIds || [])])
     ].slice(0, 20);
 
+    // Friday check-ins are kept (newest first, capped) so progress is visible
+    // over weeks. Carried forward unchanged by every ordinary session.
+    const checkIns = checkIn
+      ? addCheckIn(
+          prior.checkIns,
+          buildCheckInRecord({
+            dayKey,
+            mathTierStart: prior.mathTier,
+            mathTierEnd: mathState.tier,
+            mathOutcomes,
+            readingOutcomes,
+            reviewOutcomes: reviewResults.map((r) => r.correct)
+          })
+        )
+      : prior.checkIns || [];
+
     const nextState = {
       mathTier: mathState.tier,
       mathCorrectStreak: mathState.correctStreak,
       mathWrongStreak: mathState.wrongStreak,
       lastSkillsDay: dayKey,
-      recentSentenceFixIds
+      recentSentenceFixIds,
+      checkIns
     };
     await writeMeta('skillsBlockState', nextState);
     set({ skillsBlockState: nextState });

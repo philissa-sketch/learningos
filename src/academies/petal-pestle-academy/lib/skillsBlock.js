@@ -330,18 +330,80 @@ export function pickSkillsReview(reviewItems, dayKey, eligibleQuestionIds, exclu
 // ---------------------------------------------------------------------------
 // THE SESSION PLAN — how many of each, by day.
 //
-// Approved Nov 30 2026: "Bite-sized block, give the rest to Herbalism/
-// garden." Full 30-minute version Monday/Wednesday; a shorter BLENDED
-// version Tuesday/Thursday — every track still runs, just fewer items in
-// each, rather than dropping a track to save time.
+// Nov 30 2026 approved a bite-sized 30-minute version Monday/Wednesday, to
+// leave room for Garden & Herbalism Projects and Free Reading.
+//
+// Dec 4 2026: Monday/Wednesday went back to the FULL 80-minute, three-part
+// version — Math Fluency 25 min, Reading & Writing Foundations 25 min,
+// Missed-Questions Review 30 min (`parts`, below; the screen shows them as
+// "Part 1 of 3" and so on). Garden and Free Reading came off those two days
+// to make the room (config/schedule.js). Tuesday/Thursday keep the short
+// BLENDED version — every track still runs, just fewer items in each, rather
+// than dropping a track to save time.
+//
+// The session is still UNTIMED: there is no clock on the screen. The minutes
+// in `parts` are what the timetable allows; the item counts are sized so an
+// unhurried nine-year-old fills roughly that time (about 35–40 seconds a math
+// fact with feedback, a little over a minute per reading item, about a minute
+// and a half per review question). If she finishes early, she finishes early.
+//
+// Friday (Dec 4 2026) runs the CHECK-IN: the same three tracks, a short fixed
+// helping, whose results are SAVED per Friday (skillsBlockState.checkIns) so a
+// grown-up can see week over week whether the practice is working. It is
+// still not graded and still never touches `attempts`.
 // ---------------------------------------------------------------------------
 
 export const SKILLS_BLOCK_PLAN = {
-  full: { math: 6, wordUnscramble: 3, sentenceFix: 3, review: 4 },
-  short: { math: 3, wordUnscramble: 2, sentenceFix: 1, review: 2 }
+  full: {
+    kind: 'full',
+    math: 40,
+    wordUnscramble: 10,
+    sentenceFix: 10,
+    review: 20,
+    parts: { math: 25, reading: 25, review: 30 }
+  },
+  short: { kind: 'short', math: 3, wordUnscramble: 2, sentenceFix: 1, review: 2 },
+  checkIn: { kind: 'checkIn', math: 10, wordUnscramble: 4, sentenceFix: 4, review: 5 }
 };
 
+/** Monday/Wednesday → full; Tuesday/Thursday → short; Friday → checkIn.
+ *  A weekend falls back to short (nothing schedules it, but a grown-up can
+ *  still open the screen by hand). */
 export function skillsBlockPlanForDay(date = new Date()) {
   const dow = isoWeekdayOf(date);
-  return dow === 1 || dow === 3 ? SKILLS_BLOCK_PLAN.full : SKILLS_BLOCK_PLAN.short;
+  if (dow === 1 || dow === 3) return SKILLS_BLOCK_PLAN.full;
+  if (dow === 5) return SKILLS_BLOCK_PLAN.checkIn;
+  return SKILLS_BLOCK_PLAN.short;
+}
+
+/** How many Friday check-ins are kept — a school year of Fridays and a bit. */
+export const CHECK_IN_HISTORY_LIMIT = 40;
+
+/** Right-out-of-total for a list of booleans. */
+function tally(outcomes) {
+  const list = (outcomes || []).map(Boolean);
+  return { right: list.filter(Boolean).length, total: list.length };
+}
+
+/**
+ * One Friday check-in, as stored. Pure, so the check can run it.
+ * `mathTierStart` is where the adaptive tier stood when she began; `mathTierEnd`
+ * is where her answers left it. Accuracy alone would hide progress (a harder
+ * tier lowers it), so both are kept side by side.
+ */
+export function buildCheckInRecord({ dayKey, mathTierStart, mathTierEnd, mathOutcomes, readingOutcomes, reviewOutcomes }) {
+  return {
+    dayKey,
+    mathTierStart,
+    mathTierEnd,
+    math: tally(mathOutcomes),
+    reading: tally(readingOutcomes),
+    review: tally(reviewOutcomes)
+  };
+}
+
+/** Newest first, one per day (a re-run the same Friday replaces that day's), capped. */
+export function addCheckIn(checkIns, record) {
+  const rest = (checkIns || []).filter((c) => c.dayKey !== record.dayKey);
+  return [record, ...rest].slice(0, CHECK_IN_HISTORY_LIMIT);
 }

@@ -35,6 +35,12 @@ if (process.argv.includes('--self-test')) {
       s.replace('if (streak >= 3) return { tier: Math.min', 'if (streak >= 2) return { tier: Math.min'),
     'tier moves down after three wrong instead of two': (s) =>
       s.replace('if (streak >= 2) return { tier: Math.max', 'if (streak >= 3) return { tier: Math.max'),
+    'Mon/Wed back to the bite-sized plan (Math Fluency part not 25 min)': (s) =>
+      s.replace('parts: { math: 25, reading: 25, review: 30 }', 'parts: { math: 10, reading: 10, review: 10 }'),
+    'Friday runs the short plan instead of the check-in': (s) =>
+      s.replace('if (dow === 5) return SKILLS_BLOCK_PLAN.checkIn;', ''),
+    'a re-run check-in on the same Friday is stored twice': (s) =>
+      s.replace('const rest = (checkIns || []).filter((c) => c.dayKey !== record.dayKey);', 'const rest = checkIns || [];'),
     'a math set can repeat the same fact twice': (s) =>
       s.replace('if (seenPrompts.has(item.prompt)) continue;', 'if (false) continue;'),
     'word unscramble can hand back the real word': (s) =>
@@ -112,9 +118,11 @@ const { SENTENCE_FIX_BANK } = await import(
 );
 
 // ---------------------------------------------------------------------------
-// 1. THE SESSION PLAN — full Mon/Wed, shorter blended Tue/Thu, every track
-// present in both (never dropped to save time — the Nov 30 2026 approval's
-// own words).
+// 1. THE SESSION PLAN — full Mon/Wed (the 80-minute, three-part version since
+// Dec 4 2026: Math Fluency 25, Reading & Writing Foundations 25,
+// Missed-Questions Review 30), shorter blended Tue/Thu, the check-in on Friday,
+// every track present in all three (never dropped to save time — the Nov 30
+// 2026 approval's own words).
 // ---------------------------------------------------------------------------
 const MONDAY = new Date('2026-11-30T00:00:00');
 const TUESDAY = new Date('2026-12-01T00:00:00');
@@ -126,10 +134,41 @@ for (const [name, date] of [['Monday', MONDAY], ['Wednesday', WEDNESDAY]]) {
   const p = m.skillsBlockPlanForDay(date);
   if (JSON.stringify(p) !== JSON.stringify(m.SKILLS_BLOCK_PLAN.full)) fails.push(`${name} should run the full plan`);
 }
-for (const [name, date] of [['Tuesday', TUESDAY], ['Thursday', THURSDAY], ['Friday', FRIDAY]]) {
+for (const [name, date] of [['Tuesday', TUESDAY], ['Thursday', THURSDAY]]) {
   const p = m.skillsBlockPlanForDay(date);
   if (JSON.stringify(p) !== JSON.stringify(m.SKILLS_BLOCK_PLAN.short)) fails.push(`${name} should run the short plan`);
 }
+if (m.skillsBlockPlanForDay(FRIDAY) !== m.SKILLS_BLOCK_PLAN.checkIn) fails.push('Friday should run the Skills Check-In plan');
+if (m.SKILLS_BLOCK_PLAN.checkIn?.kind !== 'checkIn') fails.push("the check-in plan is not marked kind: 'checkIn' — the screen would not save it as a check-in");
+
+// The 80-minute three-part Mon/Wed version, exactly as approved Dec 4 2026.
+const parts = m.SKILLS_BLOCK_PLAN.full.parts || {};
+if (parts.math !== 25 || parts.reading !== 25 || parts.review !== 30) {
+  fails.push(`Mon/Wed parts should be Math Fluency 25 / Reading & Writing 25 / Review 30 (got ${JSON.stringify(parts)})`);
+}
+// The check-in is SHORT — smaller than the full session in every track.
+for (const track of ['math', 'wordUnscramble', 'sentenceFix', 'review']) {
+  if (!(m.SKILLS_BLOCK_PLAN.checkIn[track] < m.SKILLS_BLOCK_PLAN.full[track])) {
+    fails.push(`the Friday check-in is not shorter than the full session on ${track}`);
+  }
+}
+
+// Check-in records: tallies are right, one per Friday, newest first, capped.
+const rec = m.buildCheckInRecord({
+  dayKey: '2026-12-04', mathTierStart: 2, mathTierEnd: 3,
+  mathOutcomes: [true, true, false], readingOutcomes: [true], reviewOutcomes: []
+});
+if (rec.math.right !== 2 || rec.math.total !== 3) fails.push('buildCheckInRecord miscounts math');
+if (rec.reading.right !== 1 || rec.reading.total !== 1) fails.push('buildCheckInRecord miscounts reading');
+if (rec.review.total !== 0) fails.push('buildCheckInRecord invents review results');
+let hist = m.addCheckIn([], rec);
+hist = m.addCheckIn(hist, { ...rec, math: { right: 3, total: 3 } });
+if (hist.length !== 1) fails.push('re-running the check-in on the same Friday stored it twice');
+hist = m.addCheckIn(hist, { ...rec, dayKey: '2026-12-11' });
+if (hist[0].dayKey !== '2026-12-11') fails.push('addCheckIn does not keep the newest check-in first');
+let big = [];
+for (let k = 0; k < m.CHECK_IN_HISTORY_LIMIT + 5; k++) big = m.addCheckIn(big, { ...rec, dayKey: `d${k}` });
+if (big.length !== m.CHECK_IN_HISTORY_LIMIT) fails.push('check-in history is not capped');
 for (const [key, plan] of Object.entries(m.SKILLS_BLOCK_PLAN)) {
   for (const track of ['math', 'wordUnscramble', 'sentenceFix', 'review']) {
     if (!(plan[track] > 0)) fails.push(`${key} plan drops the ${track} track (every track must run every day)`);
@@ -292,6 +331,11 @@ const store = readText('store/useAppStore.js');
 if (!store.includes('async recordSkillsBlockSession')) fails.push('store/useAppStore.js no longer defines recordSkillsBlockSession');
 if (!store.includes("writeMeta('skillsBlockState'")) fails.push('recordSkillsBlockSession no longer persists skillsBlockState');
 if (!store.includes('PETALS.skillsBlock')) fails.push('recordSkillsBlockSession no longer awards PETALS.skillsBlock');
+if (!store.includes('buildCheckInRecord(') || !/recentSentenceFixIds,\s*checkIns\s*\}/.test(store)) {
+  fails.push('recordSkillsBlockSession no longer saves Friday check-ins into skillsBlockState.checkIns');
+}
+const view = readText('components/SkillsBlock/SkillsBlockView.jsx');
+if (!view.includes('checkIn: isCheckIn')) fails.push('SkillsBlockView no longer tells the store a Friday session is a check-in');
 // The one rule that must never be true: this file must not feed the Skills
 // Block's math or reading tracks into attempts (her real gradebook record).
 // It is fine — and intended — for recordSkillsBlockSession to call
@@ -316,6 +360,7 @@ console.log(
   'PASS: every math tier generates correct, non-repeating, fill-in-only facts; the adaptive tier never leaves ' +
   `[1, ${m.MATH_TIER_COUNT}]; Word Unscramble never hands back the real word; the Sentence Fix bank is well ` +
   'formed and fill-in-only; Missed-Questions Review honors its exclude list; every track runs on both day ' +
-  'shapes; and the schedule block, the petal award, the screen route, the store action, and the parent panel ' +
+  'shapes (80-minute three-part Mon/Wed, short Tue/Thu, check-in Friday); check-ins are tallied, one per Friday, ' +
+  'capped; and the schedule block, the petal award, the screen route, the store action, and the parent panel ' +
   'are all wired together.'
 );

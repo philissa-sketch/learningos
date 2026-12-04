@@ -30,6 +30,17 @@
 // file whose PRESENCE, not just its label, depends on which day it is, and
 // `days` / `minutesByDay` on a block is how that is declared.
 //
+// Dec 4 2026: the Monday/Wednesday Skills Block went back to the full
+// 80-minute, three-part version (Math Fluency 25 / Reading & Writing
+// Foundations 25 / Missed-Questions Review 30). That uses 80 of the 90 freed
+// Monday/Wednesday minutes, so Garden & Herbalism Projects and Free Reading
+// were dropped from those days (decided Dec 4 2026, over the alternatives of
+// a longer day or a 10-minute garden slot), and the 10 minutes left over are
+// a second Stretch & Reset after an 80-minute sitting. Because that is a
+// break, Monday/Wednesday now teach 335 minutes and Tuesday/Thursday 345 —
+// see PROMISED_MINUTES_BY_DAY. Friday is no longer blank: it carries a short
+// Skills Check-In and the Catch-Up block.
+//
 // The arithmetic is not negotiable and is worth stating plainly: three subjects
 // at an hour each is three hours before her own course, Science, Social
 // Studies, the Journal or Morning Circle get any time at all. A four-hour day
@@ -88,15 +99,16 @@
  *
  * ---- BLOCK DAYS (added Nov 30 2026) ----
  *
- * `days` — the ISO weekdays (1=Mon, 2=Tue, 3=Wed, 4=Thu) this block appears on.
- * Omitted means every weekday, 1-4, which is every block that existed before
- * Nov 30 and is still the default for anything new that does not set it.
- * Friday is never in this list on purpose: Friday is catch-up and introduces
- * nothing new (see catchUp.js), so nothing in this file claims it.
+ * `days` — the ISO weekdays (1=Mon … 5=Fri) this block appears on.
+ * Omitted means Monday to Thursday, 1-4, which is every block that existed
+ * before Nov 30 and is still the default for anything new that does not set it.
+ * Friday introduces nothing new (see catchUp.js), so only the two Friday
+ * blocks — the Skills Check-In and Catch-Up (Dec 4 2026) — list day 5, and
+ * they are Friday-only. Nothing that teaches new material claims Friday.
  *
  * `minutesByDay` — an override of `minutes` keyed by ISO weekday, for a block
  * that is the SAME block every day it runs but a different length on different
- * days (the Skills Block: 30 on Monday/Wednesday, 15 on Tuesday/Thursday). A
+ * days (the Skills Block: 80 on Monday/Wednesday, 15 on Tuesday/Thursday). A
  * day missing from `minutesByDay` falls back to `minutes`.
  *
  * Both are read ONLY through blockVisibleOnDay / blockMinutesOnDay /
@@ -207,22 +219,39 @@ export const DEFAULT_SCHEDULE = [
     // counted toward subject grades (see lib/skillsBlock.js and
     // lib/skillsGrade.js). Math Fluency is fill-in, never multiple choice.
     //
-    // It runs every school day, but not the same length every day — a FULL
-    // session Monday/Wednesday (30 min, her choice from the three freed-time
-    // options below) and a SHORTER, blended session Tuesday/Thursday (15 min,
-    // exactly what those two days freed when The Science Lab, Social Studies
-    // and The Human Body moved to 25 minutes). `minutesByDay` is how one block
-    // is two different lengths on different days — see the note on BLOCK DAYS
-    // above.
+    // It runs Monday to Thursday, but not the same length every day — the FULL
+    // three-part session Monday/Wednesday (80 min since Dec 4 2026: Math
+    // Fluency 25, Reading & Writing Foundations 25, Missed-Questions Review
+    // 30 — it was a bite-sized 30 from Nov 30) and a SHORTER, blended session
+    // Tuesday/Thursday (15 min, exactly what those two days freed when The
+    // Science Lab, Social Studies and The Human Body moved to 25 minutes).
+    // `minutesByDay` is how one block is two different lengths on different
+    // days — see the note on BLOCK DAYS above. Friday's check-in is its own
+    // block (blk-skills-checkin, below), not a third length of this one.
     id: 'blk-skills',
     subject: 'skills',
     label: 'Skills Block',
     icon: '🧩',
     start: '13:50',
-    minutes: 30,
-    minutesByDay: { 1: 30, 2: 15, 3: 30, 4: 15 },
+    minutes: 80,
+    minutesByDay: { 1: 80, 2: 15, 3: 80, 4: 15 },
     kind: 'signature',
-    note: 'Quick practice, not graded. Math Fluency, Reading & Writing Foundations, or a Missed-Questions round — Dr. Marigold picks.'
+    note: 'Practice, not graded. Math Fluency, then Reading & Writing Foundations, then a Missed-Questions round — one at a time.'
+  },
+  {
+    // Dec 4 2026 — Monday/Wednesday only. The 80-minute Skills Block ends at
+    // 3:10 and Singing & Movement starts at 3:20; this is those ten minutes,
+    // spent standing up after the longest single sitting of her week. A break,
+    // so it is NOT instruction — which is why Monday/Wednesday teach 335
+    // minutes, not 345 (PROMISED_MINUTES_BY_DAY below).
+    id: 'blk-break3',
+    label: 'Stretch & Reset',
+    icon: '🌤️',
+    start: '15:10',
+    minutes: 10,
+    days: [1, 3],
+    kind: 'break',
+    note: 'Up and out of the chair — that was a long one.'
   },
   {
     // Tue/Thu only from Nov 30 2026 (was daily, 30 min) — see the Skills Block
@@ -311,38 +340,43 @@ export const DEFAULT_SCHEDULE = [
     kind: 'core',
     note: 'The Human Body, Tuesday and Thursday.'
   },
+  // Garden & Herbalism Projects (blk-garden) and Free Reading (blk-freeread)
+  // ran Monday/Wednesday from Nov 30 to Dec 4 2026, in the time the 80-minute
+  // Skills Block now uses. Removed, not hidden — see the Dec 4 note at the top
+  // of this file, and check-timetable-trimmed.mjs, which asserts they stay gone.
   {
-    // ---- GARDEN & HERBALISM PROJECTS (added Nov 30 2026) ----
+    // ---- FRIDAY (added Dec 4 2026) ----
     //
-    // Monday/Wednesday only. Her own choice for the time The Science Lab,
-    // Social Studies and The Human Body freed on those two days once they
-    // moved to Tuesday/Thursday: rather than a 90-minute Skills Block, or
-    // ending the day early, the rest goes to hands-on herbalism/garden work
-    // and Free Reading (below). No subject — like Singing & Movement, there is
-    // nothing on a screen for this one.
-    id: 'blk-garden',
-    label: 'Garden & Herbalism Projects',
-    icon: '🪴',
-    start: '14:20',
-    minutes: 30,
-    days: [1, 3],
-    kind: 'doing',
-    note: 'Hands in the dirt — garden chores, or the next step of a Herbalism project.'
+    // Friday used to carry no blocks at all. It is testing and catch-up: a
+    // short Skills Check-In first — the same three tracks as the Skills Block,
+    // fewer items, saved so a grown-up can see week by week whether the
+    // practice is working (components/Parent/SkillsBlockPanel.jsx) — then
+    // Catch-Up for anything from the week she has not finished. Neither one
+    // introduces new material, which is the rule Friday has always kept.
+    //
+    // The 9:00–11:15 shape is a starting default, editable in the Grown-Up
+    // Corner like every other block: Catch-Up ends where lunch starts on the
+    // other four days.
+    id: 'blk-skills-checkin',
+    subject: 'skills',
+    label: 'Skills Check-In',
+    icon: '🧩',
+    start: '09:00',
+    minutes: 20,
+    days: [5],
+    kind: 'signature',
+    note: 'A short Friday check on Math Fluency, Reading & Writing, and review — not graded. It shows whether your practice is working.'
   },
   {
-    // Monday/Wednesday only — see Garden & Herbalism Projects above. Open, not
-    // subject-linked, on purpose: her own book, her own pace. This is NOT the
-    // old Journal & Quiet Reading block (removed Nov 1 2026 at Gigi's request,
-    // and check-timetable-trimmed.mjs still asserts it stays gone) — it has no
-    // journal component and a different id and subject.
-    id: 'blk-freeread',
-    label: 'Free Reading',
-    icon: '📚',
-    start: '14:50',
-    minutes: 30,
-    days: [1, 3],
+    id: 'blk-catchup',
+    subject: 'catchup',
+    label: 'Catch-Up',
+    icon: '🧺',
+    start: '09:20',
+    minutes: 115,
+    days: [5],
     kind: 'open',
-    note: 'Her own book, her own pace. Not her Reading-course lesson — that already happened this morning.'
+    note: 'Finish anything from this week you have not gotten to yet — lessons, the Thursday test, spelling.'
   },
   {
     id: 'blk-doing',
@@ -382,7 +416,15 @@ export const DEFAULT_SCHEDULE = [
 // 15, and the Activity is the twenty minutes she is away from the screen with
 // her hands in something. That was the wrong thing to shorten to protect a
 // round number. Everything after 1:55 shifted five minutes later.
+//
+// Dec 4 2026: the "one number for every school day" above stopped being true.
+// The 80-minute Monday/Wednesday Skills Block leaves a 10-minute break before
+// Singing & Movement, so Monday/Wednesday teach 335; Tuesday/Thursday still
+// teach 345; Friday (Skills Check-In + Catch-Up) teaches 135. This constant
+// stays the Tuesday/Thursday figure; PROMISED_MINUTES_BY_DAY is the per-day
+// promise, and check-timetable-trimmed.mjs holds every weekday to it.
 export const PROMISED_INSTRUCTIONAL_MINUTES = 345;
+export const PROMISED_MINUTES_BY_DAY = { 1: 335, 2: 345, 3: 335, 4: 345, 5: 135 };
 
 /** "09:15" -> 555. Minutes since midnight, for sorting and bell timing. */
 export function toMinutes(hhmm) {
@@ -463,10 +505,10 @@ export function blockDays(block) {
   return Array.isArray(block?.days) && block.days.length ? block.days : [1, 2, 3, 4];
 }
 
-/** Is this block visible on this ISO weekday? Friday/weekend are never in a
- *  block's `days`, so they are always false for a day-restricted block; a
- *  block with no `days` is true every weekday and false on Friday/weekend too,
- *  matching how Friday has always worked in this file (catchUp.js owns it). */
+/** Is this block visible on this ISO weekday? A block with no `days` runs
+ *  Monday to Thursday and is false on Friday/weekend. Only a block that lists
+ *  5 in its `days` (the two Friday blocks, Dec 4 2026) appears on Friday;
+ *  nothing is ever visible on a weekend. */
 export function blockVisibleOnDay(block, dow) {
   return blockDays(block).includes(dow);
 }
