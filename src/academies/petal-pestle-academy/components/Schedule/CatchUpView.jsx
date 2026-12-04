@@ -20,9 +20,11 @@ import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 // * It must not be empty and silent. If she is caught up it says so out loud,
 //   because the whole point of a catch-up day is that finishing it means
 //   something. A blank screen reads like a bug.
-// * It must not nag about work she was never going to have done. "Behind" is
-//   measured against HER furthest week, not against a calendar — see
-//   lib/catchUp.js for why.
+// * It must not nag about work she was never going to have done. A lesson is
+//   on this list only if a block on her timetable set it this week and she
+//   has not read it (Dec 4 2026 — before that, the rest of any curriculum week
+//   she had started showed up too, lessons no block had ever given her). See
+//   lib/catchUp.js.
 // ---------------------------------------------------------------------------
 
 export function CatchUpView({ onNavigate }) {
@@ -34,6 +36,11 @@ export function CatchUpView({ onNavigate }) {
   const setProjectDone = useAppStore((s) => s.setProjectDone);
 
   const work = useAppStore.getState().catchUp();
+  // A lesson link opens that lesson directly, past the in-order lock — so
+  // every row of a course opens that course's FIRST owed lesson, and she
+  // still does them in order.
+  const firstDueByCourse = {};
+  for (const l of work.lessons || []) if (!firstDueByCourse[l.course]) firstDueByCourse[l.course] = l.lessonId;
   const [openProject, setOpenProject] = useState(null);
 
   // ---- she has not started the year ----
@@ -106,8 +113,9 @@ export function CatchUpView({ onNavigate }) {
         <p className="label-caps">Friday · catch-up day</p>
         <h1 className="mt-1 font-display text-3xl text-ink-900">Finish the week</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-700">
-          No new lessons today. This is everything still open, in the order you met it. Do what you
-          can — nothing here is scored and nothing is locked.
+          No new lessons today. These are the lessons your timetable set this week that you have not
+          done yet, and any tests or projects still open. Do what you can — nothing here is scored and
+          nothing is locked.
         </p>
       </header>
 
@@ -123,7 +131,7 @@ export function CatchUpView({ onNavigate }) {
               <button
                 key={l.lessonId}
                 type="button"
-                onClick={() => onNavigate?.('lessons')}
+                onClick={() => onNavigate?.('lessons', l.course, firstDueByCourse[l.course])}
                 className="flex w-full items-center gap-3 rounded-petal border border-cream-300 bg-white px-4 py-3 text-left hover:border-sage-500"
               >
                 <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-cream-200 text-xs font-700 text-ink-700">

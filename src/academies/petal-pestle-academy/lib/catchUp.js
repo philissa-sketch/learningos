@@ -39,6 +39,105 @@ import { PROJECTS, PROJECTS_COURSE } from '../config/projects.js';
 // v3.25 — Friday could not offer a Science Lab lesson she had missed, because
 // this asked Herbalism for the lesson and got null.
 import { lessonById as herbalismLessonById, moduleForLesson } from '../data/lessons/appCourses.js';
+import { orderedBlocksForDay } from '../config/schedule.js';
+import { resolveBlockTarget } from './blockLinks.js';
+import { courseLessonOrder } from './rotatingBlock.js';
+
+// ---------------------------------------------------------------------------
+// WHICH LESSONS ARE "DUE" — Dec 4 2026.
+//
+// Until today a lesson was owed on Friday if it sat in any curriculum week she
+// had started. A curriculum week holds more lessons than her timetable gives a
+// course in one calendar week — and since Nov 30, Science Lab, Social Studies
+// and The Human Body meet only Tuesday/Thursday — so the rest of every started
+// week landed on Friday as "lessons to finish", although no block had ever set
+// them. Reported as "just random lessons, not lessons that were due".
+//
+// Now a lesson is due only if the TIMETABLE set it:
+//
+//   sessions  = how many times this week (Monday to Thursday, days already
+//               past) a block on her day opened that course — the same
+//               resolveBlockTarget the Today screen uses, so Friday and the
+//               block can never disagree about which course a block teaches
+//   done      = lessons of that course she first read this week
+//   owed      = sessions − done, and the owed lessons are the NEXT unread ones
+//               in the course's own order — exactly the lessons those blocks
+//               would have opened.
+//
+// Earlier weeks are not re-listed: lessons open in order, so anything missed
+// last week is simply the next lesson this week, and is counted here when a
+// block set it.
+// ---------------------------------------------------------------------------
+
+/** Local midnight of the Monday of `date`'s week. */
+export function mondayOf(date = new Date()) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const js = d.getDay(); // 0 = Sunday
+  d.setDate(d.getDate() - (js === 0 ? 6 : js - 1));
+  return d;
+}
+
+/**
+ * How many lessons the timetable set for each course this week, counting
+ * Monday to Thursday days that are already over (all four on Friday and the
+ * weekend). { courseId: n }.
+ */
+export function scheduledSessionsThisWeek(blocks, lessonsRead = [], today = new Date()) {
+  const monday = mondayOf(today);
+  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const out = {};
+  for (let i = 0; i < 4; i++) {
+    const day = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    if (day >= todayMidnight) break;
+    for (const block of orderedBlocksForDay(blocks, day)) {
+      if (!block.subject) continue;
+      const target = resolveBlockTarget(block, {}, [], lessonsRead, day);
+      const course = target?.kind === 'lesson' || target?.view === 'lessons' ? target.course : null;
+      if (course) out[course] = (out[course] || 0) + 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * The lessons set this week and not yet read, in course order.
+ *
+ * @param lessonReadRows   [{ lessonId, firstReadAt }]
+ * @param sessionsByCourse what scheduledSessionsThisWeek returned
+ * @param today            the day Friday is being worked out for
+ */
+export function lessonsDueThisWeek({ lessonReadRows = [], sessionsByCourse = {}, today = new Date() } = {}) {
+  const monday = mondayOf(today);
+  const read = new Set(lessonReadRows.map((r) => r.lessonId));
+  const weekOf = new Map();
+  for (const w of allWeeks()) for (const l of w.lessons) weekOf.set(l, w);
+
+  const due = [];
+  for (const [course, sessions] of Object.entries(sessionsByCourse)) {
+    const doneThisWeek = lessonReadRows.filter(
+      (r) => weekOf.get(r.lessonId)?.course === course && r.firstReadAt && new Date(r.firstReadAt) >= monday
+    ).length;
+    let owed = sessions - doneThisWeek;
+    if (owed <= 0) continue;
+    for (const lid of courseLessonOrder(course)) {
+      if (owed <= 0) break;
+      if (read.has(lid)) continue;
+      const w = weekOf.get(lid);
+      const lesson = herbalismLessonById(lid);
+      due.push({
+        lessonId: lid,
+        course,
+        title: lesson?.title || lid,
+        quarter: w?.quarter ?? null,
+        week: w?.n ?? null,
+        weekTitle: w?.title ?? '',
+        module: moduleForLesson(lid)?.n ?? null
+      });
+      owed--;
+    }
+  }
+  return due;
+}
 
 /** Weeks in teaching order: quarter first, then week number. */
 function orderedWeeks() {
@@ -111,15 +210,28 @@ function isAtOrBefore(week, marker) {
  * @param lessonsRead    array of lesson ids she has read
  * @param attemptsByTest object keyed by test id -> array of attempts
  * @param projectStatus  object keyed by project id -> { projectId, doneAt, ... }
+ * @param lessonReadRows [{ lessonId, firstReadAt }] — for which lessons were read THIS week
+ * @param sessionsByCourse scheduledSessionsThisWeek(...) — what the timetable set
+ * @param today          the day this is worked out for
+ *
+ * Lessons come from lessonsDueThisWeek (see the note at the top of this file).
+ * Tests and projects keep their own rules below.
  */
-export function catchUpList({ lessonsRead = [], attemptsByTest = {}, projectStatus = {} } = {}) {
+export function catchUpList({
+  lessonsRead = [],
+  attemptsByTest = {},
+  projectStatus = {},
+  lessonReadRows = [],
+  sessionsByCourse = {},
+  today = new Date()
+} = {}) {
   const read = new Set(lessonsRead);
   const markers = markersByCourse(lessonsRead);
   // The overall marker is still reported, for the one line Friday prints about
   // where she has got to. It is no longer what decides what is owed.
   const marker = furthestWeek(lessonsRead);
 
-  const lessons = [];
+  const lessons = lessonsDueThisWeek({ lessonReadRows, sessionsByCourse, today });
   const tests = [];
   const projects = [];
 
@@ -129,19 +241,6 @@ export function catchUpList({ lessonsRead = [], attemptsByTest = {}, projectStat
 
   for (const w of orderedWeeks()) {
     if (!isAtOrBefore(w, markers[w.course])) continue;
-
-    for (const lid of w.lessons) {
-      if (read.has(lid)) continue;
-      const lesson = herbalismLessonById(lid);
-      lessons.push({
-        lessonId: lid,
-        title: lesson?.title || lid,
-        quarter: w.quarter,
-        week: w.n,
-        weekTitle: w.title,
-        module: moduleForLesson(lid)?.n ?? null
-      });
-    }
 
     // A weekly test is only owed once every lesson in that week has been read.
     // Offering a test on lessons she has not had is a trick question with extra

@@ -82,7 +82,7 @@ import { PROJECTS } from '../config/projects.js';
 import { isEvidenceSource, isAttemptState } from '../config/evidence.js';
 import { proposeGrowthGoals, goalProgress, MIN_ASKED_FOR_A_GOAL } from '../lib/goals.js';
 import { SCHOOL_YEAR, END_OF_SUMMER } from '../config/calendar.js';
-import { catchUpList } from '../lib/catchUp.js';
+import { catchUpList, scheduledSessionsThisWeek } from '../lib/catchUp.js';
 import { itemsForLessons } from '../data/assessments/appBank.js'; // v3.25 — every course
 import { lessonById, courseOfLesson } from '../data/lessons/appCourses.js';
 import {
@@ -1425,10 +1425,17 @@ export const useAppStore = create((set, get) => ({
 
   /** Everything still open, for the Friday screen. Never blocks anything. */
   catchUp() {
+    const lessonsRead = Object.keys(get().lessonReads || {});
+    const today = new Date();
     return catchUpList({
-      lessonsRead: Object.keys(get().lessonReads || {}),
+      lessonsRead,
       attemptsByTest: get().attemptsByTest(),
-      projectStatus: get().projectStatus || {}
+      projectStatus: get().projectStatus || {},
+      // Dec 4 2026: lessons are due only when a block on her timetable set
+      // them this week — see lib/catchUp.js.
+      lessonReadRows: Object.values(get().lessonReads || {}),
+      sessionsByCourse: scheduledSessionsThisWeek(get().scheduleBlocks, lessonsRead, today),
+      today
     });
   },
 
