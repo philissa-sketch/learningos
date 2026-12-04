@@ -8,6 +8,13 @@
 // past) and she has not read it. This holds the list to that rule, against
 // the real DEFAULT_SCHEDULE and the real course order.
 //
+// Dec 4 2026, later: "There is 10 lessons in Lessons to Finish. Those
+// couldn't all be from just this week, correct??" — they were ten lessons read
+// Aug–Oct whose practice had not passed. Those now have their own list
+// (lessonsToRedo): every one, oldest first, with the day she read it. They use
+// up their course's slots this week (the lock opened them first), and a row
+// opens the first owed lesson in COURSE order, redo before new.
+//
 // Run: node checks/check-catch-up.mjs        (self-test: --self-test)
 // ---------------------------------------------------------------------------
 import { readFileSync, cpSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -25,12 +32,12 @@ if (process.argv.includes('--self-test')) {
     {
       name: 'back to listing the rest of every started curriculum week',
       file: 'lib/catchUp.js',
-      f: (s) => s.replace('let owed = sessions - doneThisWeek;', 'let owed = 99;')
+      f: (s) => s.replace('let owed = sessions - doneThisWeek - redoInCourse;', 'let owed = 99;')
     },
     {
       name: "lessons she read this week no longer count against what was set",
       file: 'lib/catchUp.js',
-      f: (s) => s.replace('let owed = sessions - doneThisWeek;', 'let owed = sessions;')
+      f: (s) => s.replace('let owed = sessions - doneThisWeek - redoInCourse;', 'let owed = sessions - redoInCourse;')
     },
     {
       name: "today's block counted as already missed",
@@ -38,9 +45,39 @@ if (process.argv.includes('--self-test')) {
       f: (s) => s.replace('if (day >= todayMidnight) break;', 'if (day > todayMidnight) break;')
     },
     {
+      name: 'old unpassed lessons fill this week’s list again',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace('  const read = new Set(lessonReadRows.map((r) => r.lessonId));', '  const read = new Set(lessonReadRows.filter((r) => lessonCounts(r)).map((r) => r.lessonId));')
+    },
+    {
+      name: 'redos counted twice against this week',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace('let owed = sessions - doneThisWeek - redoInCourse;', 'let owed = sessions - doneThisWeek;')
+    },
+    {
+      name: 'passed lessons listed as redos',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace('weekOf.has(r.lessonId) && !lessonCounts(r))', 'weekOf.has(r.lessonId))')
+    },
+    {
+      name: 'redos not oldest first',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace(".sort((a, b) => String(a.readAt || '').localeCompare(String(b.readAt || '')));", ';')
+    },
+    {
+      name: 'a row opens a new lesson before the redo',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace('const owed = new Set([...redo, ...lessons].map((l) => l.lessonId));', 'const owed = new Set(lessons.map((l) => l.lessonId));')
+    },
+    {
+      name: 'Friday has no redo list',
+      file: 'components/Schedule/CatchUpView.jsx',
+      f: (s) => s.replace('{(work.redo || []).length > 0 && (', '{false && (')
+    },
+    {
       name: 'a Catch-Up row opens the course index, not the lesson',
       file: 'components/Schedule/CatchUpView.jsx',
-      f: (s) => s.replace("onNavigate?.('lessons', l.course, firstDueByCourse[l.course])", "onNavigate?.('lessons')")
+      f: (s) => s.split("onNavigate?.('lessons', l.course, firstDueByCourse[l.course])").join("onNavigate?.('lessons')")
     },
     {
       name: 'the store stops passing the timetable to Catch-Up',
@@ -124,11 +161,40 @@ for (const iso of ['2026-11-30T09:00:00', '2026-12-03T23:30:00', '2026-12-06T12:
   if (m.getDay() !== 1 || m.getDate() !== 30 || m.getHours() !== 0) fails.push(`mondayOf(${iso}) is not Mon Nov 30, midnight`);
 }
 
+// ---- lessons to redo ----
+// Human Body: an October lesson (body[3]) and an older one (body[1]) whose
+// practice did not pass. They are listed as redos, oldest first, never as this
+// week's; and they use up the Human Body's two slots this week.
+const failed = (id, iso) => ({ lessonId: id, firstReadAt: at(iso), practice: { passed: false, extraServed: 2, extraCorrect: 0 } });
+const rowsR = [
+  ...rows.filter((r) => r.lessonId !== body[1] && r.lessonId !== body[3] && r.lessonId !== hb[5]),
+  failed(body[3], '2026-10-02T15:00:00'),
+  failed(body[1], '2026-09-24T15:00:00'),
+  // Herbalism: 4 blocks, 2 lessons done this week, and one old redo — so one
+  // slot is left for a new lesson.
+  failed(hb[5], '2026-10-05T15:00:00')
+];
+const readsR = rowsR.map((r) => r.lessonId);
+const sessR = cu.scheduledSessionsThisWeek(S.DEFAULT_SCHEDULE, readsR, FRIDAY);
+const resR = cu.catchUpList({ lessonsRead: readsR, lessonReadRows: rowsR, sessionsByCourse: sessR, today: FRIDAY });
+const redoIds = (resR.redo || []).map((l) => l.lessonId);
+const hbNew = resR.lessons.filter((l) => l.course === 'herbalism').map((l) => l.lessonId);
+if (JSON.stringify(hbNew) !== JSON.stringify([hb[22]])) fails.push(`Herbalism should list one new lesson (${hb[22]}) — 4 set, 2 done, 1 slot taken by a redo — got ${hbNew.join(', ') || 'nothing'}`);
+if (JSON.stringify(redoIds) !== JSON.stringify([body[1], body[3], hb[5]])) fails.push(`redos should be ${body[1]}, ${body[3]}, ${hb[5]} (oldest first), got ${redoIds.join(', ') || 'nothing'}`);
+if (resR.lessons.some((l) => redoIds.includes(l.lessonId))) fails.push('a lesson to redo is also listed as this week’s');
+if (resR.lessons.some((l) => l.course === 'humanbody')) fails.push('The Human Body lists new lessons although its redos took this week’s slots');
+if ((resR.redo || []).some((l) => !l.readAt)) fails.push('a redo row does not say when she read it');
+if (resR.firstOwed?.humanbody !== body[1]) fails.push(`a Human Body row should open ${body[1]} (first owed in course order), got ${resR.firstOwed?.humanbody}`);
+if (resR.total !== resR.lessons.length + resR.redo.length + resR.tests.length + resR.projects.length) fails.push('redos are not counted in what is open');
+if (cu.lessonsToRedo(rows).length) fails.push('lessons with practice passed (or read before the gate) are listed as redos');
+
 // Wiring: the store passes the timetable, the screen opens the lesson itself.
 const store = readFileSync(join(root, 'store/useAppStore.js'), 'utf8');
 if (!store.includes('sessionsByCourse: scheduledSessionsThisWeek(')) fails.push('the store no longer hands Catch-Up what the timetable set');
 const view = readFileSync(join(root, 'components/Schedule/CatchUpView.jsx'), 'utf8');
 if (!view.includes("onNavigate?.('lessons', l.course, firstDueByCourse[l.course])")) fails.push('a Catch-Up lesson row no longer opens that lesson');
+if (!view.includes('{(work.redo || []).length > 0 && (')) fails.push('Friday shows no list of lessons to redo');
+if (!view.includes('const firstDueByCourse = work.firstOwed || {};')) fails.push('a row does not open the first owed lesson across both lists');
 
 if (fails.length) {
   console.log('FAIL\n- ' + fails.join('\n- '));
@@ -137,5 +203,6 @@ if (fails.length) {
 console.log(
   'PASS: Friday lists only lessons a timetable block set this week and she has not read — the next unread ones, ' +
   'in course order; lessons done this week count; a course with every block done lists nothing; today is not ' +
-  'counted as missed; a row opens its course’s first owed lesson, so order is kept.\nNOT TESTED HERE: how the screen looks.'
+  'counted as missed; lessons read but not passed are their own list, every one, oldest first, with the day she read ' +
+  'it, and they use up their course’s slots; a row opens its course’s first owed lesson, redo before new.\nNOT TESTED HERE: how the screen looks.'
 );

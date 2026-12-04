@@ -99,6 +99,58 @@ export function scheduledSessionsThisWeek(blocks, lessonsRead = [], today = new 
   return out;
 }
 
+/** One row of Friday's lesson lists. */
+function lessonRow(lid, course, weekOf) {
+  const w = weekOf.get(lid);
+  const lesson = herbalismLessonById(lid);
+  return {
+    lessonId: lid,
+    course,
+    title: lesson?.title || lid,
+    quarter: w?.quarter ?? null,
+    week: w?.n ?? null,
+    weekTitle: w?.title ?? '',
+    module: moduleForLesson(lid)?.n ?? null
+  };
+}
+
+/**
+ * LESSONS TO REDO (Dec 4 2026) — every lesson she read whose practice was not
+ * passed, whenever she read it, oldest first, with the date she read it.
+ *
+ * Reported the same day: "There is 10 lessons in Lessons to Finish. Those
+ * couldn't all be from just this week, correct??" They were not. Since the
+ * lesson locks, a lesson with practice not passed is her next step in its
+ * course, so it took every one of this week's slots — ten lessons read in
+ * August to October, shown as though this week had set them. They are listed
+ * here, on their own and all of them, and "this week's lessons" below lists
+ * only lessons she has never read.
+ */
+export function lessonsToRedo(lessonReadRows = []) {
+  const weekOf = new Map();
+  for (const w of allWeeks()) for (const l of w.lessons) weekOf.set(l, w);
+  return (lessonReadRows || [])
+    .filter((r) => r && r.lessonId && weekOf.has(r.lessonId) && !lessonCounts(r))
+    .map((r) => ({
+      ...lessonRow(r.lessonId, weekOf.get(r.lessonId).course, weekOf),
+      readAt: r.lastReadAt || r.firstReadAt || null
+    }))
+    .sort((a, b) => String(a.readAt || '').localeCompare(String(b.readAt || '')));
+}
+
+/**
+ * Per course, the lesson a Friday row should open: the first owed in COURSE
+ * order (a redo before anything new), which is the lesson the lock opens.
+ */
+export function firstOwedByCourse(redo = [], lessons = []) {
+  const out = {};
+  const owed = new Set([...redo, ...lessons].map((l) => l.lessonId));
+  for (const course of new Set([...redo, ...lessons].map((l) => l.course))) {
+    out[course] = courseLessonOrder(course).find((id) => owed.has(id)) || null;
+  }
+  return out;
+}
+
 /**
  * The lessons set this week and not yet read, in course order.
  *
@@ -110,7 +162,9 @@ export function lessonsDueThisWeek({ lessonReadRows = [], sessionsByCourse = {},
   const monday = mondayOf(today);
   // Dec 4 2026: only a lesson whose practice was passed is done (lessonCounts);
   // one read but not passed is still owed.
-  const read = new Set(lessonReadRows.filter((r) => lessonCounts(r)).map((r) => r.lessonId));
+  // Dec 4 2026: any lesson she has read is not "this week's" — one whose
+  // practice was not passed is listed under lessonsToRedo instead.
+  const read = new Set(lessonReadRows.map((r) => r.lessonId));
   const weekOf = new Map();
   for (const w of allWeeks()) for (const l of w.lessons) weekOf.set(l, w);
 
@@ -125,22 +179,18 @@ export function lessonsDueThisWeek({ lessonReadRows = [], sessionsByCourse = {},
         (r.lastReadAt || r.firstReadAt) &&
         new Date(r.lastReadAt || r.firstReadAt) >= monday
     ).length;
-    let owed = sessions - doneThisWeek;
+    // A course with lessons to redo spent its blocks on them (the lock opens
+    // the redo first), and they are listed under lessonsToRedo — so they use
+    // up this week's slots rather than being counted twice.
+    const redoInCourse = lessonReadRows.filter(
+      (r) => weekOf.get(r.lessonId)?.course === course && !lessonCounts(r)
+    ).length;
+    let owed = sessions - doneThisWeek - redoInCourse;
     if (owed <= 0) continue;
     for (const lid of courseLessonOrder(course)) {
       if (owed <= 0) break;
       if (read.has(lid)) continue;
-      const w = weekOf.get(lid);
-      const lesson = herbalismLessonById(lid);
-      due.push({
-        lessonId: lid,
-        course,
-        title: lesson?.title || lid,
-        quarter: w?.quarter ?? null,
-        week: w?.n ?? null,
-        weekTitle: w?.title ?? '',
-        module: moduleForLesson(lid)?.n ?? null
-      });
+      due.push(lessonRow(lid, course, weekOf));
       owed--;
     }
   }
@@ -240,11 +290,13 @@ export function catchUpList({
   const marker = furthestWeek(lessonsRead);
 
   const lessons = lessonsDueThisWeek({ lessonReadRows, sessionsByCourse, today });
+  const redo = lessonsToRedo(lessonReadRows);
+  const firstOwed = firstOwedByCourse(redo, lessons);
   const tests = [];
   const projects = [];
 
   if (!marker) {
-    return { started: false, marker: null, lessons, tests, projects, total: 0 };
+    return { started: false, marker: null, lessons, redo, firstOwed, tests, projects, total: 0 };
   }
 
   for (const w of orderedWeeks()) {
@@ -284,9 +336,11 @@ export function catchUpList({
     started: true,
     marker: { quarter: marker.quarter, week: marker.n, title: marker.title },
     lessons,
+    redo,
+    firstOwed,
     tests,
     projects,
-    total: lessons.length + tests.length + projects.length
+    total: lessons.length + redo.length + tests.length + projects.length
   };
 }
 

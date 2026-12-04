@@ -41,8 +41,9 @@ export function CatchUpView({ onNavigate }) {
   // A lesson link opens that lesson directly, past the in-order lock — so
   // every row of a course opens that course's FIRST owed lesson, and she
   // still does them in order.
-  const firstDueByCourse = {};
-  for (const l of work.lessons || []) if (!firstDueByCourse[l.course]) firstDueByCourse[l.course] = l.lessonId;
+  // Dec 4 2026: worked out in lib/catchUp.js (firstOwedByCourse) across BOTH
+  // lists — a lesson to redo comes before anything new, as the lock requires.
+  const firstDueByCourse = work.firstOwed || {};
   const [openProject, setOpenProject] = useState(null);
 
   // Dec 4 2026: the re-take garden bed. Shown with open work AND when she is
@@ -130,17 +131,56 @@ export function CatchUpView({ onNavigate }) {
         <p className="label-caps">Friday · catch-up day</p>
         <h1 className="mt-1 font-display text-3xl text-ink-900">Finish the week</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-700">
-          No new lessons today. These are the lessons your timetable set this week that you have not
-          done yet, and any tests or projects still open. Do what you can — nothing here is scored and
-          nothing is locked.
+          No new lessons today. Lessons to try again, lessons your timetable set this week that you have
+          not done yet, and any tests or projects still open. Do what you can — nothing on this page is
+          scored.
         </p>
       </header>
 
-      {/* ---- lessons ---- */}
+      {/* ---- lessons to redo (Dec 4 2026): read, practice not passed — from
+          any week, oldest first, with the day she read it ---- */}
+      {(work.redo || []).length > 0 && (
+        <section className="mt-6 rounded-petal border-2 border-gold-500/60 bg-gold-300/15 px-5 py-5" data-redo-lessons>
+          <h2 className="font-display text-xl text-ink-900">
+            ↻ Lessons to try again{' '}
+            <span className="text-sm font-400 text-ink-500">({work.redo.length})</span>
+          </h2>
+          <p className="mt-1 text-xs text-ink-700">
+            You read these, but the practice at the end did not pass yet. Do the practice again and each one
+            counts. They go in course order, so each button opens the next one in that course.
+          </p>
+          <div className="mt-3 space-y-2">
+            {work.redo.map((l) => (
+              <button
+                key={l.lessonId}
+                type="button"
+                onClick={() => onNavigate?.('lessons', l.course, firstDueByCourse[l.course])}
+                className="flex w-full items-center gap-3 rounded-petal border border-cream-300 bg-white px-4 py-3 text-left hover:border-gold-500"
+              >
+                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-gold-300/40 text-xs font-700 text-ink-700">
+                  ↻
+                </span>
+                <span className="flex-1">
+                  <span className="block text-sm font-700 text-ink-900">{l.title}</span>
+                  <span className="block text-[0.7rem] text-ink-500">
+                    Quarter {l.quarter} · Week {l.week} · {l.weekTitle}
+                    {l.readAt
+                      ? ` · read ${new Date(l.readAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+                      : ''}
+                  </span>
+                </span>
+                <span className="text-xs text-ink-500">→</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ---- this week's lessons: set by a block this week, never read ---- */}
       {work.lessons.length > 0 && (
         <section className="panel mt-6 px-5 py-5">
           <h2 className="font-display text-xl text-ink-900">
-            🌱 Lessons to finish{' '}
+            🌱 This week's lessons{' '}
             <span className="text-sm font-400 text-ink-500">({work.lessons.length})</span>
           </h2>
           <div className="mt-3 space-y-2">
