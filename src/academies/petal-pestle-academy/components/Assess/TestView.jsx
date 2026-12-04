@@ -6,6 +6,10 @@ import { bankItemById } from '../../data/assessments/appBank.js'; // v3.25 — e
 import { gradeTest, presentQuestion } from '../../lib/assessmentEngine.js';
 import { EXIT_TICKET } from '../../config/assessment.js';
 import { lessonById } from '../../data/lessons/appCourses.js'; // v3.96 — every course
+import { MarigoldPraise } from '../Mentor/MarigoldPraise.jsx';
+import { Celebration } from '../Mentor/Celebration.jsx';
+import { makePraiseBook } from '../../lib/praise.js';
+import { unlockBell } from '../../lib/bell.js';
 
 // ---------------------------------------------------------------------------
 // SITTING A TEST.
@@ -171,6 +175,10 @@ export function TestView({ form, onExit, onOpenLesson, canOpenLesson }) {
   const [usedReadAloud, setUsedReadAloud] = useState(false);
   const [saving, setSaving] = useState(false);
   const [exitDone, setExitDone] = useState(false);
+  // Dec 4 2026: 'pass' | 'comeback' | null, from the attempt the store saved.
+  const [celebration, setCelebration] = useState(null);
+  // One praise line per right answer, drawn once (lib/praise.js).
+  const praise = useMemo(() => makePraiseBook(), []);
 
   // The choices are dealt in a fresh order for this attempt. `responses` still
   // holds the BANK's index, not the on-screen one, so grading and the record
@@ -224,9 +232,12 @@ export function TestView({ form, onExit, onOpenLesson, canOpenLesson }) {
 
   async function finish() {
     setSaving(true);
+    // From the click, so the browser lets the celebration chime play.
+    unlockBell();
     const g = gradeTest(form, responses);
-    await recordAttempt(form, responses, g);
+    const saved = await recordAttempt(form, responses, g);
     setGrade(g);
+    setCelebration(saved?.celebration || null);
     setPhase('done');
     setSaving(false);
   }
@@ -266,6 +277,7 @@ export function TestView({ form, onExit, onOpenLesson, canOpenLesson }) {
   if (phase === 'done' && grade) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
+        {celebration && <Celebration kind={celebration} onDone={() => setCelebration(null)} />}
         <p className="label-caps">{form.title}</p>
         <div className={`mt-3 rounded-petal border-2 px-5 py-5 ${TONE_RING[grade.band.tone]}`}>
           <p className="font-display text-2xl text-ink-900">
@@ -351,6 +363,7 @@ export function TestView({ form, onExit, onOpenLesson, canOpenLesson }) {
                     {row.correct ? '✓' : '↩'} Question {i + 1}
                   </p>
                   <p className="mt-1 text-[0.95rem] font-700 text-ink-900">{q.prompt}</p>
+                  {row.correct && <MarigoldPraise line={praise.lineFor(row.questionId)} />}
                   {!row.correct && (
                     <p className="mt-1.5 text-sm text-ink-700">
                       {row.skipped

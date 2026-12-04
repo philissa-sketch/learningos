@@ -47,6 +47,8 @@
 import { READING_MODULES, READING_REGISTER } from '../data/reading/course/readingCourse.js';
 import { READING_UNITS } from '../data/reading/ela2Unit1.js';
 import { letterForPercent } from './khanGrade.js';
+import { RETAKE } from '../config/assessment.js';
+import { daysBetween } from './reviewQueue.js';
 
 /** How her reading work is filed in the attempts table. */
 export const READING_KINDS = {
@@ -149,6 +151,114 @@ function form(m, type, id, title, readAloud, parts) {
 }
 
 // ---------------------------------------------------------------------------
+// RE-TAKING A READING TEST (Dec 4 2026)
+//
+// Before this, sitting a Thursday test or a quarter test once finished it,
+// whatever the score, and the line moved on. Now a reading test works the way
+// her weekly tests do (retakeStatus in lib/assessmentEngine.js, testGate in
+// lib/testGate.js), with the pass mark she has everywhere else since Dec 4:
+//
+//   · A test is CLEARED at 70%+, or once all three tries are used — after the
+//     third, the line moves on whatever the score, so she is never stuck.
+//   · Re-takes wait two days (RETAKE.minDaysBetween), for the same reason as
+//     the weekly tests: straight away measures what is still echoing.
+//   · Before a re-take she reads again the lessons the test was about:
+//     a Thursday test → that week's lessons; a quarter test → the last lesson
+//     of each module in the quarter. "Read it again" on the Reading screen
+//     records it (readingRereads in the store), and only a re-read AFTER the
+//     failed try counts.
+//
+// ⚠️ Known limit, said plainly: a reading test is ONE written form — the same
+// passage and the same questions every time. A weekly test re-take draws a
+// different form; a reading re-take cannot until a second form is written.
+// ---------------------------------------------------------------------------
+
+/** The pass mark for a reading test, the same as her weekly tests (Dec 4 2026). */
+export const READING_PASS_PERCENT = 70;
+
+/** A reading test's attempts, oldest first. */
+export function readingAttemptsFor(attempts, testId) {
+  return (attempts || [])
+    .filter((a) => a && a.testId === testId && OWN_KINDS.includes(a.kind))
+    .sort((a, b) => (a.at < b.at ? -1 : 1));
+}
+
+/** Cleared: 70%+ on any try, or all three tries used. */
+export function readingTestCleared(list) {
+  const l = list || [];
+  if (l.some((a) => Number(a.percent) >= READING_PASS_PERCENT)) return true;
+  return l.length >= RETAKE.maxAttempts;
+}
+
+/** The lessons to read again before re-taking this test. */
+export function reReadListFor(testId, modules = READING_MODULES) {
+  for (const m of modules) {
+    const t = m.tests.find((x) => x.id === testId);
+    if (t) return m.lessons.filter((l) => l.week === t.week).map((l) => l.id);
+    if (m.quarterTest && m.quarterTest.id === testId) {
+      const q = m.quarterTest.quarter;
+      return modules
+        .filter((x) => x.quarter === q)
+        .sort((a, b) => a.module - b.module)
+        .map((x) => [...x.lessons].sort((a, b) => a.week - b.week || a.day - b.day).pop()?.id)
+        .filter(Boolean);
+    }
+  }
+  return [];
+}
+
+/** A reading lesson's title, for "read these again". */
+export function readingTitleOf(pieceId, modules = READING_MODULES) {
+  for (const m of modules) {
+    const l = m.lessons.find((x) => x.id === pieceId);
+    if (l) return l.title;
+  }
+  return pieceId;
+}
+
+/**
+ * May she re-take this reading test today? Same shape as testGate().
+ * `rereads` is { lessonId: lastReadAtIso }.
+ *
+ * @returns { allowed, reason, attemptNumber, reReadFirst: lessonId[], daysLeft?, cleared }
+ */
+export function readingRetakeStatus({ list, todayKey, rereads = {}, testId, modules = READING_MODULES }) {
+  const l = list || [];
+  const attemptNumber = l.length + 1;
+  if (!l.length) return { allowed: true, reason: null, attemptNumber, reReadFirst: [], cleared: false };
+  if (readingTestCleared(l)) {
+    return { allowed: false, reason: null, attemptNumber, reReadFirst: [], cleared: true };
+  }
+  const latest = l[l.length - 1];
+  const reReadFirst = reReadListFor(testId, modules).filter((id) => {
+    const at = rereads?.[id];
+    return !(at && latest.at && at > latest.at);
+  });
+  const waited = daysBetween(latest.dayKey, todayKey);
+  if (waited < RETAKE.minDaysBetween) {
+    const left = RETAKE.minDaysBetween - waited;
+    return {
+      allowed: false,
+      reason: `Re-takes wait ${RETAKE.minDaysBetween} days, so you can come back to it fresh. ${left === 1 ? 'One more day' : `${left} more days`}.`,
+      attemptNumber,
+      reReadFirst,
+      daysLeft: left,
+      cleared: false
+    };
+  }
+  if (reReadFirst.length) {
+    return {
+      allowed: false,
+      reason: `Before you take it again, read these again: ${reReadFirst.map((id) => readingTitleOf(id, modules)).join(', ')}.`,
+      attemptNumber,
+      reReadFirst,
+      cleared: false
+    };
+  }
+  return { allowed: true, reason: null, attemptNumber, reReadFirst: [], cleared: false };
+}
+
+// ---------------------------------------------------------------------------
 // WHAT SHE HAS DONE
 // ---------------------------------------------------------------------------
 
@@ -160,13 +270,17 @@ export function readingDone(attempts = [], modules = READING_MODULES) {
   const reuse = new Map();
   for (const m of modules) for (const l of m.lessons) if (l.reuses) reuse.set(l.reuses, l.id);
   const done = new Set();
+  const tests = new Set();
   for (const a of attempts || []) {
     if (!a) continue;
-    if (Object.values(READING_KINDS).includes(a.kind)) done.add(a.testId);
+    if (a.kind === READING_KINDS.lesson) done.add(a.testId);
+    // Dec 4 2026: a test is done only once it is CLEARED (70%+ or three tries).
+    if (OWN_KINDS.includes(a.kind)) tests.add(a.testId);
     if (a.kind === 'reading-check') {
       for (const r of a.rows || []) if (!r.skipped && reuse.has(r.passage)) done.add(reuse.get(r.passage));
     }
   }
+  for (const id of tests) if (readingTestCleared(readingAttemptsFor(attempts, id))) done.add(id);
   return done;
 }
 
@@ -187,7 +301,7 @@ function localKey(d) {
  *   written:    "4 of 16 modules written"
  * }
  */
-export function readingToday(attempts = [], date = new Date(), modules = READING_MODULES) {
+export function readingToday(attempts = [], date = new Date(), modules = READING_MODULES, rereads = {}) {
   const line = readingLine(modules);
   const done = readingDone(attempts, modules);
   const next = line.find((p) => !done.has(p.id)) || null;
@@ -197,9 +311,17 @@ export function readingToday(attempts = [], date = new Date(), modules = READING
   ).length;
   const dow = date.getDay();
   const isCatchUp = dow === 5;
+  // Dec 4 2026: a test she has tried and not cleared is a RE-TAKE — two days'
+  // wait and the re-reads first. Until then nothing past it opens.
+  const retake =
+    next && next.type !== 'lesson' && readingAttemptsFor(attempts, next.id).length
+      ? readingRetakeStatus({ list: readingAttemptsFor(attempts, next.id), todayKey: today, rereads, testId: next.id, modules })
+      : null;
   return {
     next,
-    canStart: !!next && (isCatchUp || doneToday === 0),
+    retake,
+    attemptNumber: retake ? retake.attemptNumber : 1,
+    canStart: !!next && (isCatchUp || doneToday === 0) && (!retake || retake.allowed),
     doneToday,
     dayName: DAY_NAMES[dow],
     isCatchUp,
@@ -235,8 +357,16 @@ export function readingScores(attempts = []) {
   let or = 0;
   let ot = 0;
   let tests = 0;
+  // Dec 4 2026: with re-takes, a test can have up to three tries. The one that
+  // counts is the most recent (officialAttempt's rule for weekly tests), so
+  // earlier tries of a re-taken test are left out of ON HER OWN.
+  const latestOwn = new Map();
+  for (const a of attempts || []) {
+    if (a && OWN_KINDS.includes(a.kind) && (!latestOwn.has(a.testId) || latestOwn.get(a.testId).at < a.at)) latestOwn.set(a.testId, a);
+  }
   for (const a of attempts || []) {
     if (!a) continue;
+    if (OWN_KINDS.includes(a.kind) && latestOwn.get(a.testId) !== a) continue;
     if (LESSON_KINDS.includes(a.kind)) {
       if (a.kind === 'reading-check' && !String(a.testId).startsWith('read-ela2-')) continue;
       lr += a.right || 0;

@@ -132,7 +132,7 @@ function run(ctx) {
       fail(`after finishing ${i} piece(s), next is ${t.next?.id ?? 'nothing'}, expected ${line[i].id}`);
       break;
     }
-    attempts = [...attempts, { testId: line[i].id, kind: K[line[i].type], dayKey: '2026-09-01', right: 1, total: 1 }];
+    attempts = [...attempts, { testId: line[i].id, kind: K[line[i].type], dayKey: '2026-09-01', right: 1, total: 1, percent: 100 }];
   }
   if (r.readingToday(attempts, FRI).next) fail('with every piece done, something is still offered');
 
@@ -189,10 +189,10 @@ function run(ctx) {
   // 8. THE SCREENS
   if (!/await putAttempt\(attempt\)/.test(action)) fail('finishing a reading piece is never saved, so nothing can move her on');
   if (!/await recordReadingWork\(form, g\)/.test(ctx.src.view)) fail('the reading screen does not save what she did');
-  if (!/readingToday\(useAppStore\.getState\(\)\.attempts, new Date\(\)\)/.test(ctx.src.view)) {
+  if (!/readingToday\(useAppStore\.getState\(\)\.attempts, new Date\(\), undefined, useAppStore\.getState\(\)\.readingRereads\)/.test(ctx.src.view)) {
     fail('the reading screen does not ask readingToday() which piece is next');
   }
-  if (!/const reading = b\.subject === 'reading' \? readingToday\(allAttempts, new Date\(\)\) : null;/.test(ctx.src.today)) {
+  if (!/const reading = b\.subject === 'reading' \? readingToday\(allAttempts, new Date\(\), undefined, readingRereads\) : null;/.test(ctx.src.today)) {
     fail('Today’s Reading block does not ask readingToday()');
   }
   if (!/throughCircle\(b\.id, \(\) => onNavigate\?\.\('readingLesson'\)\)/.test(ctx.src.today)) {
@@ -230,11 +230,11 @@ async function context(broken = {}) {
 
 const BUGS = [
   ['stuck on one piece (the bug she saw)', 'progress', 'const next = line.find((p) => !done.has(p.id)) || null;', 'const next = line[0] || null;'],
-  ['finishing is not counted', 'progress', 'if (Object.values(READING_KINDS).includes(a.kind)) done.add(a.testId);', ''],
+  ['finishing is not counted', 'progress', 'if (a.kind === READING_KINDS.lesson) done.add(a.testId);', ''],
   ['her reading check ignored', 'progress', 'if (!r.skipped && reuse.has(r.passage))', 'if (false)'],
   ['test before its lessons', 'progress', "m.tests\n        .filter((t) => t.week === week)", "m.tests\n        .filter((t) => t.week === week && false)"],
   ['quarter test dropped', 'progress', "if (m.quarterTest) {\n      const q = m.quarterTest;\n      line.push(", "if (false) {\n      const q = m.quarterTest;\n      line.push("],
-  ['no limit on a Thursday', 'progress', 'canStart: !!next && (isCatchUp || doneToday === 0),', 'canStart: !!next,'],
+  ['no limit on a Thursday', 'progress', 'canStart: !!next && (isCatchUp || doneToday === 0) && (!retake || retake.allowed),', 'canStart: !!next && (!retake || retake.allowed),'],
   ['no Friday catch-up', 'progress', 'const isCatchUp = dow === 5;', 'const isCatchUp = false;'],
   ['a test built as a lesson', 'progress', "form(m, 'test', test.id, test.title, false, [", "form(m, 'lesson', test.id, test.title, true, ["],
   ['On her own reads zero', 'progress', 'own: tests && ot ?', 'own: true ?'],
@@ -244,8 +244,8 @@ const BUGS = [
   ['screen ignores the form', 'view', 'const canSpeak = form.readAloud && speechSupported();', 'const canSpeak = speechSupported();'],
   ['passage read on a test', 'view', 'function readPassage(p) {\n    if (!form.readAloud) return;', 'function readPassage(p) {'],
   ['screen never saves', 'view', 'await recordReadingWork(form, g);', ''],
-  ['store never saves', 'store', "    await putAttempt(attempt);\n    set({ attempts: [...get().attempts, attempt] });\n\n    await get().recordItemEvents(\n      attempt.rows", "    set({ attempts: [...get().attempts, attempt] });\n\n    await get().recordItemEvents(\n      attempt.rows"],
-  ['block back on Khan', 'today', "const reading = b.subject === 'reading' ? readingToday(allAttempts, new Date()) : null;", 'const reading = null;'],
+  ['store never saves', 'store', "attempt.celebration = isLesson ? null : celebrationFor(earlier, attempt);\n    await putAttempt(attempt);", "attempt.celebration = isLesson ? null : celebrationFor(earlier, attempt);"],
+  ['block back on Khan', 'today', "const reading = b.subject === 'reading' ? readingToday(allAttempts, new Date(), undefined, readingRereads) : null;", 'const reading = null;'],
   ['block skips the reminder', 'today', "throughCircle(b.id, () => onNavigate?.('readingLesson'))", "onNavigate?.('readingLesson')"],
   ['old Khan link shown too', 'today', '{target && !reading && (', '{target && ('],
   ['no route', 'school', "{view === 'readingLesson' && <ReadingLessonView onExit={() => navigate('today')} />}", ''],
@@ -279,7 +279,9 @@ for (const [name, k, from, to] of BUGS) {
     missed++;
     continue;
   }
-  const out = run(await context({ [k]: original.replace(from, to) }));
+  // Every copy of the line (Dec 4 2026: the Reading block now has two buttons
+  // into the reading screen, the re-take one beside the usual one).
+  const out = run(await context({ [k]: original.split(from).join(to) }));
   if (out.length) console.log(`caught  ${name}  →  ${out[0]}`);
   else {
     console.log(`MISSED  ${name}`);

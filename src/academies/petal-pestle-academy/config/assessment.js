@@ -1207,10 +1207,15 @@ export const PRACTICE_GATE = {
   /** Hard ceiling on extra questions served, as a multiple of the check length.
    *  Two, the same as his — a struggling child must always see the end of it. */
   extraMultiple: 2,
-  /** She can always finish the lesson. The gate serves practice; it never locks
-   *  a door. A nine-year-old stuck behind a wall she cannot pass stops opening
-   *  the app, and then nothing else in here matters. */
-  blocking: false
+  /** INVERTED Dec 4 2026. Until then: "She can always finish the lesson. The
+   *  gate serves practice; it never locks a door." Her record showed 32 of 147
+   *  lessons counted as done with the practice not passed, so it was decided
+   *  that a lesson counts toward moving on only once the practice is passed
+   *  (or the extra round at 70%+). She can still press Finish — the record is
+   *  kept — but the next lesson stays closed until she passes, and "Try the
+   *  practice again" gives her a fresh go. See lib/rotatingBlock.js,
+   *  lessonCounts and nextStepFor. */
+  blocking: true
 };
 
 /**

@@ -327,11 +327,89 @@ export function courseLessonOrder(courseId, weeks = WEEKS) {
  * rule nobody can argue with later. To open the course back up, make this
  * return true and say who decided and when.
  */
-export function lessonIsOpen(lessonId, courseId, lessonsRead = [], weeks = WEEKS) {
+export function lessonIsOpen(lessonId, courseId, lessonsRead = [], weeks = WEEKS, progress = null) {
   const read = new Set(lessonsRead || []);
   if (read.has(lessonId)) return true;
+  if (progress) {
+    const step = nextStepFor(courseId, progress, weeks);
+    return step?.kind === 'lesson' && step.lessonId === lessonId;
+  }
   const next = nextLessonFor(courseId, lessonsRead, weeks);
   return Boolean(next) && next.lessonId === lessonId;
+}
+
+// ---------------------------------------------------------------------------
+// TWO MORE LOCKS — Dec 4 2026.
+//
+// Reported from her record: she moved on to new lessons without finishing the
+// ones before them or taking the week's test. Her Nov 30 data had 32 of 147
+// lessons counted as done with the practice check NOT passed, and 9 weeks
+// whose every lesson was read, whose test was never sat, and after which she
+// carried on into the next week.
+//
+// Decided Dec 4 2026, reversing the "no wall" choice recorded above and on
+// PRACTICE_GATE.blocking:
+//
+//   1. A LESSON COUNTS ONLY WHEN ITS PRACTICE IS PASSED — the quick check
+//      (at most one miss), or failing that the extra round at 70%+. Until
+//      then the same lesson stays "next"; she redoes it. (She can still press
+//      "I have finished this lesson" — the record of what happened is kept —
+//      it just does not move her on.)
+//   2. THE WEEK'S TEST GATES THE NEXT WEEK — 70%+ on any attempt. After the
+//      third attempt (the most retakeStatus allows) the week opens whatever
+//      the score, so she can never be stuck for good; the low scores stay in
+//      the gradebook for a grown-up to see.
+//
+// A lesson row with no `practice` on it (read before the practice gate
+// existed) counts, because there is no result to judge it by. A week whose
+// lessons are not all written has no test yet and does not lock.
+//
+// nextStepFor is the ONE definition; lessonIsOpen, the lesson list, the "You
+// are up to" card, the Today blocks and Friday Catch-Up all ask it.
+// ---------------------------------------------------------------------------
+
+export const WEEK_TEST_PASS_PERCENT = 70;
+export const WEEK_TEST_MAX_ATTEMPTS = 3;
+export const EXTRA_ROUND_PASS_PERCENT = 70;
+
+/** Does this lessonReads row count as finished, for moving on? */
+export function lessonCounts(row) {
+  if (!row) return false;
+  const p = row.practice;
+  if (!p || p.passed !== false) return true;
+  const served = Number(p.extraServed) || 0;
+  return served > 0 && ((Number(p.extraCorrect) || 0) / served) * 100 >= EXTRA_ROUND_PASS_PERCENT;
+}
+
+/** Has the week's test been cleared — 70%+ once, or every attempt used? */
+export function weekTestCleared(attemptsForTest = []) {
+  const list = attemptsForTest || [];
+  if (list.some((a) => Number(a.percent) >= WEEK_TEST_PASS_PERCENT)) return true;
+  return list.length >= WEEK_TEST_MAX_ATTEMPTS;
+}
+
+/**
+ * What she must do next in this course:
+ *   { kind: 'lesson', lessonId, week, redo }  — redo: read before, practice not passed
+ *   { kind: 'test', week, attempts }          — every lesson done, test not cleared
+ *   null                                      — the course is finished
+ *
+ * `progress` is { lessonReads: {id: row}, attemptsByTest: {testId: [attempt]} }.
+ */
+export function nextStepFor(courseId, progress = {}, weeks = WEEKS) {
+  const courseWeeks = (weeks && weeks[courseId]) || [];
+  const reads = progress.lessonReads || {};
+  const attemptsByTest = progress.attemptsByTest || {};
+  for (const w of courseWeeks) {
+    for (const lessonId of w.lessons || []) {
+      if (!lessonCounts(reads[lessonId])) return { kind: 'lesson', lessonId, week: w, redo: Boolean(reads[lessonId]) };
+    }
+    const written = (w.lessons || []).length > 0 && (w.planned == null || w.lessons.length === w.planned);
+    if (written && !weekTestCleared(attemptsByTest[w.id])) {
+      return { kind: 'test', week: w, attempts: (attemptsByTest[w.id] || []).length };
+    }
+  }
+  return null;
 }
 
 /** Every rotation course she has finished, as keys. */

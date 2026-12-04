@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
+import { RetakeGarden } from '../Rewards/RetakeGarden.jsx';
+import { weekById } from '../../config/assessment.js';
 
 // ---------------------------------------------------------------------------
 // FRIDAY.
@@ -42,6 +44,20 @@ export function CatchUpView({ onNavigate }) {
   const firstDueByCourse = {};
   for (const l of work.lessons || []) if (!firstDueByCourse[l.course]) firstDueByCourse[l.course] = l.lessonId;
   const [openProject, setOpenProject] = useState(null);
+
+  // Dec 4 2026: the re-take garden bed. Shown with open work AND when she is
+  // caught up — that is when its flowers are worth seeing.
+  const garden = (
+    <RetakeGarden
+      attemptsByTest={useAppStore.getState().attemptsByTest()}
+      owedTestIds={(work.tests || []).map((t) => t.testId)}
+      onOpen={(plot) => {
+        const w = weekById(plot.testId);
+        if (w) onNavigate?.('lessons', w.course);
+        else onNavigate?.('readingLesson');
+      }}
+    />
+  );
 
   // ---- she has not started the year ----
   if (!work.started) {
@@ -86,6 +102,7 @@ export function CatchUpView({ onNavigate }) {
             tone="win"
           />
         </div>
+        {garden}
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             type="button"
@@ -149,6 +166,10 @@ export function CatchUpView({ onNavigate }) {
           </div>
         </section>
       )}
+
+      {/* ---- the re-take garden (Dec 4 2026): every test to come back to is a
+          plot, and each one re-taken and passed blooms. Beside the list. ---- */}
+      {garden}
 
       {/* ---- tests ---- */}
       {work.tests.length > 0 && (

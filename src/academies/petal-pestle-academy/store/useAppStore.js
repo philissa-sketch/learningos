@@ -98,6 +98,8 @@ import {
   DIAGNOSTIC_COMPLETE_BONUS
 } from '../lib/economy.js';
 import { getPetalItem } from '../data/rewards/petalCatalog.js';
+import { readingAttemptsFor } from '../lib/readingProgress.js';
+import { celebrationFor } from '../lib/celebration.js';
 import { rewardRequiresGrownUp } from '../data/rewards/seedRewards.js';
 import { STRAND_IDS, STRANDS } from '../config/strands.js';
 import {
@@ -197,6 +199,12 @@ export const useAppStore = create((set, get) => ({
    *  Typed by a grown-up; shown on her Games tab on its day only. Rules live in
    *  data/games/gameCodes.js. Stored in meta, so it rides in the backup file. */
   gameEntries: {},
+  // Dec 4 2026 — reading lessons she has read AGAIN before a reading re-take:
+  // { lessonId: lastReadAtIso }. See readingRetakeStatus in lib/readingProgress.js.
+  readingRereads: {},
+  // Dec 4 2026 — the last test attempt's celebration ('pass' | 'comeback'),
+  // so the seeds that land a moment later can land bigger. Not saved.
+  lastCelebration: null,
   // Her taps inside each lesson, kept on THIS computer only (not in the backup file).
   lessonWork: {},
 
@@ -304,6 +312,7 @@ export const useAppStore = create((set, get) => ({
       ]);
 
       const gameEntries = cleanEntries(await readMeta('gameEntries', {}));
+      const readingRereads = (await readMeta('readingRereads', {})) || {};
       const lessonWork = cleanAllWork(await readMeta('lessonWork', {}));
 
       const scheduleDays = {};
@@ -359,6 +368,7 @@ export const useAppStore = create((set, get) => ({
           Array.isArray(scheduleBlocks) && scheduleBlocks.length ? scheduleBlocks : DEFAULT_SCHEDULE,
         scheduleDays,
         gameEntries,
+        readingRereads,
         lessonWork,
         lessonReads,
         projectStatus,
@@ -1971,14 +1981,23 @@ export const useAppStore = create((set, get) => ({
    * Read-aloud is saved per answer; on a test it is always false because the
    * test screen has no button.
    */
+  /** "I have read it again" — before a reading re-take (Dec 4 2026). */
+  async markReadingReread(lessonId) {
+    const next = { ...get().readingRereads, [lessonId]: new Date().toISOString() };
+    await writeMeta('readingRereads', next);
+    set({ readingRereads: next });
+  },
+
   async recordReadingWork(form, grade) {
     const isLesson = form.type === 'lesson';
+    // Dec 4 2026: reading tests can be re-taken, so the try number is real now.
+    const earlier = isLesson ? [] : readingAttemptsFor(get().attempts, form.testId);
     const attempt = {
       attemptId: newEntryId(),
       testId: form.testId,
       kind: form.kind,
       title: form.title,
-      attempt: 1,
+      attempt: earlier.length + 1,
       module: form.module,
       dayKey: dayKeyOf(),
       at: new Date().toISOString(),
@@ -2000,8 +2019,12 @@ export const useAppStore = create((set, get) => ({
         readAloud: isLesson ? r.readAloud : false
       }))
     };
+    attempt.celebration = isLesson ? null : celebrationFor(earlier, attempt);
     await putAttempt(attempt);
-    set({ attempts: [...get().attempts, attempt] });
+    set({
+      attempts: [...get().attempts, attempt],
+      lastCelebration: attempt.celebration ? { kind: attempt.celebration, testId: attempt.testId, at: attempt.at } : null
+    });
 
     await get().recordItemEvents(
       attempt.rows.map((r) => ({
@@ -2028,6 +2051,7 @@ export const useAppStore = create((set, get) => ({
   },
 
   async recordAttempt(form, responses, grade) {
+    const earlier = get().attemptsByTest()[form.testId] || [];
     const attempt = {
       attemptId: newEntryId(),
       testId: form.testId,
@@ -2052,8 +2076,12 @@ export const useAppStore = create((set, get) => ({
         skipped: r.skipped
       }))
     };
+    attempt.celebration = celebrationFor(earlier, attempt);
     await putAttempt(attempt);
-    set({ attempts: [...get().attempts, attempt] });
+    set({
+      attempts: [...get().attempts, attempt],
+      lastCelebration: attempt.celebration ? { kind: attempt.celebration, testId: attempt.testId, at: attempt.at } : null
+    });
 
     await get().recordItemEvents(
       grade.rows.map((r) => ({

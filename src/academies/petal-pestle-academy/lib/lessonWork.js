@@ -31,10 +31,10 @@ export const WORK_VERSION = 1;
 
 /** The four kinds of pick, each keyed by something that survives a re-deal. */
 export const BUCKETS = ['check', 'extra', 'warm', 'apply'];
-export const FLAGS = ['extraOpen', 'warmDone'];
+export const FLAGS = ['extraOpen', 'warmDone', 'practiceRetry'];
 
 export function emptyWork() {
-  return { v: WORK_VERSION, check: {}, extra: {}, warm: {}, apply: {}, warmIds: null, warmDone: false, extraOpen: false, updatedAt: null };
+  return { v: WORK_VERSION, check: {}, extra: {}, warm: {}, apply: {}, warmIds: null, warmDone: false, extraOpen: false, practiceRetry: false, updatedAt: null };
 }
 
 const isText = (x) => typeof x === 'string' && x.length > 0 && x.length < 600;
@@ -54,6 +54,7 @@ export function cleanWork(raw) {
   w.warmIds = Array.isArray(raw.warmIds) && raw.warmIds.every((x) => isText(x)) && raw.warmIds.length ? raw.warmIds.slice(0, 12) : null;
   w.warmDone = raw.warmDone === true;
   w.extraOpen = raw.extraOpen === true;
+  w.practiceRetry = raw.practiceRetry === true;
   w.updatedAt = typeof raw.updatedAt === 'string' ? raw.updatedAt : null;
   return w;
 }
@@ -80,6 +81,20 @@ export function recordPick(work, bucket, key, text, now = new Date().toISOString
 export function setFlag(work, flag, value, now = new Date().toISOString()) {
   if (!FLAGS.includes(flag) || typeof value !== 'boolean' || work[flag] === value) return work;
   return { ...work, [flag]: value, updatedAt: now };
+}
+
+/**
+ * A FRESH TRY AT THE PRACTICE — Dec 4 2026.
+ *
+ * A lesson counts toward moving on only once its practice is passed
+ * (lib/rotatingBlock.js, lessonCounts). Picks are locked once made, so
+ * without this a lesson she did not pass could never be passed: re-opening it
+ * restored the same answers. This clears the Quick check and the extra round
+ * — nothing else — and sets practiceRetry, which also stops the old answers
+ * being rebuilt from her recorded events. Earlier results stay in the record.
+ */
+export function resetPractice(work, now = new Date().toISOString()) {
+  return { ...work, check: {}, extra: {}, extraOpen: false, practiceRetry: true, updatedAt: now };
 }
 
 /** Freeze the warm-up questions she was dealt, so they are the same when she returns. Set once. */

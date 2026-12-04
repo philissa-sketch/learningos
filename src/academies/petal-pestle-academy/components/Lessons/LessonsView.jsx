@@ -10,7 +10,13 @@ import {
   courseOfLesson
 } from '../../data/lessons/appCourses.js';
 import { WEEKS, weekForLesson, weekTestReady } from '../../config/assessment.js';
-import { lessonIsOpen, nextLessonFor } from '../../lib/rotatingBlock.js';
+import {
+  lessonIsOpen,
+  nextStepFor,
+  lessonCounts,
+  WEEK_TEST_PASS_PERCENT,
+  WEEK_TEST_MAX_ATTEMPTS
+} from '../../lib/rotatingBlock.js';
 import {
   buildWeeklyTest,
   buildQuarterTest,
@@ -173,9 +179,13 @@ export function LessonsView({
   //
   // check-lesson-doors enumerates the doors and fails on a fifth one.
   // -------------------------------------------------------------------------
+  // Dec 4 2026: progress (lesson rows + test attempts) is what the gate reads
+  // now — a lesson counts only once its practice is passed, and a week's test
+  // must reach 70% before the next week opens. See lib/rotatingBlock.js.
+  const progress = { lessonReads, attemptsByTest };
   const canOpenLesson = (lid) => {
     const c = courseOfLesson(lid);
-    return Boolean(c) && lessonIsOpen(lid, c, lessonsRead);
+    return Boolean(c) && lessonIsOpen(lid, c, lessonsRead, undefined, progress);
   };
 
   if (activeForm) {
@@ -222,6 +232,10 @@ export function LessonsView({
     });
   const qRetake = gateFor(qAttempts);
   const qOfficial = officialAttempt(qAttempts);
+  const weekTestClearedFor = (week) => {
+    const st = nextStepFor(course.id, progress);
+    return !(st?.kind === 'test' && st.week.id === week.id);
+  };
   const weeksOfQuarter = (WEEKS[course.id] || []).filter((w) => w.quarter === shownQuarter);
 
   function startWeeklyTest(week) {
@@ -290,8 +304,40 @@ export function LessonsView({
            happening here. So the answer is on the screen either way.
            It is a shortcut, never a gate: everything below is still visible. */}
       {(() => {
-        const next = nextLessonFor(course.id, lessonsRead);
-        if (!next) return null;
+        const step = nextStepFor(course.id, progress);
+        if (!step) return null;
+        if (step.kind === 'test') {
+          const tAttempts = attemptsByTest[step.week.id] || [];
+          const tGate = gateFor(tAttempts);
+          const left = WEEK_TEST_MAX_ATTEMPTS - tAttempts.length;
+          return (
+            <div className="mt-4 rounded-petal border-2 border-lavender-500 bg-lavender-300/15 px-4 py-3.5">
+              <span className="label-caps text-lavender-700">You are up to</span>
+              <span className="mt-0.5 block font-display text-lg text-ink-900">
+                📝 Week {step.week.n} Test · {step.week.title}
+              </span>
+              <span className="block text-[0.7rem] text-ink-700">
+                Get {WEEK_TEST_PASS_PERCENT}% or more and the next week opens.
+                {tAttempts.length > 0 && ` ${left} ${left === 1 ? 'try' : 'tries'} left.`}
+              </span>
+              {tGate.allowed ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuarter(step.week.quarter);
+                    startWeeklyTest(step.week);
+                  }}
+                  className="mt-2 rounded-full bg-lavender-500 px-4 py-1.5 text-xs font-700 text-white hover:bg-lavender-700"
+                >
+                  {tAttempts.length ? 'Take it again →' : 'Start the test →'}
+                </button>
+              ) : (
+                <span className="mt-1.5 block text-xs text-ink-700">{tGate.reason}</span>
+              )}
+            </div>
+          );
+        }
+        const next = step;
         const nl = lessonById(next.lessonId);
         if (!nl) return null;
         return (
@@ -301,7 +347,9 @@ export function LessonsView({
             className="mt-4 flex w-full items-center gap-3 rounded-petal border-2 border-sage-500 bg-sage-300/15 px-4 py-3.5 text-left hover:bg-sage-300/30"
           >
             <span className="flex-1">
-              <span className="label-caps text-sage-700">You are up to</span>
+              <span className="label-caps text-sage-700">
+                {next.redo ? 'Read this one again — the practice was not passed yet' : 'You are up to'}
+              </span>
               <span className="mt-0.5 block font-display text-lg text-ink-900">{nl.title}</span>
               <span className="block text-[0.7rem] text-ink-500">
                 Week {next.week.n} · {next.week.title} · {nl.minutes} min
@@ -377,6 +425,9 @@ export function LessonsView({
                         const l = lessonById(lid);
                         if (!l) return null;
                         const read = lessonsRead.includes(lid);
+                        // Read, but the practice was not passed: it does not
+                        // count yet (Dec 4 2026), so it is not ticked.
+                        const notPassed = read && !lessonCounts(lessonReads[lid]);
                         const isShaky = shaky.includes(lid);
                         // v3.79 — THE ROAD AHEAD IS VISIBLE AND NOT OPEN.
                         //
@@ -386,8 +437,9 @@ export function LessonsView({
                         // is the ONE definition — the screen asks the same
                         // function the block walks, so the list can never say a
                         // different lesson is next from the one Today opens.
-                        const open = lessonIsOpen(lid, course.id, lessonsRead);
-                        const isNext = open && !read;
+                        const open = lessonIsOpen(lid, course.id, lessonsRead, undefined, progress);
+                        const step = nextStepFor(course.id, progress);
+                        const isNext = step?.kind === 'lesson' && step.lessonId === lid;
                         return (
                           <button
                             key={lid}
@@ -414,7 +466,7 @@ export function LessonsView({
                                       : 'bg-cream-200 text-ink-500'
                               }`}
                             >
-                              {isShaky ? '~' : read ? '✓' : l.n}
+                              {notPassed ? '↻' : isShaky ? '~' : read ? '✓' : l.n}
                             </span>
                             <span className="flex-1">
                               <span
@@ -433,8 +485,12 @@ export function LessonsView({
                               <span className="block text-[0.7rem] text-ink-500">
                                 {!open
                                   ? 'Not yet — this one comes later'
-                                  : isNext
-                                    ? `This one is next · ${l.minutes} min`
+                                  : isNext && notPassed
+                                    ? 'This one is next — pass the practice to move on'
+                                    : isNext
+                                      ? `This one is next · ${l.minutes} min`
+                                      : notPassed
+                                        ? 'Practice not passed yet'
                                     : isShaky
                                       ? 'Worth another look'
                                       : `${l.minutes} min · ${(l.words || []).join(', ')}`}
@@ -492,6 +548,12 @@ export function LessonsView({
                             .filter(Boolean)
                             .join(', ')}
                           . You can still take the test.
+                        </p>
+                      )}
+
+                      {ready.ready && !weekTestClearedFor(week) && (
+                        <p className="mt-2.5 text-xs font-700 text-ink-900">
+                          You need {WEEK_TEST_PASS_PERCENT}% or more on this test before the next week opens.
                         </p>
                       )}
 

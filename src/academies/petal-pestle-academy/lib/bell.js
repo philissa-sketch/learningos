@@ -228,3 +228,37 @@ export function bellShouldBeOn({ bellOnDayKey, todayKey, minutesNow, schedule })
   if (!bellOnDayKey || bellOnDayKey !== todayKey) return false;
   return minutesNow < schoolDayEndsAt(schedule);
 }
+
+/**
+ * A short rising chime for a celebration (Dec 4 2026) — a pass, and a bigger
+ * one for a re-take that comes back to pass (CELEBRATION_STYLE in
+ * lib/celebration.js gives the notes). Same rules as the bell: synthesized, no
+ * audio file, and silent until the browser has allowed sound (unlockBell, from
+ * a click). Returns false when it could not play.
+ */
+export function playCelebration(notes = [523, 659, 784], { volume = 0.35 } = {}) {
+  const c = audioContext();
+  if (!c || c.state !== 'running' || !notes?.length) return false;
+  const now = c.currentTime;
+  const master = c.createGain();
+  master.gain.setValueAtTime(Math.max(0.05, Math.min(0.6, volume)), now);
+  master.connect(c.destination);
+  notes.forEach((freq, i) => {
+    const t0 = now + i * 0.12;
+    const last = i === notes.length - 1;
+    const decay = last ? 1.1 : 0.35;
+    for (const [ratio, level] of [[1, 1], [2, 0.3]]) {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq * ratio, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(level, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+      osc.connect(gain).connect(master);
+      osc.start(t0);
+      osc.stop(t0 + decay + 0.05);
+    }
+  });
+  return true;
+}

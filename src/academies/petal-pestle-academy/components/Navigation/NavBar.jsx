@@ -120,7 +120,7 @@ export function NavBar({ view, onNavigate, onSignOut }) {
           >
             <span className="tnum">🌸 {petals.toLocaleString()}</span>
             <span className="text-cream-300">|</span>
-            <span className="tnum">🌟 {seeds.toLocaleString()}</span>
+            <span className="tnum" data-seed-counter>🌟 {seeds.toLocaleString()}</span>
           </button>
           <div className="hidden text-right sm:block">
             <p className="text-sm font-700 leading-tight text-ink-900">

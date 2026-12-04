@@ -10,6 +10,13 @@
 // (Gigi, Sept 23 2026); they are her ON HER OWN score.
 //
 // Every wrong answer gets its feedback when she finishes. No videos here.
+//
+// Dec 4 2026: a Thursday or quarter test under 70% is RE-TAKEN, the way her
+// weekly tests are — two days' wait and the week's lessons read again first
+// (readingRetakeStatus in lib/readingProgress.js). This screen shows what to
+// read again, opens each one to read, and records "I have read it again".
+// Right answers get a line from Dr. Marigold (lib/praise.js), and a test in
+// got-it gets confetti — bigger for a re-take that comes back to pass.
 // ---------------------------------------------------------------------------
 
 import { useMemo, useState } from 'react';
@@ -17,26 +24,127 @@ import { useAppStore } from '../../store/useAppStore.js';
 import { gradeReadingCheck } from '../../lib/readingCheck.js';
 import { readingToday, buildReadingForm } from '../../lib/readingProgress.js';
 import { speechSupported, speakChunks, stopSpeaking } from '../../lib/speech.js';
+import { readingTitleOf, READING_PASS_PERCENT } from '../../lib/readingProgress.js';
+import { RETAKE } from '../../config/assessment.js';
+import { makePraiseBook } from '../../lib/praise.js';
+import { unlockBell } from '../../lib/bell.js';
+import { MarigoldPraise } from '../Mentor/MarigoldPraise.jsx';
+import { Celebration } from '../Mentor/Celebration.jsx';
 
 export function ReadingLessonView({ onExit }) {
   const attempts = useAppStore((s) => s.attempts);
   const recordReadingWork = useAppStore((s) => s.recordReadingWork);
+  const readingRereads = useAppStore((s) => s.readingRereads);
+  const markReadingReread = useAppStore((s) => s.markReadingReread);
 
   // Worked out ONCE when the screen opens. After she finishes, `attempts`
   // changes and readingToday moves on; the finished screen must keep showing
   // the piece she just did, not jump to the next one.
-  const [plan] = useState(() => readingToday(useAppStore.getState().attempts, new Date()));
-  const form = useMemo(
-    () => (plan.canStart && plan.next ? buildReadingForm(plan.next.id) : null),
-    [plan]
+  const [plan, setPlan] = useState(() =>
+    readingToday(useAppStore.getState().attempts, new Date(), undefined, useAppStore.getState().readingRereads)
   );
+  const form = useMemo(() => {
+    if (!plan.canStart || !plan.next) return null;
+    const f = buildReadingForm(plan.next.id);
+    // Dec 4 2026: which try this is, saved with the attempt.
+    return f ? { ...f, attempt: plan.attemptNumber || 1 } : null;
+  }, [plan]);
+  // A reading lesson open to read again before a re-take (no questions).
+  const [rereading, setRereading] = useState(null);
+  const [celebration, setCelebration] = useState(null);
+  const praise = useMemo(() => makePraiseBook(), []);
 
   const [responses, setResponses] = useState({});
   const [speakingId, setSpeakingId] = useState(null);
   const [grade, setGrade] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const after = grade ? readingToday(attempts, new Date()) : null;
+  const after = grade ? readingToday(attempts, new Date(), undefined, readingRereads) : null;
+
+  // ---- reading a lesson again, before a re-take ----
+  if (rereading) {
+    const again = buildReadingForm(rereading);
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-8">
+        <button type="button" onClick={() => setRereading(null)} className="text-xs font-700 text-ink-700">
+          ← Back
+        </button>
+        <p className="label-caps mt-3">📖 Reading it again</p>
+        <h1 className="mt-1 font-display text-3xl text-ink-900">{readingTitleOf(rereading)}</h1>
+        <p className="mt-2 text-sm text-ink-700">No questions this time. Just read it slowly, the whole way through.</p>
+        {(again?.passages || []).map((p) => (
+          <div key={p.id} className="panel mt-5 px-5 py-5">
+            <h2 className="font-display text-xl text-ink-900">{p.title}</h2>
+            <div className="mt-3 space-y-3">
+              {p.text.split(/\n\n+/).map((para, i) => (
+                <p key={i} className="text-[1.05rem] leading-relaxed text-ink-900">
+                  {para}
+                </p>
+              ))}
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={async () => {
+            await markReadingReread(rereading);
+            setRereading(null);
+            const st = useAppStore.getState();
+            setPlan(readingToday(st.attempts, new Date(), undefined, st.readingRereads));
+          }}
+          className="mt-6 rounded-full bg-sage-700 px-5 py-2 text-sm font-700 text-white hover:bg-sage-500"
+        >
+          I have read it again
+        </button>
+      </main>
+    );
+  }
+
+  // ---- a reading test waiting to be re-taken ----
+  const retake = plan.retake && !plan.retake.allowed && !plan.retake.cleared ? plan.retake : null;
+  if (!form && retake) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-8">
+        <p className="label-caps">📖 Reading · re-take</p>
+        <h1 className="mt-1 font-display text-3xl text-ink-900">Getting ready: {plan.next.title}</h1>
+        <p className="mt-3 text-sm text-ink-700">
+          You need {READING_PASS_PERCENT}% on this one to move on. Try {retake.attemptNumber} of {RETAKE.maxAttempts} is
+          next.
+        </p>
+        {retake.reReadFirst.length > 0 && (
+          <div className="mt-5 rounded-petal border-2 border-gold-500/60 bg-gold-300/15 px-5 py-4">
+            <p className="font-display text-lg text-ink-900">Read these again first</p>
+            <div className="mt-3 space-y-2">
+              {retake.reReadFirst.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setRereading(id)}
+                  className="flex w-full items-center justify-between rounded-petal border border-cream-300 bg-white px-4 py-2.5 text-left text-sm font-700 text-ink-900 hover:border-sage-500"
+                >
+                  {readingTitleOf(id)} <span className="text-xs text-ink-500">Read it again →</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {retake.daysLeft ? (
+          <p className="mt-4 text-sm text-ink-700">
+            The re-take opens in {retake.daysLeft === 1 ? 'one more day' : `${retake.daysLeft} more days`}, so you come
+            back to it fresh.
+          </p>
+        ) : retake.reReadFirst.length === 0 ? (
+          <p className="mt-4 text-sm text-ink-700">Everything is read again. The re-take opens on your next reading day.</p>
+        ) : null}
+        <p className="mt-4 text-sm text-ink-700">
+          Now it is book time.
+        </p>
+        <button type="button" onClick={onExit} className="mt-6 rounded-full bg-sage-700 px-5 py-2 text-sm font-700 text-white">
+          Back to my day
+        </button>
+      </main>
+    );
+  }
 
   if (!form) {
     return (
@@ -98,9 +206,12 @@ export function ReadingLessonView({ onExit }) {
     if (saving || !allAnswered) return;
     setSaving(true);
     stopSpeaking();
+    // From the click, so the browser lets the celebration chime play.
+    unlockBell();
     const g = gradeReadingCheck(form, responses);
-    await recordReadingWork(form, g);
+    const saved = await recordReadingWork(form, g);
     setGrade(g);
+    setCelebration(saved?.celebration || null);
     setSaving(false);
     if (typeof window !== 'undefined') window.scrollTo(0, 0);
   }
@@ -109,8 +220,10 @@ export function ReadingLessonView({ onExit }) {
   if (grade) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
+        {celebration && <Celebration kind={celebration} onDone={() => setCelebration(null)} />}
         <p className="label-caps">
           📖 Module {form.module} · {form.moduleTitle}
+          {form.attempt > 1 ? ` · try ${form.attempt} of ${RETAKE.maxAttempts}` : ''}
         </p>
         <h1 className="mt-1 font-display text-3xl text-ink-900">{form.title}: done</h1>
         <div className="panel mt-5 px-5 py-5">
@@ -129,6 +242,7 @@ export function ReadingLessonView({ onExit }) {
                 <p className="text-sm font-700 text-ink-900">
                   {wrong ? '·' : '✓'} {q.prompt}
                 </p>
+                {!wrong && <MarigoldPraise line={praise.lineFor(q.id)} />}
                 {wrong && (
                   <>
                     {row?.chosen != null && q.feedback?.[row.chosen] && (
@@ -145,7 +259,14 @@ export function ReadingLessonView({ onExit }) {
         </div>
 
         <div className="mt-5 rounded-petal border border-sage-500/40 bg-sage-300/15 px-4 py-3 text-sm text-ink-900">
-          {after?.next ? (
+          {isTest && after?.retake && !after.retake.cleared && after.next?.id === form.testId ? (
+            <p>
+              This one needs {READING_PASS_PERCENT}% to move on, so you will take it again — after{' '}
+              {RETAKE.minDaysBetween} days, and after reading{' '}
+              {after.retake.reReadFirst.map((id) => readingTitleOf(id)).join(', ')} again. Try{' '}
+              {after.retake.attemptNumber} of {RETAKE.maxAttempts}.
+            </p>
+          ) : after?.next ? (
             <p>
               Next {after.canStart ? 'up' : 'time'}: <span className="font-700">{after.next.title}</span>
               {after.canStart ? ' (it is Friday catch-up, so you may keep going).' : '.'}
@@ -186,6 +307,7 @@ export function ReadingLessonView({ onExit }) {
         </p>
         <h1 className="mt-1 font-display text-3xl text-ink-900">{form.title}</h1>
         <p className="mt-2 text-sm text-ink-700">
+          {form.attempt > 1 ? `Re-take: try ${form.attempt} of ${RETAKE.maxAttempts}. ` : ''}
           {isTest
             ? 'This one you read on your own. There is no read-aloud today. Take your time, and look back at the story whenever you want.'
             : 'Read the story, then answer. The story stays on the screen the whole time.'}

@@ -8,6 +8,10 @@ import { presentQuestion } from '../../lib/assessmentEngine.js';
 import { dayKeyOf } from '../../lib/reviewQueue.js';
 import { lessonFinishSummary } from '../../lib/lessonFinish.js';
 import { lessonById } from '../../data/lessons/appCourses.js';
+import { lessonCounts, EXTRA_ROUND_PASS_PERCENT } from '../../lib/rotatingBlock.js';
+import { resetPractice } from '../../lib/lessonWork.js';
+import { makePraiseBook } from '../../lib/praise.js';
+import { MarigoldPraise } from '../Mentor/MarigoldPraise.jsx';
 import {
   emptyWork, recordPick, setFlag, setWarmIds, restoreCheck, restoreExtra,
   restoreWarm, restoreApply, checkFromEvents, mergeCheck
@@ -28,7 +32,8 @@ function useLessonWork(lessonId) {
     work,
     pick: (bucket, key, text) => change((w) => recordPick(w, bucket, key, text)),
     flag: (name, value) => change((w) => setFlag(w, name, value)),
-    freezeWarm: (ids) => change((w) => setWarmIds(w, ids))
+    freezeWarm: (ids) => change((w) => setWarmIds(w, ids)),
+    retryPractice: () => change((w) => resetPractice(w))
   };
 }
 const EMPTY_WORK = emptyWork();
@@ -77,7 +82,9 @@ const EMPTY_WORK = emptyWork();
 // boxes, and are therefore excluded from any test she sits later the same day
 // by the same guard that stops the morning warm-up leaking into the afternoon.
 //
-// It never locks the door. She can always finish. See PRACTICE_GATE.blocking.
+// She can always press Finish, but since Dec 4 2026 a lesson whose practice was
+// not passed does not move her on — see PRACTICE_GATE.blocking and
+// lib/rotatingBlock.js (lessonCounts). "Try the practice again" gives a fresh go.
 // ---------------------------------------------------------------------------
 
 /**
@@ -260,14 +267,31 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
 
   const [speaking, setSpeaking] = useState(false);
   const [finished, setFinished] = useState(false);
-  const { work, pick, flag } = useLessonWork(lesson?.id);
+  // Dec 4 2026: did this finish COUNT? Practice not passed → the same lesson
+  // stays next (lib/rotatingBlock.js, lessonCounts).
+  const [counted, setCounted] = useState(true);
+  // Dec 4 2026: Dr. Marigold's line under a right answer (lib/praise.js). One
+  // line per question, drawn once; spoken only for an answer she has just
+  // given, not for answers restored when she opens the lesson again.
+  const praise = useMemo(() => makePraiseBook(), [lesson?.id]);
+  const [justRight, setJustRight] = useState(() => new Set());
+  const markJustRight = (key) => setJustRight((prev) => new Set(prev).add(key));
+  const { work, pick, flag, retryPractice } = useLessonWork(lesson?.id);
+  const savedRow = useAppStore((s) => s.lessonReads[lesson?.id]);
+  // Read before and practice not passed. Shown only while the check on screen
+  // is fully answered (i.e. she is looking at the attempt that did not pass),
+  // so it is there after every failed try, and gone mid-try.
+  const lastTryFailed = Boolean(savedRow) && !lessonCounts(savedRow);
   // A lesson finished before work was kept has its Quick check answers in the
   // record finish() wrote; they only fill gaps, saved picks win.
   const itemEvents = useAppStore((s) => s.itemEvents);
   const answers = useMemo(
     () =>
       lesson
-        ? mergeCheck(restoreCheck(lesson, work), alreadyRead ? checkFromEvents(lesson, itemEvents) : {})
+        ? mergeCheck(
+            restoreCheck(lesson, work),
+            alreadyRead && !work.practiceRetry ? checkFromEvents(lesson, itemEvents) : {}
+          )
         : {},
     [lesson, work, alreadyRead, itemEvents]
   );
@@ -317,6 +341,7 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
     const q = extraPool[qIndex];
     if (extraAnswers[qIndex] !== undefined) return;
     pick('extra', q.id, q.choices[choiceIndex]);
+    if (choiceIndex === q.answer) markJustRight(`extra:${q.id}`);
     // Bank questions, so this is a real retrieval and moves the boxes — and
     // takes the question out of any test she sits later today.
     await recordReview([{ questionId: q.id, correct: choiceIndex === q.answer }], 'practice');
@@ -356,13 +381,15 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
       );
     }
 
-    await markLessonRead(lesson.id, {
+    const practice = {
       asked: gate.asked,
       correct: gate.correct,
       passed: gate.passed,
       extraServed: Object.keys(extraAnswers).length,
       extraCorrect
-    });
+    };
+    await markLessonRead(lesson.id, practice);
+    setCounted(lessonCounts({ lessonId: lesson.id, practice }));
     setFinished(true);
   }
 
@@ -645,7 +672,10 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
                         key={choice}
                         type="button"
                         disabled={settled}
-                        onClick={() => pick('check', c.prompt, choice)}
+                        onClick={() => {
+                          pick('check', c.prompt, choice);
+                          if (i === c.answer) markJustRight(`check:${c.prompt}`);
+                        }}
                         className={`flex w-full items-start gap-2.5 rounded-xl border-2 px-3.5 py-2.5 text-left text-sm ${cls}`}
                       >
                         <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-cream-200 text-[0.65rem] font-700 text-ink-700">
@@ -658,6 +688,9 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
                 </div>
                 {picked !== undefined && picked !== c.answer && (
                   <p className="mt-2.5 text-sm text-ink-700">{c.feedback[picked]}</p>
+                )}
+                {picked !== undefined && picked === c.answer && (
+                  <MarigoldPraise line={praise.lineFor(`check:${c.prompt}`)} speak={justRight.has(`check:${c.prompt}`)} />
                 )}
               </article>
             );
@@ -745,6 +778,9 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
                           );
                         })}
                       </div>
+                      {settled && picked === q.answer && (
+                        <MarigoldPraise line={praise.lineFor(`extra:${q.id}`)} speak={justRight.has(`extra:${q.id}`)} />
+                      )}
                       {settled && (
                         <p className="mt-2 text-sm text-ink-900">
                           {picked !== q.answer && (
@@ -767,10 +803,50 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
         </section>
       )}
 
+      {/* ---- a fresh try, for a lesson read before whose practice was not passed (Dec 4 2026) ---- */}
+      {lastTryFailed && allChecked && !finished && (
+        <div className="mt-8 rounded-petal border-2 border-gold-500 bg-gold-300/25 px-4 py-3 text-sm text-ink-900">
+          <p>
+            <span className="font-700">The practice on this lesson was not passed yet,</span> so the next lesson
+            is still closed. Read it through, then try the questions again.
+          </p>
+          <button
+            type="button"
+            onClick={retryPractice}
+            className="mt-2 rounded-full bg-sage-700 px-4 py-1.5 text-xs font-700 text-white hover:bg-sage-500"
+          >
+            Try the practice again
+          </button>
+        </div>
+      )}
+
       {/* ---- finish ---- */}
       <div className="mt-8">
         {finished ? (
-          <FinishSummary lesson={lesson} answers={answers} onBack={onBack} />
+          <>
+            {!counted && (
+              <div className="mb-3 rounded-petal border-2 border-gold-500 bg-gold-300/25 px-4 py-3 text-sm text-ink-900">
+                <p>
+                  <span className="font-700">This lesson does not count yet.</span> The practice needs at most one
+                  miss on the quick check, or {EXTRA_ROUND_PASS_PERCENT}% on the extra round. Read it again, then try
+                  the questions again — the next lesson opens when you pass.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    retryPractice();
+                    setFinished(false);
+                    setCounted(true);
+                    window.scrollTo(0, 0);
+                  }}
+                  className="mt-2 rounded-full bg-sage-700 px-4 py-1.5 text-xs font-700 text-white hover:bg-sage-500"
+                >
+                  Read it again and try the practice →
+                </button>
+              </div>
+            )}
+            <FinishSummary lesson={lesson} answers={answers} onBack={onBack} />
+          </>
         ) : (
           <>
             {/* ----------------------------------------------------------------

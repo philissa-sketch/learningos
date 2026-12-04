@@ -31,6 +31,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { NavBar } from '../../components/Navigation/NavBar.jsx';
+import { SeedsLanding } from '../../components/Rewards/SeedsLanding.jsx';
 import { HomeDashboard } from '../../components/Home/HomeDashboard.jsx';
 import { ErrorBoundary } from '../../components/ErrorBoundary.jsx';
 import { currentReadingCheck } from '../../lib/readingCheck.js';
@@ -154,6 +155,8 @@ export function HerSchool({ onSignOut }) {
         </div>
       )}
       <NavBar view={view} onNavigate={navigate} onSignOut={onSignOut} />
+      {/* Dec 4 2026: seeds she earns fly into the 🌟 count above. */}
+      <SeedsLanding />
       <ErrorBoundary>
         <Suspense fallback={<ScreenLoading />}>
           {view === 'home' && <HomeDashboard onNavigate={navigate} />}

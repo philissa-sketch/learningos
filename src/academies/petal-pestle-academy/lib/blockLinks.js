@@ -51,6 +51,8 @@ import {
   courseForBlockOnDay,
   courseFinished,
   nextLessonFor,
+  nextStepFor,
+  WEEK_TEST_PASS_PERCENT,
   isoWeekday
 } from './rotatingBlock.js';
 
@@ -80,7 +82,34 @@ import {
  * exists to prevent, and every caller that could reach this line has already
  * handled "finished" above it.
  */
-function lessonTarget(courseId, label, detail, lessonsRead) {
+function lessonTarget(courseId, label, detail, lessonsRead, progress = null) {
+  // Dec 4 2026: with `progress` (lesson rows + test attempts) the block follows
+  // the same next step the lesson list does — a lesson whose practice was not
+  // passed is opened again, and a week whose test is not yet at 70% sends her
+  // to that test instead of the next week. See lib/rotatingBlock.js.
+  if (progress) {
+    const step = nextStepFor(courseId, progress);
+    if (step?.kind === 'test') {
+      return {
+        kind: 'view',
+        label: `Take your Week ${step.week.n} test`,
+        view: 'lessons',
+        course: courseId,
+        detail: `${detail} · ${WEEK_TEST_PASS_PERCENT}% opens the next week`
+      };
+    }
+    if (step?.kind === 'lesson' && step.redo) {
+      const redo = ALL_LESSONS.find((l) => l.id === step.lessonId);
+      return {
+        kind: 'lesson',
+        label: redo?.title ? `Try again: ${redo.title}` : label,
+        view: 'lessons',
+        course: courseId,
+        lessonId: step.lessonId,
+        detail: `${detail} · practice not passed yet`
+      };
+    }
+  }
   const next = nextLessonFor(courseId, lessonsRead || []);
   if (!next) {
     return { kind: 'view', label, view: 'lessons', course: courseId, detail };
@@ -155,8 +184,8 @@ function gardenTarget() {
   };
 }
 
-function socialTarget(lessonsRead) {
-  return lessonTarget('social', 'Open my Social Studies lessons', 'Social Studies', lessonsRead);
+function socialTarget(lessonsRead, progress = null) {
+  return lessonTarget('social', 'Open my Social Studies lessons', 'Social Studies', lessonsRead, progress);
 }
 
 /**
@@ -177,7 +206,7 @@ function socialTarget(lessonsRead) {
  * It is derived from the same fact now — DOES THE COURSE HAVE WRITTEN LESSONS —
  * so Tuesday and Thursday open the moment a lesson exists, with no edit here.
  */
-function bodyTarget(lessonsRead) {
+function bodyTarget(lessonsRead, progress = null) {
   const written = ALL_LESSONS.filter((l) => l.course === 'humanbody').length;
   if (written === 0) {
     return {
@@ -186,7 +215,7 @@ function bodyTarget(lessonsRead) {
       detail: 'This course is still being written. There is nothing to open yet.'
     };
   }
-  return lessonTarget('humanbody', 'Open my Human Body lessons', 'The Human Body', lessonsRead);
+  return lessonTarget('humanbody', 'Open my Human Body lessons', 'The Human Body', lessonsRead, progress);
 }
 
 /**
@@ -226,7 +255,7 @@ function bodyTarget(lessonsRead) {
  * argument that must always be passed is a rule nobody enforces (v3.31, and it
  * fired again at v3.40).
  */
-export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead = null, date = new Date()) {
+export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead = null, date = new Date(), progress = null) {
   // ---- SINGING & MOVEMENT — MATCHED BY ID, DELIBERATELY ABOVE THE GUARD ----
   //
   // Azianna asked for the singing and yoga course on Aug 19. The block has sat
@@ -491,7 +520,7 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
   // as the 2:45 block has since v3.31.
   if (subject === 'science') {
     if (courseFinished('sciencelab', lessonsRead || [])) return gardenTarget();
-    return lessonTarget('sciencelab', 'Open my Science Lab lessons', 'The Science Lab', lessonsRead);
+    return lessonTarget('sciencelab', 'Open my Science Lab lessons', 'The Science Lab', lessonsRead, progress);
   }
 
   // ---- Social Studies, or The Human Body, depending on the day ----
@@ -511,7 +540,7 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
     if (!isRotatingBlock(block?.id)) {
       // Not the timetable's rotating block — a grown-up attached "Social
       // Studies" to some other block by hand. Take them at their word.
-      return socialTarget(lessonsRead);
+      return socialTarget(lessonsRead, progress);
     }
     const key = courseForBlockOnDay(block.id, date, lessonsRead);
     if (!key) {
@@ -522,8 +551,8 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
         ? { kind: 'view', label: 'Open Friday catch-up', view: 'friday', detail: 'Catch-up' }
         : gardenTarget();
     }
-    if (key === 'body') return bodyTarget(lessonsRead);
-    return socialTarget(lessonsRead);
+    if (key === 'body') return bodyTarget(lessonsRead, progress);
+    return socialTarget(lessonsRead, progress);
   }
 
   // ---- The app's own places ----
@@ -554,7 +583,7 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
     // true about the INTENTION and false about the code for fifty-nine
     // versions, which is this project's oldest failure shape: a comment
     // describing what somebody meant to build.
-    return lessonTarget('herbalism', 'Open my Herbalism lessons', 'Herbalism & Botany', lessonsRead);
+    return lessonTarget('herbalism', 'Open my Herbalism lessons', 'Herbalism & Botany', lessonsRead, progress);
   }
   // ---- SKILLS BLOCK — by subject, not by id (Nov 30 2026) ----
   //
@@ -611,7 +640,7 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
     // That is the v3.46 bug surviving in its own sibling branch, and it is the
     // fifth time an exemption in this app has outlived its reason because it
     // was written down twice. One call now, to the derived one.
-    return bodyTarget(lessonsRead);
+    return bodyTarget(lessonsRead, progress);
   }
 
   return null;

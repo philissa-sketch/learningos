@@ -27,6 +27,7 @@ import {
 import { sayOncePerDay, saidOnRecord } from '../../lib/marigoldVoice.js';
 import { marigoldCallsHer } from '../../lib/marigoldName.js';
 import { readingToday, khanWatchFor, READING_MINUTES } from '../../lib/readingProgress.js';
+import { DayRecap } from './DayRecap.jsx';
 import { unitUrl } from '../../data/khan/khanUnits.js';
 import { SendWorkCard } from './SendWorkCard.jsx';
 import { projectBoard, projectToday, monitorToday } from '../../lib/academicCenter.js';
@@ -135,6 +136,8 @@ export function TodayView({ onNavigate }) {
   // Reading units, which only moved on when a grown-up typed a grade, so it sat
   // on Fairy Tales Retold however much she did.
   const allAttempts = useAppStore((s) => s.attempts);
+  // Dec 4 2026: reading lessons read again before a reading re-take.
+  const readingRereads = useAppStore((s) => s.readingRereads);
 
   // ---- MORNING CIRCLE COMES FIRST (Gigi, Sept 23 2026) ----
   //
@@ -471,6 +474,13 @@ export function TodayView({ onNavigate }) {
           <MarigoldMessage
             text={`Nothing is scheduled this minute. Next up is ${next.label} at ${toClock(next.startMin)}.`}
           />
+        ) : ordered.length > 0 && now >= Math.max(...ordered.map((b) => b.endMin)) ? (
+          // Dec 4 2026: the school day is over — the recap (lib/dayRecap.js):
+          // what she did, seeds today, all her seeds, and how close the reward
+          // she wants (or is nearest to) is. TODAY's last block, not
+          // schoolDayEndsAt(blocks): that reads every day's blocks, so on a
+          // Friday (done by late morning) it would wait for Monday's end time.
+          <DayRecap onNavigate={onNavigate} />
         ) : (
           <MarigoldMessage
             text="School is finished for today. Go and look at something growing."
@@ -520,8 +530,13 @@ export function TodayView({ onNavigate }) {
           // The block read "The Human Body" on a Tuesday while the only thing
           // deciding what it opened was the string 'social'.
           // check-links asserts this call carries both.
-          const target = resolveBlockTarget(b, strands, khanGrades, lessonsRead, new Date());
-          const reading = b.subject === 'reading' ? readingToday(allAttempts, new Date()) : null;
+          // Dec 4 2026: and progress, so a lesson whose practice was not passed
+          // is opened again, and an unpassed week test comes before next week.
+          const target = resolveBlockTarget(b, strands, khanGrades, lessonsRead, new Date(), {
+            lessonReads,
+            attemptsByTest: useAppStore.getState().attemptsByTest()
+          });
+          const reading = b.subject === 'reading' ? readingToday(allAttempts, new Date(), undefined, readingRereads) : null;
           const khanWatch = reading ? khanWatchFor(reading.next) : null;
           const khanWatchUrl = khanWatch ? unitUrl(khanWatch.course, khanWatch.unit) : null;
           // v3.80 — is there a reading check for the Khan unit this block opens?
@@ -635,11 +650,25 @@ export function TodayView({ onNavigate }) {
                           onClick={() => throughCircle(b.id, () => onNavigate?.('readingLesson'))}
                           className="rounded-full bg-sage-700 px-4 py-1.5 text-xs font-700 text-white hover:bg-sage-500"
                         >
-                          {reading.next.type === 'lesson'
+                          {reading.attemptNumber > 1
+                            ? `Re-take (try ${reading.attemptNumber} of 3): ${reading.next.title}`
+                            : reading.next.type === 'lesson'
                             ? `Today’s reading: ${reading.next.title}`
                             : reading.next.type === 'test'
                               ? `Thursday test: ${reading.next.title}`
                               : reading.next.title}
+                        </button>
+                      ) : reading.retake && !reading.retake.allowed && !reading.retake.cleared ? (
+                        // Dec 4 2026: a reading test to re-take. The screen it
+                        // opens lists what to read again and when it opens.
+                        <button
+                          type="button"
+                          onClick={() => throughCircle(b.id, () => onNavigate?.('readingLesson'))}
+                          className="rounded-full border-2 border-gold-500 bg-gold-300/25 px-4 py-1.5 text-xs font-700 text-ink-900 hover:bg-gold-300/40"
+                        >
+                          {reading.retake.reReadFirst.length
+                            ? `Get ready to re-take ${reading.next.title}: read ${reading.retake.reReadFirst.length} again`
+                            : `Re-take ${reading.next.title} in ${reading.retake.daysLeft} day${reading.retake.daysLeft === 1 ? '' : 's'}`}
                         </button>
                       ) : (
                         <span className="rounded-full border-2 border-sage-500 bg-sage-300/20 px-4 py-1.5 text-xs font-700 text-sage-700">

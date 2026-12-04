@@ -41,7 +41,7 @@ import { PROJECTS, PROJECTS_COURSE } from '../config/projects.js';
 import { lessonById as herbalismLessonById, moduleForLesson } from '../data/lessons/appCourses.js';
 import { orderedBlocksForDay } from '../config/schedule.js';
 import { resolveBlockTarget } from './blockLinks.js';
-import { courseLessonOrder } from './rotatingBlock.js';
+import { courseLessonOrder, lessonCounts, weekTestCleared } from './rotatingBlock.js';
 
 // ---------------------------------------------------------------------------
 // WHICH LESSONS ARE "DUE" — Dec 4 2026.
@@ -108,14 +108,22 @@ export function scheduledSessionsThisWeek(blocks, lessonsRead = [], today = new 
  */
 export function lessonsDueThisWeek({ lessonReadRows = [], sessionsByCourse = {}, today = new Date() } = {}) {
   const monday = mondayOf(today);
-  const read = new Set(lessonReadRows.map((r) => r.lessonId));
+  // Dec 4 2026: only a lesson whose practice was passed is done (lessonCounts);
+  // one read but not passed is still owed.
+  const read = new Set(lessonReadRows.filter((r) => lessonCounts(r)).map((r) => r.lessonId));
   const weekOf = new Map();
   for (const w of allWeeks()) for (const l of w.lessons) weekOf.set(l, w);
 
   const due = [];
   for (const [course, sessions] of Object.entries(sessionsByCourse)) {
     const doneThisWeek = lessonReadRows.filter(
-      (r) => weekOf.get(r.lessonId)?.course === course && r.firstReadAt && new Date(r.firstReadAt) >= monday
+      (r) =>
+        weekOf.get(r.lessonId)?.course === course &&
+        lessonCounts(r) &&
+        // lastReadAt, so a lesson redone and passed this week counts as this
+        // week's work (firstReadAt would date it to the first, failed, try).
+        (r.lastReadAt || r.firstReadAt) &&
+        new Date(r.lastReadAt || r.firstReadAt) >= monday
     ).length;
     let owed = sessions - doneThisWeek;
     if (owed <= 0) continue;
@@ -245,9 +253,10 @@ export function catchUpList({
     // A weekly test is only owed once every lesson in that week has been read.
     // Offering a test on lessons she has not had is a trick question with extra
     // steps — the same rule the Lessons screen already enforces.
+    // Dec 4 2026: a test is owed until it reaches 70% or uses all three tries
+    // (weekTestCleared) — sitting it once no longer clears it.
     const weekComplete = w.lessons.length === w.planned && w.lessons.every((l) => read.has(l));
-    const sat = (attemptsByTest[w.id] || []).length > 0;
-    if (weekComplete && !sat) {
+    if (weekComplete && !weekTestCleared(attemptsByTest[w.id])) {
       tests.push({ testId: w.id, quarter: w.quarter, week: w.n, weekTitle: w.title });
     }
   }

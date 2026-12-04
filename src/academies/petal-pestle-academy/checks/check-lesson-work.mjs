@@ -215,7 +215,7 @@ function screens(src) {
   if (!/pick\('warm', q\.id, q\.choices\[i\]\)/.test(reader)) fail('a warm-up tap is not saved');
   if (!/flag\('warmDone', true\);\s*await recordReview/.test(reader)) fail('finishing the warm-up is not saved');
   if (!/const ids = work\.warmIds \|\| liveIds;/.test(reader) || !/freezeWarm\(liveIds\)/.test(reader)) fail('the warm-up questions are not kept the same when she returns');
-  if (!/alreadyRead \? checkFromEvents\(lesson, itemEvents\) : \{\}/.test(reader)) fail('a lesson finished earlier does not get its Quick check rebuilt');
+  if (!/alreadyRead (?:&& !work\.practiceRetry )?\? checkFromEvents\(lesson, itemEvents\) : \{\}/.test(reader)) fail('a lesson finished earlier does not get its Quick check rebuilt');
   if (/setAnswers|setExtraAnswers|setExtraOpen|setPicked|setDone/.test(reader)) fail('some answers still live only in screen memory');
   const eff = reader.match(/useEffect\(\(\) => \{\s*stopSpeaking\(\);[\s\S]*?\[lesson\?\.id\]\);/);
   if (!eff) fail('the lesson-change effect is missing');
@@ -226,7 +226,7 @@ function screens(src) {
   const hook = reader.slice(reader.indexOf('function useLessonWork'), reader.indexOf('const EMPTY_WORK'));
   if (!hook.includes('saveLessonWork')) fail('the lesson-work hook is missing');
   if (/markLessonRead|recordReview|recordItemEvents/.test(hook)) fail('saving her taps writes to the Gradebook');
-  if (!/disabled=\{settled\}\s*onClick=\{\(\) => pick\('check'/.test(reader)) fail('a picked Quick check answer can be changed (no lock on the buttons)');
+  if (!/disabled=\{settled\}\s*onClick=\{\(\) => \{?\s*pick\('check'/.test(reader)) fail('a picked Quick check answer can be changed (no lock on the buttons)');
   if (!/disabled=\{reveal\}\s*onClick=\{\(\) => pick\('apply'/.test(reader)) fail('a picked "Try it now" answer can be changed (no lock on the buttons)');
   if (!/disabled=\{reveal\}\s*onClick=\{\(\) => choose\(q, i\)\}/.test(reader)) fail('a picked warm-up answer can be changed (no lock on the buttons)');
 
@@ -270,9 +270,9 @@ const BUGS = [
   ['warm-up tap not saved', 'reader', "pick('warm', q.id, q.choices[i]);", ''],
   ['warm-up questions not kept', 'reader', 'const ids = work.warmIds || liveIds;', 'const ids = liveIds;'],
   ['warm-up finish not saved', 'reader', "flag('warmDone', true);", ''],
-  ['finished lesson not rebuilt', 'reader', 'alreadyRead ? checkFromEvents(lesson, itemEvents) : {}', '{}'],
+  ['finished lesson not rebuilt', 'reader', 'alreadyRead && !work.practiceRetry ? checkFromEvents(lesson, itemEvents) : {}', '{}'],
   ['reading again records twice', 'reader', 'if (!alreadyRead) {\n      await recordItemEvents(', 'if (true) {\n      await recordItemEvents('],
-  ['Quick check answers can be changed', 'reader', 'disabled={settled}\n                        onClick={() => pick(', 'disabled={false}\n                        onClick={() => pick('],
+  ['Quick check answers can be changed', 'reader', 'disabled={settled}\n                        onClick={() => {\n                          pick(', 'disabled={false}\n                        onClick={() => {\n                          pick('],
   ['Try it now answers can be changed', 'reader', "disabled={reveal}\n              onClick={() => pick('apply'", "disabled={false}\n              onClick={() => pick('apply'"],
   ['warm-up answers can be changed', 'reader', 'disabled={reveal}\n                  onClick={() => choose(q, i)}', 'disabled={false}\n                  onClick={() => choose(q, i)}'],
   ['saving writes to the Gradebook', 'reader', 'const save = useAppStore((s) => s.saveLessonWork);', 'const save = useAppStore((s) => s.saveLessonWork); const x = markLessonRead;']
