@@ -382,3 +382,41 @@ export function isCaughtUp(args) {
 }
 
 export default catchUpList;
+
+/**
+ * THE CATCH-UP CARD ON TODAY (Dec 5 2026). Gigi: "The catchup card should be
+ * open daily. It is the weekend and its not open."
+ *
+ * Catch-Up's own screen was never locked, but Today only offered the card on a
+ * Friday with no blocks, and the weekend said "There are no blocks in the day
+ * yet" — so on Saturday there was no way in from her day. Now the card is
+ * there every day, Monday to Sunday. The one time it stays away is when the
+ * day already has the Catch-Up block (Friday's default timetable): that block
+ * opens the same screen, and two doors to one room is clutter.
+ *
+ * @param isoDay           1 = Monday … 7 = Sunday (isoWeekdayOf)
+ * @param hasCatchUpBlock  today's blocks include subject 'catchup'
+ * @returns { title, text, big } or null
+ */
+export function catchUpCard(isoDay, hasCatchUpBlock = false) {
+  if (hasCatchUpBlock) return null;
+  if (isoDay === 5) {
+    return {
+      title: "It's Friday — catch-up day",
+      text: "No new lessons today. Finish anything from this week you haven't gotten to yet.",
+      big: true
+    };
+  }
+  if (isoDay === 6 || isoDay === 7) {
+    return {
+      title: 'No school today — Catch-Up is open',
+      text: 'If you want to, you can finish a lesson or re-take a test from the week.',
+      big: true
+    };
+  }
+  return {
+    title: 'Catch-Up is open',
+    text: 'Anything from earlier you still want to finish or re-take is waiting there.',
+    big: false
+  };
+}

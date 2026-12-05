@@ -42,7 +42,7 @@ export const NAV = [
     // tab, which meant the catch-up day sat outside the week it belongs to.
     sections: [
       { id: 'today', label: 'My day' },
-      { id: 'friday', label: 'Friday catch-up' }
+      { id: 'friday', label: 'Catch-Up' }
     ]
   },
   {

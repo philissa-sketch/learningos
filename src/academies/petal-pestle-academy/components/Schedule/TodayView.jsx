@@ -28,6 +28,7 @@ import { sayOncePerDay, saidOnRecord } from '../../lib/marigoldVoice.js';
 import { marigoldCallsHer } from '../../lib/marigoldName.js';
 import { readingToday, khanWatchFor, READING_MINUTES } from '../../lib/readingProgress.js';
 import { DayRecap } from './DayRecap.jsx';
+import { catchUpCard } from '../../lib/catchUp.js';
 import { unitUrl } from '../../data/khan/khanUnits.js';
 import { SendWorkCard } from './SendWorkCard.jsx';
 import { projectBoard, projectToday, monitorToday } from '../../lib/academicCenter.js';
@@ -211,6 +212,8 @@ export function TodayView({ onNavigate }) {
   const rungRef = useRef(new Set());
 
   const ordered = orderedBlocksForDay(blocks, new Date());
+  // Dec 5 2026: the Catch-Up card is on Today every day (lib/catchUp.js).
+  const catchUp = catchUpCard(isoWeekdayOf(new Date()), ordered.some((b) => b.subject === 'catchup'));
   const current = ordered.find((b) => now >= b.startMin && now < b.endMin) || null;
   const next = ordered.find((b) => b.startMin > now) || null;
   const doneCount = ordered.filter((b) => done[b.id]).length;
@@ -491,30 +494,26 @@ export function TodayView({ onNavigate }) {
 
       {/* The day */}
       <section className="mt-6 space-y-2">
-        {ordered.length === 0 && isoWeekdayOf(new Date()) === 5 && (
-          // Dec 4 2026: Friday is catch-up day. The default timetable now
-          // gives Friday two blocks (Skills Check-In, then Catch-Up), so this
-          // only fires when Friday has none — e.g. a schedule saved in the
-          // Grown-Up Corner before those blocks existed. The old message ("no
-          // blocks yet… a grown-up can add them") read like something was
-          // broken and pointed her at the wrong screen. This one names the
-          // day and opens the right one.
-          <div className="rounded-petal border-2 border-lavender-300 bg-white px-5 py-8 text-center shadow-petal">
-            <p className="font-display text-lg text-ink-900">It's Friday — catch-up day</p>
-            <p className="mt-2 text-sm text-ink-700">
-              No new lessons today. Finish anything from this week you haven't gotten to yet.
-            </p>
+        {catchUp && (
+          // Dec 5 2026: open every day, weekends too. It used to show only on a
+          // Friday with no blocks, so Saturday had no way in from her day.
+          <div
+            data-catchup-card
+            className={`rounded-petal border-2 border-lavender-300 bg-white text-center shadow-petal ${catchUp.big ? 'px-5 py-8' : 'px-4 py-4'}`}
+          >
+            <p className={`font-display text-ink-900 ${catchUp.big ? 'text-lg' : 'text-base'}`}>{catchUp.title}</p>
+            <p className="mt-2 text-sm text-ink-700">{catchUp.text}</p>
             <button
               type="button"
               onClick={() => onNavigate?.('friday')}
-              className="mt-4 rounded-full bg-blush-500 px-5 py-2 text-sm font-700 text-white hover:bg-blush-700"
+              className="mt-3 rounded-full bg-blush-500 px-5 py-2 text-sm font-700 text-white hover:bg-blush-700"
             >
               Open Catch-Up →
             </button>
           </div>
         )}
 
-        {ordered.length === 0 && isoWeekdayOf(new Date()) !== 5 && (
+        {ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (
           <p className="rounded-petal border border-dashed border-cream-300 px-4 py-8 text-center text-sm text-ink-500">
             There are no blocks in the day yet. A grown-up can add them in the Grown-Up Corner.
           </p>

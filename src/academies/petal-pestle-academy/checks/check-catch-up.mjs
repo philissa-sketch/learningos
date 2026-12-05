@@ -103,6 +103,36 @@ if (process.argv.includes('--self-test')) {
       name: 'the store stops passing the timetable to Catch-Up',
       file: 'store/useAppStore.js',
       f: (s) => s.replace('sessionsByCourse: scheduledSessionsThisWeek(', 'sessionsByCourseX: scheduledSessionsThisWeek(')
+    },
+    {
+      name: 'the Catch-Up card is Friday-only again',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace('  if (hasCatchUpBlock) return null;\n', '  if (hasCatchUpBlock || isoDay !== 5) return null;\n')
+    },
+    {
+      name: 'the weekend has no Catch-Up card',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace('  if (isoDay === 6 || isoDay === 7) {', '  if (isoDay === 6 || isoDay === 7) return null;\n  if (false) {')
+    },
+    {
+      name: 'Friday shows the card beside its own Catch-Up block',
+      file: 'lib/catchUp.js',
+      f: (s) => s.replace('  if (hasCatchUpBlock) return null;\n', '')
+    },
+    {
+      name: 'Today never shows the card',
+      file: 'components/Schedule/TodayView.jsx',
+      f: (s) => s.replace('{catchUp && (', '{false && (')
+    },
+    {
+      name: 'Today does not tell the card about the Catch-Up block',
+      file: 'components/Schedule/TodayView.jsx',
+      f: (s) => s.replace("ordered.some((b) => b.subject === 'catchup')", 'false')
+    },
+    {
+      name: 'the weekend says a grown-up must add blocks',
+      file: 'components/Schedule/TodayView.jsx',
+      f: (s) => s.replace('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (', '{ordered.length === 0 && isoWeekdayOf(new Date()) !== 5 && (')
     }
   ];
   let ok = true;
@@ -237,6 +267,20 @@ for (const m of ['<MoreAfter n={work.redoNext.more} what="lesson" />', '<MoreAft
 }
 if (!view.includes('const firstDueByCourse = work.firstOwed || {};')) fails.push('a row does not open the first owed lesson across both lists');
 
+// Dec 5 2026 — "The catchup card should be open daily. It is the weekend and its not open."
+for (let day = 1; day <= 7; day++) {
+  const card = cu.catchUpCard(day, false);
+  if (!card || !card.title) fails.push(`there is no Catch-Up card on Today on day ${day} (1 = Monday, 7 = Sunday)`);
+}
+if (cu.catchUpCard(5, true) !== null) fails.push('Friday shows a Catch-Up card beside its own Catch-Up block — two doors to one screen');
+if (!cu.catchUpCard(6)?.big || !cu.catchUpCard(7)?.big) fails.push('the weekend card is the small one — with no school blocks it should be the main thing');
+if (cu.catchUpCard(2)?.big) fails.push('a school day gets the big card, crowding her timetable');
+if (/grown-up|blocks/i.test(cu.catchUpCard(6)?.text || '')) fails.push('the weekend card talks about blocks or a grown-up, as if something were broken');
+const today = readFileSync(join(root, 'components/Schedule/TodayView.jsx'), 'utf8');
+if (!today.includes("const catchUp = catchUpCard(isoWeekdayOf(new Date()), ordered.some((b) => b.subject === 'catchup'));")) fails.push('Today does not work out the Catch-Up card from the day and its blocks');
+if (!today.includes('{catchUp && (') || !today.includes("onClick={() => onNavigate?.('friday')}")) fails.push('Today does not show the Catch-Up card, or it does not open Catch-Up');
+if (!today.includes('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (')) fails.push('the "a grown-up can add blocks" note shows on the weekend, when no blocks is normal');
+
 if (fails.length) {
   console.log('FAIL\n- ' + fails.join('\n- '));
   process.exit(1);
@@ -245,5 +289,6 @@ console.log(
   'PASS: Friday lists only lessons a timetable block set this week and she has not read — the next unread ones, ' +
   'in course order; lessons done this week count; a course with every block done lists nothing; today is not ' +
   'counted as missed; lessons read but not passed are their own list, every one, oldest first, with the day she read ' +
-  'it, and they use up their course’s slots; a row opens its course’s first owed lesson, redo before new.\nNOT TESTED HERE: how the screen looks.'
+  'it, and they use up their course’s slots; a row opens its course’s first owed lesson, redo before new; Today offers the ' +
+  'Catch-Up card every day, Monday to Sunday (not twice on a Friday that has its own Catch-Up block).\nNOT TESTED HERE: how the screen looks.'
 );

@@ -79,7 +79,7 @@ export function CatchUpView({ onNavigate }) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
         <header>
-          <p className="label-caps">Friday · catch-up day</p>
+          <p className="label-caps">Catch-Up · open every day</p>
           <h1 className="mt-1 font-display text-3xl text-ink-900">Nothing to catch up on</h1>
         </header>
         <div className="mt-5">
@@ -104,7 +104,7 @@ export function CatchUpView({ onNavigate }) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
         <header>
-          <p className="label-caps">Friday · catch-up day</p>
+          <p className="label-caps">Catch-Up · open every day</p>
           <h1 className="mt-1 font-display text-3xl text-ink-900">You are all caught up</h1>
           <p className="mt-2 text-sm text-ink-700">
             Every lesson read, every test sat, every project finished, right up to Quarter{' '}
@@ -142,7 +142,7 @@ export function CatchUpView({ onNavigate }) {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <header>
-        <p className="label-caps">Friday · catch-up day</p>
+        <p className="label-caps">Catch-Up · open every day</p>
         <h1 className="mt-1 font-display text-3xl text-ink-900">Finish the week</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-700">
           No new lessons today. Lessons to try again, lessons your timetable set this week that you have
