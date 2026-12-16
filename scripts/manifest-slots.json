@@ -40,6 +40,12 @@
       "subjects",
       "theme",
       "timetable"
+    ],
+    "contractor-services": [
+      "lessons",
+      "nav",
+      "subjects",
+      "timetable"
     ]
   }
 }
