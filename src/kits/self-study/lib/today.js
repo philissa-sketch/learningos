@@ -11,6 +11,7 @@
 //       label: 'Before the client's 1099s',
 //       lessonIds: ['lesson-a', 'lesson-b'],
 //       by: '2027-01-15',                          // optional target day
+//       lessonBy: { 'lesson-a': '2026-12-31' },    // optional earlier day for one lesson
 //       why: 'One line on why these come first'
 //     },
 //     mixed: {                                     // optional: weekly mixed review
@@ -63,6 +64,10 @@ export function todayProblems(today, school) {
     if (!Array.isArray(ids) || ids.length === 0) problems.push('today: focus needs a list of lessonIds');
     for (const id of ids || []) if (!lessonIds.has(id)) problems.push(`today: focus names lesson "${id}", which the school does not have`);
     if (today.focus.by && !DAY.test(today.focus.by)) problems.push('today: focus "by" must be a YYYY-MM-DD day');
+    for (const [id, day] of Object.entries(today.focus.lessonBy || {})) {
+      if (!lessonIds.has(id)) problems.push(`today: focus lessonBy names lesson "${id}", which the school does not have`);
+      if (!DAY.test(day)) problems.push(`today: focus lessonBy for "${id}" must be a YYYY-MM-DD day`);
+    }
   }
   if (today.mixed) {
     const m = today.mixed;
@@ -88,7 +93,7 @@ export function lessonForToday(school, pathGroups, key, progress = {}) {
   const byId = new Map(lessons.map((l) => [l.id, l]));
   for (const id of school.today?.focus?.lessonIds || []) {
     const l = byId.get(id);
-    if (l && !progress[id]?.passed) return { lesson: l, fromFocus: true };
+    if (l && !progress[id]?.passed) return { lesson: l, fromFocus: true, by: school.today.focus.lessonBy?.[id] || school.today.focus.by || null };
   }
   const ordered = lessonsInPathOrder(pathGroups, lessons, key);
   const open = (l) => !progress[l.id]?.passed;

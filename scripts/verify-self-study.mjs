@@ -181,6 +181,9 @@ console.log('\n--- 6b. today: the fixed daily session ---');
   ok('a broken today block is caught, problem by problem', badT.length === 4, badT.join('; '));
 
   const plan = today.todayPlan({ school, pathGroups: groups, key: 'part', progress: {}, reviewItems: [], dayKey: '2026-12-21', settings, lastMixedOn: null });
+  const lb = { ...school, today: { ...school.today, focus: { ...school.today.focus, lessonBy: { c: '2026-12-31' } } } };
+  ok('a lesson can carry its own earlier do-first day', today.lessonForToday(lb, groups, 'part', {})?.by === '2026-12-31');
+  ok('...and a bad one is caught', today.todayProblems({ minutes: 30, focus: { lessonIds: ['c'], lessonBy: { ghost: 'soon' } } }, school).length === 2);
   ok('the focus lesson comes before the path order', today.lessonForToday(school, groups, 'part', {})?.lesson.id === 'c');
   ok('while the do-first list is open, the lesson comes first', plan.lesson?.lesson.id === 'c' && plan.lesson.fromFocus);
   ok('...and the mixed review waits for it', plan.mixed.due === false && plan.mixed.heldForFocus === true);
