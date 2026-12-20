@@ -201,6 +201,15 @@ console.log('\n--- 6b. today: the fixed daily session ---');
   ok('a long gap never makes the session run over', total <= 30, `${total} min`);
   ok('...review is still capped per session', heavy.review.count === settings.reviewPerSession);
 
+  const bal = { ...school, today: { ...school.today, balance: { part: 'ex' } } };
+  const b1 = today.lessonForToday(bal, groups, 'part', { c: { passed: true } });
+  ok('balance: after the do-first list, the balanced part goes first when level', b1?.lesson.id === 'e1', b1?.lesson.id);
+  const b2 = today.lessonForToday(bal, groups, 'part', { c: { passed: true }, e1: { passed: true } });
+  ok('balance: ...then the rest of the path takes its turn', b2?.lesson.id === 'a', b2?.lesson.id);
+  const b3 = today.lessonForToday(bal, groups, 'part', { c: { passed: true }, e1: { passed: true }, a: { passed: true } });
+  ok('balance: ...and back again', b3?.lesson.id === 'e2', b3?.lesson.id);
+  ok('balance: an unknown part is caught', today.todayProblems({ minutes: 30, balance: { part: 'zz' } }, school).length === 1);
+
   ok('seats follow the shares and add up', today.seatsByShare([{ share: 30 }, { share: 37 }, { share: 18 }], 10).join(',') === '4,4,2');
   const picked = today.pickMixed({ school, reviewItems: [{ questionId: 'e3-q5', missed: 2, lastSeen: '2026-12-01' }], dayKey: '2026-12-21' });
   ok('the mixed set has the asked number of questions', picked.length === 10, String(picked.length));

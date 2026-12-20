@@ -22,6 +22,8 @@
 //         { label: 'Entities', lessonIds: [...], share: 30 }
 //       ]
 //     },
+//     balance: { part: 'ea2' },                    // optional: after the do-first list,
+//                                                  // alternate this part with the rest
 //     exam: { label: 'EA Part 2', on: '2027-05-15' }  // optional countdown
 //   }
 //
@@ -72,6 +74,7 @@ export function todayProblems(today, school) {
       for (const id of d?.lessonIds || []) if (!lessonIds.has(id)) problems.push(`today: mixed domain "${d.label}" names lesson "${id}", which the school does not have`);
     }
   }
+  if (today.balance && !partIds.has(today.balance.part)) problems.push(`today: balance names part "${today.balance.part}", which the school does not have`);
   if (today.exam) {
     if (!today.exam.label) problems.push('today: exam needs a label');
     if (today.exam.on && !DAY.test(today.exam.on)) problems.push('today: exam "on" must be a YYYY-MM-DD day');
@@ -87,7 +90,21 @@ export function lessonForToday(school, pathGroups, key, progress = {}) {
     const l = byId.get(id);
     if (l && !progress[id]?.passed) return { lesson: l, fromFocus: true };
   }
-  const next = lessonsInPathOrder(pathGroups, lessons, key).find((l) => !progress[l.id]?.passed);
+  const ordered = lessonsInPathOrder(pathGroups, lessons, key);
+  const open = (l) => !progress[l.id]?.passed;
+  const balance = school.today?.balance?.part;
+  if (balance) {
+    // Take lessons from the balanced part and from the rest of the path in
+    // turn: whichever side has fewer passed (outside the do-first list) goes next.
+    const focus = new Set(school.today?.focus?.lessonIds || []);
+    const passedIn = (inPart) => lessons.filter((l) => !focus.has(l.id) && (l.part === balance) === inPart && !open(l)).length;
+    const nextIn = ordered.find((l) => l.part === balance && open(l));
+    const nextOut = ordered.find((l) => l.part !== balance && open(l));
+    const pickIn = nextIn && (!nextOut || passedIn(true) <= passedIn(false));
+    const lesson = pickIn ? nextIn : nextOut;
+    return lesson ? { lesson, fromFocus: false } : null;
+  }
+  const next = ordered.find(open);
   return next ? { lesson: next, fromFocus: false } : null;
 }
 

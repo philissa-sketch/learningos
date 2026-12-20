@@ -72,6 +72,9 @@ export const school = {
         { label: 'Specialized returns', share: 18, lessonIds: ['ea2-trusts-exempt', 'ea2-retirement-farm-rental'] }
       ]
     },
+    // After the do-first list: one EA Part 2 lesson, then one from the rest of
+    // the path, in turn (the Jan–Apr "half and half" in PLANNING.md).
+    balance: { part: 'ea2' },
     // Decided Dec 20, 2026: sit Part 2 in May or June 2027, on 2026 law. A
     // target, not a booking: change `on` to the real date once it is booked.
     exam: { label: 'EA Part 2 target', on: '2027-05-31' }
