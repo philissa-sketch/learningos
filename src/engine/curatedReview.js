@@ -158,3 +158,52 @@ export function buildCuratedReviewSet({
     }))
   };
 }
+
+/**
+ * REVIEW FIRST, WHEN A SUBJECT IS STRUGGLING. (Dec 20, 2026.)
+ *
+ * After two tries under 80% on the same lesson, his Today row for that
+ * subject puts this short drill ahead of the retry: the questions he missed
+ * last time (choices reshuffled by the engine), then anything else in that
+ * subject due for review, up to `count`. About 10 minutes.
+ *
+ * Practice, not a test: it never counts toward mastery. Each question keeps
+ * its own review key, so answering it also moves its review schedule.
+ * Returns null when there is nothing to put in it.
+ */
+export function buildStruggleReviewSet({ lesson, progress, reviewSchedule = {}, allLessons = [], today, count = 8 } = {}) {
+  if (!lesson) return null;
+  const missedIds = new Set(progress?.lastMissed || []);
+  const own = (lesson.questions || [])
+    .filter((q) => missedIds.has(q.id))
+    .map((q) => ({ lesson, question: q, reviewKey: curatedReviewKey(lesson.id, q.id) }));
+  const picked = [...own];
+  const seen = new Set(own.map((p) => p.reviewKey));
+  const byId = new Map(allLessons.map((l) => [l.id, l]));
+  for (const item of dueCuratedReviews(reviewSchedule, today)) {
+    if (picked.length >= count) break;
+    if (seen.has(item.key)) continue;
+    const src = byId.get(item.lessonId);
+    if (!src || src.subject !== lesson.subject) continue;
+    const question = (src.questions || []).find((q) => q.id === item.questionId);
+    if (!question) continue;
+    picked.push({ lesson: src, question, reviewKey: item.key });
+    seen.add(item.key);
+  }
+  if (picked.length === 0) return null;
+  return {
+    id: `struggle-review-${lesson.id}-${today}`,
+    subject: lesson.subject,
+    title: `Review first — ${lesson.title}`,
+    theme: `${picked.length} question${picked.length === 1 ? '' : 's'} on what you missed, before you try the lesson again`,
+    isPractice: true,
+    isCuratedReview: true,
+    questions: picked.slice(0, count).map((p, i) => ({
+      ...p.question,
+      id: `q${i + 1}`,
+      reviewKey: p.reviewKey,
+      sourceLessonId: p.lesson.id,
+      sourceLessonTitle: p.lesson.title
+    }))
+  };
+}

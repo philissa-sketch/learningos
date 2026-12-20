@@ -2278,7 +2278,9 @@ export const useAppStore = create((set, get) => ({
         mastered: row.mastered,
         bestAccuracy: row.bestAccuracy,
         attempts: row.attempts,
-        lastCompletedDate: row.lastCompletedDate
+        lastCompletedDate: row.lastCompletedDate,
+        ...(typeof row.lastAccuracy === 'number' ? { lastAccuracy: row.lastAccuracy } : {}),
+        ...(Array.isArray(row.lastMissed) ? { lastMissed: row.lastMissed } : {})
       };
     }
 
@@ -6001,11 +6003,19 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     const totalMinutes =
       attemptMinutes === null ? prior?.totalMinutes : (prior?.totalMinutes || 0) + attemptMinutes;
 
+    // What the LAST attempt got wrong, so the next opening can reteach exactly
+    // that (Dec 20, 2026). Only auto-graded misses: a short answer waiting on
+    // a grown-up is not a miss.
+    const lastMissed = (attemptResult.results || [])
+      .filter((r) => r.correct === false && r.questionId)
+      .map((r) => r.questionId);
     const newProgressEntry = {
       mastered,
       bestAccuracy,
       attempts,
       lastCompletedDate,
+      lastAccuracy: typeof attemptResult.accuracy === 'number' ? attemptResult.accuracy : null,
+      lastMissed,
       ...(typeof totalMinutes === 'number' ? { totalMinutes } : {}),
       ...(attemptMinutes === null ? {} : { lastAttemptMinutes: attemptMinutes })
     };

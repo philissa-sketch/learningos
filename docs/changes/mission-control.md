@@ -72,3 +72,9 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - Set aside (kept, not deleted; still count if finished): Catapult, Satellite Model, Same Model Different Story, Garden Build 2 and Build 6.
 - Moves are from-guarded (a date she changed herself is left alone) and never change the quarter a grade counts toward.
 - Code: academies/lamar/data/migrations/lateWork.js (LATE_WORK_DATES, CALENDAR_ADJUSTMENTS), store pass after ASSIGNMENT_CORRECTIONS, plannerFeeds applyCalendarAdjustments, `setAside` skipped by every Past due list. The make-up week list on Today also shows work re-dated into the week. Check: scripts/verify-late-work.mjs.
+
+## 2026-12-20 — Adapting when he struggles (parent chose "All three")
+- **Reteach before a retry:** a lesson tried and still under 80% opens with "Let's go over it again first": the teaching steps, then every question missed last time with the right answer and why, then "Try again" (components/Lesson/ReteachPanel.jsx). Quarterly exams and review drills never reteach.
+- **Slow down a struggling subject:** after 2 tries under 80% on a lesson, his Today row adds "Review first" (about 10 minutes on what he missed plus that subject's due review; practice, not scored) ahead of the retry. No new lesson in that subject opens until he clears it (getTodaysMission already serves the first lesson not cleared).
+- **Struggling now:** a list on the Parent Dashboard › This Week board with subject, lesson, tries, best and last score, and the date.
+- Each attempt now saves `lastAccuracy` and `lastMissed`. Mastery (90%) and move-on (2 tries at 80%+) are unchanged. Check: scripts/verify-adaptivity.mjs.

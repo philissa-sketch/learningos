@@ -3,7 +3,8 @@ import { guardianWord } from '../lib/schoolWords.js';
 import { useAppStore } from '../store/useAppStore.js';
 import { useOwnWords } from '../components/Writing/useOwnWords.js';
 import { checkReflection, REFLECTION_MIN_WORDS } from '../lib/reflectionStandard.js';
-import { isAnswerCorrect, scoreLessonAttempt, getWrongAnswerFeedback, isAutoGradable } from './lessonScoring.js';
+import { isAnswerCorrect, scoreLessonAttempt, getWrongAnswerFeedback, isAutoGradable, needsReteach } from './lessonScoring.js';
+import { ReteachPanel } from '../components/Lesson/ReteachPanel.jsx';
 import { hashSeed, shuffleQuestionChoices, shuffleQuestionSet } from './shuffleChoices.js';
 import { getTemplateById } from './problemTemplates.js';
 import { QuestionCard } from '../components/Lesson/QuestionCard.jsx';
@@ -108,12 +109,16 @@ export function LessonEngine({ lesson, onExit, onOpenView }) {
   const legacyPracticeTarget = lesson.novaIntro?.practiceCount || 20;
   const legacyPracticeGenerator = legacyHasPractice ? getTemplateById(lesson.novaIntro.practiceGeneratorId) : null;
 
-  const [phase, setPhase] = useState(() => {
+  const firstPhase = () => {
     if (lesson.passage) return 'passage';
     if (hasBeats) return 'beat-teach';
     if (lesson.novaIntro) return 'briefing'; // legacy single-briefing flow
     return 'test';
-  });
+  };
+  // Read once, when the lesson opens: under 80% last time means this opening
+  // starts with a reteach (Dec 20, 2026 — see ReteachPanel).
+  const [priorProgress] = useState(() => useAppStore.getState().lessonProgress?.[lesson.id] || null);
+  const [phase, setPhase] = useState(() => (needsReteach(priorProgress, lesson) ? 'reteach' : firstPhase()));
   const [beatIndex, setBeatIndex] = useState(0);
   const activeBeat = beats[beatIndex];
   const beatGenerator = activeBeat ? getTemplateById(activeBeat.practiceGeneratorId) : null;
@@ -483,6 +488,11 @@ export function LessonEngine({ lesson, onExit, onOpenView }) {
       <span className="text-sm text-ink-500">{label}</span>
     </div>
   );
+
+  // ---- Reteach (Dec 20, 2026): under 80% last time, go over it before retrying ----
+  if (phase === 'reteach') {
+    return <ReteachPanel lesson={lesson} progress={priorProgress} onReady={() => setPhase(firstPhase())} onExit={onExit} />;
+  }
 
   // ---- Passage phase (Reading-style lessons, unchanged) ----
   if (phase === 'passage') {

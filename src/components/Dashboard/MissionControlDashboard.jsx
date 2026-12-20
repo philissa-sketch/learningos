@@ -1,8 +1,10 @@
+import { Fragment } from 'react';
 import { useAppStore, totalMasteredCount } from '../../store/useAppStore.js';
 import { guardianWord } from '../../lib/schoolWords.js';
 import { RocketProgressMeter } from './RocketProgressMeter.jsx';
 import { generateDailyPracticeSet } from '../../engine/dailyPractice.js';
-import { buildCuratedReviewSet } from '../../engine/curatedReview.js';
+import { buildCuratedReviewSet, buildStruggleReviewSet } from '../../engine/curatedReview.js';
+import { isStruggling } from '../../engine/lessonScoring.js';
 import { getTemplatesUpToTier } from '../../engine/problemTemplates.js';
 import { hasSchoolStarted, schoolYearStartDate, getCurrentQuarter } from '../../lib/schoolQuarter.js';
 import { useCurrentQuarterKhanAssignments } from './KhanAcademyMissionsCard.jsx';
@@ -1264,7 +1266,33 @@ export function MissionControlDashboard({
              * he skipped on Tuesday.
              */
             const missed = todayPattern.flex ? missedDayLabel(subject) : null;
+            /**
+             * STRUGGLING: REVIEW FIRST. (Dec 20, 2026.) Two tries under 80% on
+             * this lesson puts a short drill on what he missed ahead of the
+             * retry. Gone once he has done it today, or once he clears 80%.
+             */
+            const ownProgress = lessonProgress[mission.id];
+            const struggleSet = isStruggling(ownProgress, mission)
+              ? buildStruggleReviewSet({ lesson: mission, progress: ownProgress, reviewSchedule, allLessons, today })
+              : null;
+            const struggleDoneToday = struggleSet && lessonProgress[struggleSet.id]?.lastCompletedDate === today;
             return (
+              <Fragment key={subject}>
+              {struggleSet && !struggleDoneToday && (
+                <TodayRow
+                  subject={subject}
+                  blockId={blockForSubjectToday(subject)}
+                  when={whenFor(blockForSubjectToday(subject))}
+                  title={struggleSet.title}
+                  detail="Two tries under 80%. About 10 minutes on what you missed, then try the lesson again."
+                  kind="mission"
+                  progressNote={struggleSet.theme}
+                  progressTone="partial"
+                  highlight={startHere?.subject === subject}
+                  onAction={() => onStartLesson(struggleSet)}
+                  actionLabel="Review first"
+                />
+              )}
               <TodayRow
                 key={subject}
                 subject={subject}
@@ -1280,6 +1308,7 @@ export function MissionControlDashboard({
                 onAction={() => onStartLesson(mission)}
                 actionLabel={n?.action || 'Start'}
               />
+              </Fragment>
             );
           })}
 
