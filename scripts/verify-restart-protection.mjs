@@ -79,7 +79,8 @@ ok(/<AutoBackupBanner/.test(read('src/FrontDoorGate.jsx').slice(read('src/FrontD
     ok(files.has(ab2.LATEST_NAME), 'latest file written');
     const parsed = JSON.parse(files.get(ab2.LATEST_NAME));
     ok(validateMigrationFile(parsed).ok, 'the automatic file restores through Import -> From a file');
-    ok([...files.keys()].filter((n) => /\d{4}-\d{2}-\d{2}\.json$/.test(n)).length === 14, 'daily files capped at 14');
+    // Platform daily files only: a school with its own database has its own set (verify-own-school-backup).
+    ok([...files.keys()].filter((n) => n.startsWith(ab2.AUTO_PREFIX) && /\d{4}-\d{2}-\d{2}\.json$/.test(n)).length === 14, 'daily files capped at 14');
     const again = await ab2.runAutoBackup();
     ok(again.ok && again.skipped, 'unchanged school is not rewritten');
     perm = 'prompt';
