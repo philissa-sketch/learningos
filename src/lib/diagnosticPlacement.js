@@ -132,3 +132,53 @@ export function placeDiagnostic(diagnostic, responses = {}) {
     spread: placed.length ? Math.max(...placed) - Math.min(...placed) : null
   };
 }
+
+/**
+ * THE FULL CHECK, ONE ROW PER SUBJECT (Dec 20, 2026).
+ *
+ * The parent asked for a full diagnostic "so i can know if home school is
+ * working for him." One sitting answers "where is he"; the question she asked
+ * is "is it working", which needs the SAME test twice and a comparison. So
+ * each row carries the latest sitting and the one before it, strand by
+ * strand, and says plainly when there is no earlier sitting to compare with.
+ *
+ * `sittings` are the stored diagnostic records, any order.
+ */
+export function fullCheckSummary(available = [], sittings = []) {
+  const byTest = new Map();
+  for (const row of sittings || []) {
+    if (!row?.diagnosticId || !row.placement) continue;
+    const list = byTest.get(row.diagnosticId) || [];
+    list.push(row);
+    byTest.set(row.diagnosticId, list);
+  }
+  for (const list of byTest.values()) list.sort((a, b) => String(b.takenAt).localeCompare(String(a.takenAt)));
+
+  const rows = (available || []).map((d) => {
+    const [latest = null, previous = null] = byTest.get(d.id) || [];
+    const strands = (latest?.placement?.strands || []).map((s) => {
+      const before = previous?.placement?.strands?.find((p) => p.strandId === s.strandId) || null;
+      let change = null;
+      if (before && s.placedAt !== null && before.placedAt !== null) change = s.placedAt - before.placedAt;
+      else if (before && s.placedAt !== null && before.placedAt === null) change = 1;
+      else if (before && s.placedAt === null && before.placedAt !== null) change = -1;
+      return { strandId: s.strandId, label: s.label, band: s.band, placedAt: s.placedAt, before: before ? before.band : null, change, nextSkill: s.nextSkill };
+    });
+    return {
+      diagnosticId: d.id,
+      title: d.title,
+      takenAt: latest?.takenAt || null,
+      previousAt: previous?.takenAt || null,
+      correct: latest?.placement?.correct ?? null,
+      total: latest?.placement?.total ?? null,
+      strands,
+      weakest: latest?.placement?.lowest || null
+    };
+  });
+  return {
+    rows,
+    taken: rows.filter((r) => r.takenAt).length,
+    of: rows.length,
+    complete: rows.length > 0 && rows.every((r) => r.takenAt)
+  };
+}
