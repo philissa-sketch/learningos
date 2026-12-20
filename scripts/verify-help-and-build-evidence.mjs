@@ -51,12 +51,14 @@ console.log('\n--- 2-3. the build photo, as a link that travels ---');
   const store = read('src/store/useAppStore.js');
   ok('the store saves a photo LINK, validated', /async saveAssignmentPhoto\(assignmentId, url\)/.test(store)
     && /normalizeEvidenceUrl\(url\)/.test(store));
-  ok('no file ever enters the record', !/readAsDataURL/.test(read('src/components/Academic/BuildPhotoLink.jsx')),
-    'a photograph inside the hand-carried export would be too big to move');
+  // Dec 20, 2026: a photo FILE now travels too (verify-assignment-photo), so
+  // the rule is that it is shrunk first, to keep the hand-carried export small.
+  ok('a photo file is shrunk before it enters the record', /shrinkImage\(/.test(read('src/components/Academic/BuildPhotoLink.jsx')),
+    'a full-size photograph inside the hand-carried export would be too big to move');
   ok('the photo link merges on import', /function photoChanges\(local, incoming\)/.test(store));
   ok('it is applied in the assignment merge', /const photo = photoChanges\(local, incoming\);/.test(store));
   ok('an existing photo is never blanked by an import',
-    /if \(!hasText\(incoming\?\.photoUrl\)\) return null;/.test(store));
+    /if \(hasText\(incoming\?\.photoUrl\) && /.test(store)); // Dec 20: a blank link never crosses; the photo file has its own rule
   const { normalizeEvidenceUrl } = await import(moduleUrl('src/lib/driveLinks.js'));
   ok('a javascript: link is refused', normalizeEvidenceUrl('javascript:alert(1)').ok === false);
   ok('an empty value clears the link', normalizeEvidenceUrl('').ok === true && normalizeEvidenceUrl('').url === null);
@@ -66,7 +68,7 @@ console.log('\n--- 4. she can see it while grading ---');
 {
   const picker = read('src/components/Academic/AssignmentFormatPicker.jsx');
   ok('the grading screen shows the photo', /His photo of the build/.test(picker));
-  ok('...even when he typed nothing', /if \(!shown && !photo\) return null;/.test(picker));
+  ok('...even when he typed nothing', /if \(!shown && !photo && !photoFile\) return null;/.test(picker));
 }
 
 console.log('\n--- 5. the library tutoring links ---');

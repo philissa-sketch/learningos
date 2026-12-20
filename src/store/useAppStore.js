@@ -7735,6 +7735,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
      * See lib/blobTransfer.js for why the base64 is chunked.
      */
     exportPayload.writingEntries = await encodeBlobFields(exportPayload.writingEntries, ['photoFile']);
+    // Dec 20, 2026: build-assignment photos travel the same way.
+    exportPayload.academicAssignments = await encodeBlobFields(exportPayload.academicAssignments, ['photoFile']);
 
     // Compact JSON on purpose: pretty-printing inflated the file ~1.4x
     // and doubled peak memory while building the download.
@@ -8513,11 +8515,27 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
      * never a file; see saveAssignmentPhoto.
      */
     function photoChanges(local, incoming) {
-      if (!hasText(incoming?.photoUrl)) return null;
-      if (incoming.photoUrl === local?.photoUrl) return null;
-      const newer = (incoming.photoUpdatedAt || '') > (local?.photoUpdatedAt || '');
-      if (hasText(local?.photoUrl) && !newer) return null;
-      return { photoUrl: incoming.photoUrl, photoUpdatedAt: incoming.photoUpdatedAt ?? null };
+      const out = {};
+      const newer = (incoming?.photoUpdatedAt || '') > (local?.photoUpdatedAt || '');
+      if (hasText(incoming?.photoUrl) && incoming.photoUrl !== local?.photoUrl && (!hasText(local?.photoUrl) || newer)) {
+        out.photoUrl = incoming.photoUrl;
+      }
+      /**
+       * THE PICTURE ITSELF (Dec 20, 2026). The parent: "when Lamar add this
+       * pictures of his projects why am I not able to see them on my
+       * computer?" A Drive link only opens if the file is shared with her, so
+       * build assignments now carry the photo as a file, like writing entries
+       * have since Nov 2. Arrives decoded (see decodeBlobFields at import).
+       * Never removes hers; his replaces it only when newer.
+       */
+      const hisFile = typeof Blob !== 'undefined' && incoming?.photoFile instanceof Blob ? incoming.photoFile : null;
+      if (hisFile && (!local?.photoFile || newer)) {
+        out.photoFile = hisFile;
+        out.photoName = incoming.photoName || hisFile.name || 'photo';
+      }
+      if (Object.keys(out).length === 0) return null;
+      out.photoUpdatedAt = incoming.photoUpdatedAt ?? null;
+      return out;
     }
 
     /** Reflection travels like the writing does: never blanked, newer wins. */
@@ -8701,7 +8719,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     );
     const assignmentMerge = mergeBySlot(
       state.academicAssignments,
-      importedData.academicAssignments,
+      decodeBlobFields(importedData.academicAssignments || [], ['photoFile']),
       updateAcademicAssignmentRecord,
       addAcademicAssignmentRecord
     );
@@ -12155,6 +12173,26 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     });
     await updateAcademicAssignmentRecord(assignmentId, changes);
     return { ok: true, url: checked.url };
+  },
+
+  /**
+   * Attach the photo FILE of a build (Dec 20, 2026). Shrunk by the caller
+   * (lib/imageShrink.js) so the hand-carried export stays small. Travels in
+   * the export as an encoded blob; see photoChanges in importProgressData.
+   * Passing null removes it.
+   */
+  async attachAssignmentPhoto(assignmentId, file) {
+    const state = get();
+    const existing = (state.academicAssignments || []).find((a) => a.id === assignmentId);
+    if (!existing) return { ok: false, error: 'That assignment is not in the record.' };
+    const changes = file
+      ? { photoFile: file, photoName: file.name || 'photo', photoUpdatedAt: new Date().toISOString() }
+      : { photoFile: null, photoName: null, photoUpdatedAt: new Date().toISOString() };
+    set({
+      academicAssignments: state.academicAssignments.map((a) => (a.id === assignmentId ? { ...a, ...changes } : a))
+    });
+    await updateAcademicAssignmentRecord(assignmentId, changes);
+    return { ok: true };
   },
 
   async saveAssignmentReflection(assignmentId, text) {

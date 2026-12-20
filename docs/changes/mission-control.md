@@ -24,3 +24,10 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - During the week, Today hides NEW app lessons and shows a make-up card with: placement tests (with a Start button to the Placement tab and an "N of 4 done" count), any unfinished mission project, and overdue assignments, read live from the store. PE, typing, Khan and Review rows still show.
 - Parent moved Red-Tail Angels (SS Q1) to Q3 using Parent Setup. Hidden Figures stays in make-up week.
 - Check: scripts/verify-makeup-week.mjs.
+
+## 2026-12-20 — "Add photo" on build assignments; pictures kept in backups
+- Build (visual) assignments get an "Add photo" button. The picture is shrunk and saved on the assignment, travels in his progress export, and shows on the parent's grading screen after she imports. The Drive-link box stays as a second option.
+- Import merge: his photo is added when hers has none, and replaces hers only when newer. A blank never removes one.
+- Backups (auto, monthly, own-school) used to turn every picture into `{}`. They now save pictures as text and restores turn them back into pictures. Older backups are unchanged.
+- Touches saved work: adds fields only (photoFile, photoName, photoUpdatedAt). Nothing is removed.
+- Check: scripts/verify-assignment-photo.mjs; verify-help-and-build-evidence updated for the file.

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { guardianWord } from '../../lib/schoolWords.js';
 import { AssignmentWriter } from './AssignmentWriter.jsx';
 import { writerFormatFor } from '../../lib/readingResponse.js';
-import { BuildPhotoLink } from './BuildPhotoLink.jsx';
+import { BuildPhotoLink, BuildPhotoFile } from './BuildPhotoLink.jsx';
 import { useAppStore } from '../../store/useAppStore.js';
 import { getCurrentQuarter } from '../../lib/schoolQuarter.js';
 import { todayDateStr } from '../../lib/scheduler.js';
@@ -409,6 +409,9 @@ function AssignmentRow({ assignment, focused = false, onSetStatus, onToggleMiles
       )}
 
       {/* A build is submitted as a photograph — see BuildPhotoLink. */}
+      {/* Dec 20, 2026: the photo FILE first (travels in his export, no Drive
+          sharing needed); the Drive link stays below for anyone who uses it. */}
+      {isReal && format?.rubricKind === 'visual' && <BuildPhotoFile assignment={assignment} />}
       {isReal && format?.rubricKind === 'visual' && onSavePhoto && (
         <BuildPhotoLink assignment={assignment} onSave={onSavePhoto} />
       )}

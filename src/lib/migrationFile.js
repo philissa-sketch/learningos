@@ -1,3 +1,4 @@
+import { decodeAnyBlobs } from './blobTransfer.js';
 /**
  * ---- MOVING A SCHOOL TO A DIFFERENT WEB ADDRESS ----
  *
@@ -182,7 +183,8 @@ export function tablesForDatabase(file, dbName) {
     const i = key.indexOf('::');
     const owner = i === -1 ? '(unnamed)' : key.slice(0, i);
     if (owner !== dbName) continue;
-    out[i === -1 ? key : key.slice(i + 2)] = rows;
+    // Photos were base64'd by the backup (Dec 20, 2026); hand back Files.
+    out[i === -1 ? key : key.slice(i + 2)] = decodeAnyBlobs(rows);
   }
   return out;
 }
