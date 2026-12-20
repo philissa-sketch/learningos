@@ -72,8 +72,9 @@ export const school = {
         { label: 'Specialized returns', share: 18, lessonIds: ['ea2-trusts-exempt', 'ea2-retirement-farm-rental'] }
       ]
     },
-    // Set once the test month is picked, e.g. { label: 'EA Part 2', on: '2027-05-17' }.
-    exam: null
+    // Decided Dec 20, 2026: sit Part 2 in May or June 2027, on 2026 law. A
+    // target, not a booking: change `on` to the real date once it is booked.
+    exam: { label: 'EA Part 2 target', on: '2027-05-31' }
   },
 
   lessons,

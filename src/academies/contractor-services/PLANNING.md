@@ -95,6 +95,9 @@ terms here; their details go in the Case notebook, which stays in the browser.
 - **Weekly EA Part 2 mixed review:** 10 questions across the three exam
   domains by weight (30 / 37 / 18), starting once the do-first list is
   passed. Scores are kept so they can be compared with the IRS samples.
+- **EA Part 2 test month: May or June 2027** (target May 31; change it to
+  the booked date). That means testing on **2026 law**: recheck the 10 EA
+  lessons and their questions when the new PSI bulletin is out (April).
 - Seminar sheet: a printable one-page list of 25 contracting and surety
   terms, kept outside the code with the audits.
 
@@ -241,8 +244,7 @@ first, so seminar talk makes sense from week one.
 ### Open questions
 - Federal, state or local jobs, and prevailing wage? — **asked the client,
   waiting.**
-- EA Part 2 target test month. Before Feb 28, 2027 = the lessons as
-  written (2025 law); later = recheck figures for 2026 law first.
+- ~~EA Part 2 target test month~~ Decided Dec 20: May or June 2027.
 - ~~Show levels on the path?~~ Done: the path is grouped by part.
 
 ### Not this school
