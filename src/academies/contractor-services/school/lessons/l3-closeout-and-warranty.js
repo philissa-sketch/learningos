@@ -53,7 +53,7 @@ export const lesson = {
     {
       heading: 'Setting aside a warranty reserve',
       text:
-        "Call-backs cost labor and material after the revenue is already booked. Without a reserve, the job looks more profitable than it is, and a later year carries the cost.\n\nOne way to book it (made-up figures): a job billed at $400,000; past call-backs ran about 0.5% of revenue, so the estimate is $2,000.\n• At completion: debit Warranty expense (a job cost on that job), credit Accrued warranty liability — $2,000.\n• When the crew goes back to fix a leak: debit Accrued warranty liability, credit cash or payables for the actual cost.\n• At the end of the warranty period: release whatever is left, with a note.\n\nTag the warranty work to the original job in QuickBooks so it shows up in that job's final cost. Whether and when the reserve is deductible for tax is the CPA's call — reserves are often not deductible until the work is actually done, so tell the CPA the account exists."
+        "Call-backs cost labor and material after the revenue is already booked. Without a reserve, the job looks more profitable than it is, and a later year carries the cost.\n\nOne way to book it (made-up figures): a job billed at $400,000; past call-backs ran about 0.5% of revenue, so the estimate is $2,000.\n• At completion: debit Warranty expense (a job cost on that job), credit Accrued warranty liability — $2,000.\n• When the crew goes back to fix a leak: debit Accrued warranty liability, credit cash or payables for the actual cost.\n• At the end of the warranty period: release whatever is left, with a note.\n\nTag the warranty work to the original job in QuickBooks so it shows up in that job's final cost. For tax, a warranty reserve is generally not deductible when it is booked; the deduction waits until the warranty work is actually done. So when you prepare the return, add back the change in the reserve as a book-tax difference (Schedule M-1 on the 1120-S, when it is required), and deduct warranty costs in the year they are paid or incurred."
     },
     {
       heading: 'Records after closeout',
@@ -196,13 +196,13 @@ export const lesson = {
       scenario:
         'The client finished its work on a federal job three weeks ago. The prime holds retainage, has sent a list of closeout documents, and the subcontract carries a one-year warranty from final acceptance. Two of the client\'s subs have not sent final waivers.',
       modelAnswer:
-        "1. Confirm the punch list is done and get the date of final acceptance in writing — the warranty year runs from it. 2. Send the closeout documents the prime listed (as-builts, O&M manuals, warranties), keeping copies. 3. Collect final waivers/releases from both subs before paying their final bills; confirm their suppliers are paid. 4. Confirm all certified payroll reports were submitted. 5. Prepare the final invoice or pay application for the remaining balance and retainage, with the client's own final release — signed only when the final payment clears. 6. Track the retainage receivable until it is paid. 7. Book a warranty reserve on this job, tell the CPA it exists, and tag any call-back work to this job. 8. Put the whole job file together and keep it at least 3 years after final payment, longer if the CPA or counsel says so.",
+        "1. Confirm the punch list is done and get the date of final acceptance in writing — the warranty year runs from it. 2. Send the closeout documents the prime listed (as-builts, O&M manuals, warranties), keeping copies. 3. Collect final waivers/releases from both subs before paying their final bills; confirm their suppliers are paid. 4. Confirm all certified payroll reports were submitted. 5. Prepare the final invoice or pay application for the remaining balance and retainage, with the client's own final release — signed only when the final payment clears. 6. Track the retainage receivable until it is paid. 7. Book a warranty reserve on this job, note it as a book-tax difference for the return, and tag any call-back work to this job. 8. Put the whole job file together and keep it at least 3 years after final payment, longer if the contract or counsel says so.",
       keyPoints: [
         'Gets the final acceptance date, since the warranty runs from it',
         'Sends the closeout documents the prime listed',
         "Collects final waivers from the client's subs before paying them",
         'Bills the final balance and retainage, and signs the final release only after payment clears',
-        'Sets up a warranty reserve on the job and tells the CPA',
+        'Sets up a warranty reserve on the job and notes it as a book-tax difference',
         'Keeps the job file for the required retention period'
       ]
     }
@@ -256,7 +256,7 @@ export const terms = [
     inSoftware:
       'A journal entry: debit a warranty expense (job cost) account tagged to the job, credit an Accrued warranty liability account. Later warranty costs are coded against the liability, tagged to the original job.',
     whyItMatters:
-      'Without it, finished jobs look more profitable than they are and later periods carry their cost. Tax treatment of the reserve can differ from the books — the CPA decides.',
+      'Without it, finished jobs look more profitable than they are and later periods carry their cost. For tax, the reserve generally is not deductible until the warranty work is done, so it is a book-tax difference on the return.',
     subjects: ['bookkeeping', 'bonds'],
     stages: ['close-out'],
     seeAlso: ['closeout-package']

@@ -35,9 +35,9 @@ export const lesson = {
   ],
   sections: [
     {
-      heading: 'Sub or employee — and when it is not your call',
+      heading: 'Sub or employee — and how to call close cases',
       text:
-        "A crew the company pays is either an independent contractor (a sub) or an employee. The label on the invoice does not decide it. The IRS looks at the whole relationship, in three groups:\n\n• Behavioral control — who decides how, when and where the work is done\n• Financial control — who supplies tools and materials, who can make or lose money on the job, whether they work for others\n• Relationship — written contracts, benefits, whether the work is the core of the business and expected to go on\n\nA real sub has its own business: its own name and EIN, insurance, tools, several customers, and it invoices for a job. Warning signs are a \"sub\" who works only for this client, is paid by the hour on a schedule the client sets, uses the client's tools, and has no insurance.\n\nYou do not decide close cases. Note the facts and send the question to the CPA. The IRS can give a determination on Form SS-8, and states and the Labor Department apply their own tests, which can be stricter."
+        "A crew the company pays is either an independent contractor (a sub) or an employee. The label on the invoice does not decide it. The IRS looks at the whole relationship, in three groups:\n\n• Behavioral control — who decides how, when and where the work is done\n• Financial control — who supplies tools and materials, who can make or lose money on the job, whether they work for others\n• Relationship — written contracts, benefits, whether the work is the core of the business and expected to go on\n\nA real sub has its own business: its own name and EIN, insurance, tools, several customers, and it invoices for a job. Warning signs are a \"sub\" who works only for this client, is paid by the hour on a schedule the client sets, uses the client's tools, and has no insurance.\n\nWhen you prepare the return, close cases are yours to call with the owner. Write the facts under the three groups above and decide which way they point. If they point to employee, put the person on payroll going forward. For the past, the IRS's Voluntary Classification Settlement Program (Form 8952) lets an eligible business reclassify workers going forward at a reduced cost, and Form SS-8 asks the IRS to decide. States and the Labor Department apply their own tests, which can be stricter. If another preparer does the return, send them the written facts instead."
     },
     {
       heading: 'Before the first payment: W-9 and TIN check',
@@ -237,11 +237,11 @@ export const lesson = {
       scenario:
         'Small S corporation, works as a first-tier sub on government jobs, uses a handful of regular subs, pays them from the business account against their invoices, and sometimes fronts materials.',
       modelAnswer:
-        "Before the sub starts: (1) Signed W-9 — legal name, tax classification and TIN; attach it to the vendor in QuickBooks. (2) Certificate of insurance showing general liability and workers' comp (or the state exemption), covering the job dates; note the expiry. (3) A short written agreement or the sub's quote for the scope and price. (4) If anything about how they work looks like employment — hourly, your schedule, your tools, no other customers — tell me before they start so we can ask the CPA. Each payment: (5) Get the sub's invoice first and pay from the business bank account against it; I will enter it as a bill on the right project. (6) If you front materials, tell me whether they come off the sub's invoice, so I can record them as an advance. Year end: (7) I will check names and TINs, then prepare 1099-NECs for subs paid $2,000 or more in 2026 who are not corporations, due by February 1, 2027.",
+        "Before the sub starts: (1) Signed W-9 — legal name, tax classification and TIN; attach it to the vendor in QuickBooks. (2) Certificate of insurance showing general liability and workers' comp (or the state exemption), covering the job dates; note the expiry. (3) A short written agreement or the sub's quote for the scope and price. (4) If anything about how they work looks like employment — hourly, your schedule, your tools, no other customers — tell me before they start so we can decide whether they belong on payroll. Each payment: (5) Get the sub's invoice first and pay from the business bank account against it; I will enter it as a bill on the right project. (6) If you front materials, tell me whether they come off the sub's invoice, so I can record them as an advance. Year end: (7) I will check names and TINs, then prepare 1099-NECs for subs paid $2,000 or more in 2026 who are not corporations, due by February 1, 2027.",
       keyPoints: [
         'W-9 collected before the first payment, attached to the vendor record',
         'Certificate of insurance with workers\' comp, dates and expiry tracked',
-        'Flags possible employee status for the CPA rather than deciding it',
+        'Flags possible employee status before the sub starts, so it is decided up front',
         'Pays against the sub\'s invoice from the business account and records it to the right project',
         'Says how fronted materials will be recorded so they are not costed twice',
         'Mentions the 2026 1099-NEC threshold and corporate exemption, and the due date'
@@ -262,7 +262,7 @@ export const terms = [
     inSoftware:
       'Shows up as where the person lives in QuickBooks Online: an employee in Payroll, or a vendor with 1099 tracking. The software records the choice; it does not make it.',
     whyItMatters:
-      'Treating an employee as a sub can bring back payroll taxes, penalties, and workers\' comp charges. Close cases go to the CPA; the IRS can rule on Form SS-8.',
+      'Treating an employee as a sub can bring back payroll taxes, penalties, and workers\' comp charges. Close cases are decided from written facts by the tax preparer with the owner; the IRS can rule on Form SS-8.',
     subjects: ['tax', 'bookkeeping'],
     stages: ['award'],
     seeAlso: ['form-w-9', 'form-1099-nec']

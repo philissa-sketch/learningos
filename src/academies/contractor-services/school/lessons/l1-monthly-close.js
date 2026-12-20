@@ -45,7 +45,7 @@ export const lesson = {
     {
       heading: '4. Payroll and the owner',
       text:
-        "• Payroll liability accounts should hold only what is actually still due. Tie them to the payroll service's reports; a balance that keeps growing means payments are being booked to the wrong place.\n• Officer wages land in their own account; employee job labor carries the Project.\n• Add the month to the owner's schedule: distributions and wages, side by side. At year end this schedule is what the CPA needs, and a surety will ask what the owner took out.\n• Quarterly months: tie the quarter's payroll expense to the Form 941 and state returns the payroll service filed."
+        "• Payroll liability accounts should hold only what is actually still due. Tie them to the payroll service's reports; a balance that keeps growing means payments are being booked to the wrong place.\n• Officer wages land in their own account; employee job labor carries the Project.\n• Add the month to the owner's schedule: distributions and wages, side by side. At year end this schedule feeds the 1120-S and the owner's basis, and a surety will ask what the owner took out.\n• Quarterly months: tie the quarter's payroll expense to the Form 941 and state returns the payroll service filed."
     },
     {
       heading: '5. The reports the owner reads',
@@ -220,14 +220,14 @@ export const lesson = {
       scenario:
         'Made-up month: three jobs closed. One made a good margin, one broke even, one lost money because a sub\'s rework was not backcharged. One customer is 45 days past due. One sub\'s general liability certificate expires next week. Distributions this month were higher than usual.',
       modelAnswer:
-        "Hi — [month] is closed and locked; reports attached (profit by job, A/R and A/P aging, cash). Three things to know: (1) Of the three jobs finished, [Job A] made a good margin, [Job B] broke even, and [Job C] lost money — mostly the rework [sub] did that we never backcharged. Do you want to backcharge it on their next invoice? (2) [Customer] is 45 days past due on [invoice]; worth a call. (3) [Sub]'s liability certificate expires next week — please ask for a new one before paying them again. Also, distributions were higher than usual this month; the running schedule is attached for when we talk to the CPA.",
+        "Hi — [month] is closed and locked; reports attached (profit by job, A/R and A/P aging, cash). Three things to know: (1) Of the three jobs finished, [Job A] made a good margin, [Job B] broke even, and [Job C] lost money — mostly the rework [sub] did that we never backcharged. Do you want to backcharge it on their next invoice? (2) [Customer] is 45 days past due on [invoice]; worth a call. (3) [Sub]'s liability certificate expires next week — please ask for a new one before paying them again. Also, distributions were higher than usual this month; the running schedule is attached, and it matters for your salary and basis at year end.",
       keyPoints: [
         'Says the month is closed and lists the reports attached',
         'Gives profit by job and points out the losing job with the reason',
         'Asks the owner to decide on the backcharge rather than deciding for them',
         'Flags the past-due customer',
         'Flags the sub\'s expiring insurance before the next payment',
-        'Mentions the distributions and the schedule kept for the CPA'
+        'Mentions the distributions and the running schedule kept for year end'
       ]
     }
   ]

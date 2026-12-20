@@ -60,9 +60,9 @@ export const lesson = {
         "This is state law, and states split roughly two ways:\n• Contractor as consumer — the contractor pays tax when it buys materials (or owes use tax if the vendor did not charge it), and does not charge sales tax on its construction contract.\n• Contractor as retailer — in some states or some contract types, the contractor buys materials for resale and charges tax to its customer.\nMany states also treat lump-sum and time-and-materials contracts, or federal jobs, differently.\n\nGeorgia (worked example): the Department of Revenue treats the contractor as the consumer of all tangible personal property used in performing a contract. Tax is paid at purchase; if materials that become part of real property were bought without tax, the contractor accrues use tax. All contractors must register, and contractors cannot buy materials tax-free even when the work is for a government agency.\n\nIn QuickBooks, keep tax paid on materials in job cost with the materials, and set up a use tax payable account for tax accrued when vendors did not charge it."
     },
     {
-      heading: "The bookkeeper's part and the CPA's part",
+      heading: "Your part as bookkeeper, and as tax preparer",
       text:
-        "Bookkeeper:\n• Job costing that is accurate and current, with estimates-to-complete updated monthly.\n• A contract list with date signed, expected length, price and status.\n• Gross receipts by year, and by related company if there is one.\n• Revenue, payroll and property by state.\n• Use tax accrued monthly; sales tax registration kept current.\n• Questions raised early, in writing.\n\nCPA:\n• Whether a contract qualifies for the exception and which method to use.\n• Whether a method change is needed and how to file it (Form 3115).\n• State filing decisions: where to file, apportionment, nonresident owner filings.\n\nYou supply clean facts; the CPA makes the tax calls."
+        "Your bookkeeping part:\n• Job costing that is accurate and current, with estimates-to-complete updated monthly.\n• A contract list with date signed, expected length, price and status.\n• Gross receipts by year, and by related company if there is one.\n• Revenue, payroll and property by state.\n• Use tax accrued monthly; sales tax registration kept current.\n\nYour part as the tax preparer, with the owner:\n• Each new contract: does it fit the small-contract exception when signed (expected to finish within 2 years, and gross receipts under the year's limit)? Write the answer on the contract list.\n• Method: qualifying contracts can use the company's normal method (or completed-contract); contracts that don't qualify use percentage of completion for tax, with the look-back calculation (Form 8697) when they finish.\n• Changes: if a method change is needed, file Form 3115 with the return for the year of change.\n• States: register and withhold before work starts in a new state, then file there and apportion income as that state requires, including nonresident filings for the owner.\n\nAt this size these calls carry real money. Make them in the fall, not in March, and getting a second opinion before a method change is good practice."
     }
   ],
   caseLink:
@@ -163,13 +163,13 @@ export const lesson = {
     },
     {
       id: 'l3-tax460-c2',
-      prompt: 'Who decides whether the client should change accounting method for its contracts and whether to file Form 3115?',
-      correct: 'The CPA, using the contract list and gross receipts history the bookkeeper keeps',
-      explanation: 'Method choice and changes are tax decisions. The bookkeeper supplies the facts early enough for the CPA to act.',
+      prompt: "Who decides whether the client should change accounting method for its contracts and whether to file Form 3115?",
+      correct: "The tax preparer, with the owner, using the contract list and gross receipts history",
+      explanation: "Method choice and changes are tax decisions, made by whoever prepares the return — you, when you do — with the owner, from facts gathered early.",
       distractors: [
         {
           text: 'The bookkeeper, by switching the QuickBooks reports to percentage of completion',
-          feedback: 'Changing a report does not change a tax method. That is the CPA\'s decision, with the owner.'
+          feedback: 'Changing a report does not change a tax method. That is a tax decision, made with the owner and filed on Form 3115 when needed.'
         },
         {
           text: 'The surety',
@@ -180,8 +180,8 @@ export const lesson = {
     {
       id: 'l3-tax460-c3',
       prompt: 'The client sends two employees to a job in another state for four months. What is the bookkeeper\'s most useful first step?',
-      correct: 'Track revenue, payroll and costs for that state separately and flag withholding, registration and filing questions to the CPA',
-      explanation: 'Working in a state usually creates obligations there. Clean by-state data lets the CPA decide what is required.',
+      correct: "Track revenue, payroll and costs for that state separately, and settle registration and withholding before work starts",
+      explanation: "Working in a state usually creates obligations there. Clean by-state data, gathered from day one, lets you decide what that state requires.",
       distractors: [
         {
           text: 'Nothing — only the home state matters for an S corporation',
@@ -212,18 +212,18 @@ export const lesson = {
     {
       id: 'l3-tax460-c5',
       type: 'written',
-      prompt: 'Write the note you would send the CPA in the fall about the client\'s growth and contract accounting.',
+      prompt: "As the client's tax preparer, write the note you would send the owner in the fall about growth and contract accounting.",
       scenario:
         'Made-up figures: gross receipts were $3.1 million, $5.8 million and (projected) $9.4 million for the last three years. The client just signed its first job expected to run about 28 months, and has bid on work in a neighboring state. Two supplier invoices this year had no sales tax charged.',
       modelAnswer:
-        "Hi — a few items before year end. 1) Contracts: the client signed a job this year expected to run about 28 months. Since it is expected to take more than 2 years, I assume it falls under percentage of completion under IRC 460 — can you confirm the method and whether any filing is needed? A list of all open contracts with date signed, expected length, price, estimated cost and cost to date is attached. 2) Gross receipts: $3.1M, $5.8M and about $9.4M projected — still well under the 2026 448(c) limit of $32M, but growing quickly; I'll keep tracking it. 3) Multi-state: the client has bid work in a neighboring state. If it wins, I'll track revenue, payroll and costs for that state separately from day one; please tell me what registrations and withholding you want in place before work starts. 4) Sales and use tax: two supplier invoices had no Georgia sales tax charged. I've accrued use tax on them as Georgia contractors are consumers of materials — please confirm. I haven't changed any tax methods.",
+        "Hi — a few items to settle before year end. 1) Contracts: the job you signed this year is expected to run about 28 months. Because it is expected to take more than 2 years, it does not fit the small-contract exception, so for tax it will be reported by percentage of completion as the work progresses, with a look-back calculation when it finishes. Your other jobs still qualify and stay as they are. 2) Gross receipts: $3.1M, $5.8M and about $9.4M projected — still well under the 2026 limit of $32M, but growing fast; I'm tracking it each year. 3) The neighboring state: if you win that bid, we register and set up payroll withholding there before work starts, and I'll track revenue, payroll and costs for that state from day one. 4) Use tax: two supplier invoices had no Georgia sales tax; I've accrued use tax on them, because Georgia treats contractors as the consumer of their materials. Nothing here changes a tax method this year; if that changes, I'll walk you through it first.",
       keyPoints: [
-        'Identifies the long job as likely failing the 2-year test and asks the CPA to confirm method and any filing',
-        'Gives gross receipts by year compared with the current-year limit, without deciding the tax treatment',
-        'Attaches or offers a contract list with dates, length, price, estimated cost and cost to date',
-        'Raises the other-state work before it starts and offers by-state tracking',
-        'Flags the untaxed material purchases and the use tax accrual',
-        'Leaves method and filing decisions to the CPA'
+        "Explains that the 28-month job fails the 2-year test and what that means for tax",
+        "Gives gross receipts by year compared with the current-year limit",
+        "Notes that the other contracts still qualify",
+        "Sets up the other-state registration and withholding before work starts, with by-state tracking",
+        "Flags the untaxed material purchases and the use tax accrual",
+        "Tells the owner before any method change"
       ]
     }
   ]
@@ -238,7 +238,7 @@ export const terms = [
     meaning:
       'For federal income tax, generally a contract to build, install or manufacture something that is not completed in the tax year it is entered into. Under IRC 460, income on such contracts is figured by percentage of completion unless an exception applies.',
     inSoftware:
-      'QuickBooks does not apply IRC 460. The bookkeeper keeps job costs, estimates and a contract list; the CPA computes any tax adjustment.',
+      'QuickBooks does not apply IRC 460. The bookkeeper keeps job costs, estimates and a contract list; the tax preparer computes any tax adjustment.',
     whyItMatters: 'Once a contractor loses the exceptions, tax income follows progress on each job, not billing or cash.',
     subjects: ['tax'],
     stages: ['file'],
@@ -262,7 +262,7 @@ export const terms = [
     aka: ['448(c) test', 'small business taxpayer test'],
     meaning:
       'A size test met when average annual gross receipts for the 3 prior tax years do not exceed an inflation-adjusted limit — $32,000,000 for tax years beginning in 2026 (Rev. Proc. 2025-32). Receipts of related businesses can be combined.',
-    inSoftware: 'Run a profit and loss by year for the 3 prior years; the CPA decides what counts as gross receipts and which entities are combined.',
+    inSoftware: 'Run a profit and loss by year for the 3 prior years; the tax preparer decides what counts as gross receipts and which related companies are combined.',
     whyItMatters: 'Several small-business tax rules, including the construction contract exception, depend on it.',
     subjects: ['tax'],
     stages: ['file'],
@@ -274,8 +274,8 @@ export const terms = [
     aka: ['CCM'],
     meaning:
       'A method of reporting income on a contract in which all revenue and costs are reported in the year the contract is completed. Available for tax only to contracts that qualify for an exception to IRC 460.',
-    inSoftware: 'Not a QuickBooks setting. The CPA applies it in the tax workpapers from job cost reports.',
-    whyItMatters: 'It can defer income on qualifying jobs, but it is a tax method choice that belongs to the CPA.',
+    inSoftware: 'Not a QuickBooks setting. The tax preparer applies it in the tax workpapers from job cost reports.',
+    whyItMatters: 'It can defer income on qualifying jobs, but it is a tax method choice, made by the preparer with the owner.',
     subjects: ['tax'],
     stages: ['file'],
     seeAlso: ['long-term-contract']

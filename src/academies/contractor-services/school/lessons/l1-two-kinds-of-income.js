@@ -152,9 +152,9 @@ export const lesson = {
     {
       id: 'l1-two-kinds-of-income-c3',
       prompt: 'A 1099-NEC received from a payer is higher than that customer\'s payments in QBO for the year. What is the right next step?',
-      correct: 'Find the difference — timing, a misposted deposit, or a payer error — and note it for the CPA',
+      correct: "Find the difference — timing, a misposted deposit, or a payer error — before filing",
       explanation:
-        'The 1099 is a check on the books, not the books themselves. Trace the gap; if the books are right, the CPA decides how to handle the payer\'s figure.',
+        "The 1099 is a check on the books, not the books themselves. Trace the gap. If the books are right, report what the books support, ask the payer for a corrected 1099, and keep the reconciliation in the file in case the IRS asks.",
       distractors: [
         {
           text: 'Book a journal entry to raise income to match the 1099',
@@ -193,13 +193,13 @@ export const lesson = {
       scenario:
         'S corporation, formerly an LLC. Paid every two weeks by more than one company to project-manage. Also runs its own short jobs as a first-tier sub with a few regular subs. QuickBooks Online Plus.',
       modelAnswer:
-        "Customers: each paying company and each general contractor as its own customer, with each contracting job set up as a Project under the GC. Income accounts: Project management fees and Contract revenue, with a service item mapped to each so invoices post to the right one. Classes: two — PM services and Contracting — on every income and cost line, with the class warning turned on. Costs: subs and materials on bills assigned to the job's Project and the Contracting class. Before booking PM income I'd confirm each payer pays the company against its invoice, not the owner personally. Year end: run Profit and Loss by Class and project profitability; tie any 1099s received to Sales by Customer and list differences for the CPA; confirm every payer has the company's updated W-9 showing the S corporation.",
+        "Customers: each paying company and each general contractor as its own customer, with each contracting job set up as a Project under the GC. Income accounts: Project management fees and Contract revenue, with a service item mapped to each so invoices post to the right one. Classes: two — PM services and Contracting — on every income and cost line, with the class warning turned on. Costs: subs and materials on bills assigned to the job's Project and the Contracting class. Before booking PM income I'd confirm each payer pays the company against its invoice, not the owner personally. Year end: run Profit and Loss by Class and project profitability; tie any 1099s received to Sales by Customer and trace any differences before filing; confirm every payer has the company's updated W-9 showing the S corporation.",
       keyPoints: [
         'A customer for each payer, and a Project for each contracting job',
         'Separate income accounts driven by items',
         'Classes (or locations) for the two streams, assigned to costs as well as income',
         'Confirms the PM payers pay the company, not the owner personally',
-        'Ties any 1099s received to customer payments and lists differences for the CPA',
+        'Ties any 1099s received to customer payments and traces differences before filing',
         'Sends updated W-9s showing the S corporation'
       ]
     }

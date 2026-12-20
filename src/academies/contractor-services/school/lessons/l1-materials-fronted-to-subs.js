@@ -45,12 +45,12 @@ export const lesson = {
     {
       heading: 'What goes on the 1099',
       text:
-        "Form 1099-NEC reports what the company paid the sub for services. For payments made in 2026 the reporting threshold is $2,000; payments to a sub that is a corporation (including an LLC taxed as one) are generally not reportable.\n\n• Advance recovered on the invoice: the sub was generally paid the full invoice — part of it in advance, the rest by check. The advance is not a separate payment on top.\n• Company-supplied materials: the sub billed and was paid for labor only, so that is what they were paid.\n• Backcharge: the sub was paid the invoice less the backcharge.\n\nWatch the software here: QBO's 1099 figures come from payments to the sub in the accounts you map for 1099s. A bill netted against an advance, or a cash advance coded to an asset account, can make QBO's total differ from what the sub was actually paid. Before filing, tie each sub's 1099 amount to their invoices, the checks and the advances applied. If an unusual case comes up — an advance the sub kept and never earned, for example — note it and ask the CPA how it should be reported."
+        "Form 1099-NEC reports what the company paid the sub for services. For payments made in 2026 the reporting threshold is $2,000; payments to a sub that is a corporation (including an LLC taxed as one) are generally not reportable.\n\n• Advance recovered on the invoice: the sub was generally paid the full invoice — part of it in advance, the rest by check. The advance is not a separate payment on top.\n• Company-supplied materials: the sub billed and was paid for labor only, so that is what they were paid.\n• Backcharge: the sub was paid the invoice less the backcharge.\n\nWatch the software here: QBO's 1099 figures come from payments to the sub in the accounts you map for 1099s. A bill netted against an advance, or a cash advance coded to an asset account, can make QBO's total differ from what the sub was actually paid. Before filing, tie each sub's 1099 amount to their invoices, the checks and the advances applied. If an unusual case comes up — an advance the sub kept and never earned, for example — decide it the way the next section shows before you file the 1099s."
     },
     {
       heading: 'When it is never recovered',
       text:
-        "Sometimes the sub walks off or the job ends before the advance is earned. Do not leave the balance sitting in the asset account for years, and do not quietly move it to an expense.\n\n• Follow up in writing and keep the record.\n• At year end, list every open advance with its age and what the sub has said.\n• Ask the CPA how to treat any the owner decides are uncollectible — whether as a bad debt, extra job cost or something else is their call, and it can affect how the amount is reported.\n\nA surety reading the balance sheet discounts old receivables from subs. A large, stale \"Advances to Subcontractors\" balance reads as money the company is unlikely to see again."
+        "Sometimes the sub walks off or the job ends before the advance is earned. Do not leave the balance sitting in the asset account for years, and do not quietly move it to an expense.\n\n• Follow up in writing and keep the record.\n• At year end, list every open advance with its age and what the sub has said.\n• When you prepare the return, decide the treatment with the owner once they call it uncollectible:\n  – A real advance the sub owed back, where written collection efforts have failed: a business bad debt, deducted in the year it became worthless. Keep the agreement and the follow-ups as proof.\n  – The owner agrees the sub earned it (work done, materials used on the job): it is job cost on that Project, and it counts toward that sub's 1099-NEC for the year it was paid.\n  – Either way, write down which one and why. Don't leave it on the balance sheet, and don't write it off without the paper trail.\n\nA surety reading the balance sheet discounts old receivables from subs. A large, stale \"Advances to Subcontractors\" balance reads as money the company is unlikely to see again."
     }
   ],
   caseLink:
@@ -203,13 +203,13 @@ export const lesson = {
       id: 'l1-materials-c4',
       prompt:
         'At year end, "Advances to Subcontractors" has a $3,500 balance from a sub who left a job in March and has not answered since. What does the bookkeeper do?',
-      correct: 'List it with its age and history and ask the CPA how to treat it if the owner calls it uncollectible',
+      correct: "List it with its age and history, then decide bad debt or job cost with the owner and write down why",
       explanation:
-        'A stale advance should not sit unexplained, and moving it to expense is a judgment with tax effects. Document it and let the CPA decide the treatment.',
+        "A stale advance should not sit unexplained. When you prepare the return, the treatment is your call with the owner — a bad debt if collection failed, job cost if the sub earned it — backed by the paper trail.",
       distractors: [
         {
           text: 'Move it to subcontractor expense with a journal entry',
-          feedback: 'That may or may not be the right treatment. Write-offs are a CPA decision, made with the owner.'
+          feedback: 'Maybe, but not by reflex. First decide whether it is a bad debt or a job cost, with the owner, and keep the record.'
         },
         {
           text: 'Leave it; it is still technically owed',

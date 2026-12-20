@@ -40,9 +40,9 @@ export const lesson = {
         "To read the books on accrual, three things must be in them:\n\n• Receivables: an invoice in QBO for every bill sent to a customer, dated when billed — not just a deposit when the check arrives.\n• Payables: a bill in QBO for every sub invoice and supplier invoice, dated the invoice date — not just a check when it is paid. Put the Project on each line.\n• Retainage, when it starts: the part of each invoice the customer holds back until the job is done is still earned and still owed to the company. It belongs in its own receivable account (for example \"Retainage Receivable\"), and retainage the company holds back from its subs belongs in its own payable account. Lumping it in with regular A/R or leaving it off entirely misstates both.\n\nThe live case has no retainage yet, but expects it. Set up the two accounts before the first job that has it."
     },
     {
-      heading: 'The tax method is the CPA\'s decision',
+      heading: "Choosing the tax method when you prepare the return",
       text:
-        "Which method the company uses on its tax return is a decision for the CPA or tax preparer, made with the owner.\n\nSmall businesses that pass the small business taxpayer gross receipts test — average annual gross receipts for the three prior years at or under an inflation-adjusted figure, $32 million for tax years beginning in 2026 — generally may use the cash method, even with receivables and inventory. Contractors also have special rules for long-term contracts that the CPA weighs.\n\nChanging the tax method once it is set usually takes IRS consent, often on Form 3115. Whether the first S-corp return keeps the old method is a question for the CPA — an LLC that elects S status can be treated as a newly formed corporation, which may adopt its own methods. Your part: books that support whichever method the CPA picks, and a note asking which one is used on the return."
+        "When you prepare the return, you choose the tax method with the owner. (If another preparer does the return, ask them which method they use and keep the books able to support it.)\n\nHow to decide:\n• Eligibility. Small businesses that pass the small business taxpayer gross receipts test — average annual gross receipts for the three prior years at or under an inflation-adjusted figure, $32 million for tax years beginning in 2026 — generally may use the cash method, even with receivables and inventory. A small contractor qualifies easily.\n• Long-term contracts. Jobs that start in one tax year and finish in a later one have their own rules (Level 3, \"Taxes at scale\"). Short jobs that start and finish in the same year do not raise this.\n• The usual choice for a small contractor: the cash method on the return, and books kept so they can also be read on accrual for the surety. Cash generally means tax on money actually collected, so receivables unpaid at year end wait until they are paid.\n• Set it on purpose. Changing a method once it is used on a return usually takes IRS consent, often on Form 3115. An LLC that elects S status can be treated as a newly formed corporation, which may adopt its own methods on its first return — so choose the method for the first 1120-S deliberately, and confirm the method rules before relying on that.\n\nWrite the choice and the reason in the client file."
     },
     {
       heading: 'The QBO toggle — and its limits',
@@ -141,9 +141,9 @@ export const lesson = {
     {
       id: 'l1-cash-accrual-c1',
       prompt: 'Who decides whether the company uses the cash or accrual method on its tax return?',
-      correct: 'The CPA or tax preparer, with the owner',
+      correct: "The tax preparer, with the owner — you, when you prepare the return",
       explanation:
-        'It is a tax decision with eligibility rules and, once set, usually needs IRS consent to change. The bookkeeper keeps books that support either.',
+        "It is a tax decision with eligibility rules and, once set, usually needs IRS consent to change. Whoever prepares the return makes it with the owner; the books support either.",
       distractors: [
         {
           text: 'The bookkeeper, through the QBO accounting-method setting',
@@ -195,7 +195,7 @@ export const lesson = {
         'A job was finished on December 20 and the owner sends the invoice on January 5. On accrual statements, when is the revenue earned?',
       correct: 'In December, when the work was done',
       explanation:
-        'Accrual records revenue when it is earned. Ask the owner about finished-but-unbilled work at year end, and tell the CPA what you found.',
+        'Accrual records revenue when it is earned. Ask the owner about finished-but-unbilled work at year end, and record what you find in the right year.',
       distractors: [
         {
           text: 'In January, when it was billed',
@@ -211,18 +211,18 @@ export const lesson = {
       id: 'l1-cash-accrual-c5',
       type: 'written',
       prompt:
-        'Write the note you would send the CPA about the accounting method, with what you have done to the books.',
+        "As the company's tax preparer, write the note you would send the owner about the accounting method, with what you have done to the books.",
       scenario:
         'A first-year S corporation contractor. Income was recorded only as deposits, sub payments only as checks. You are entering invoices and bills for the year. The owner wants statements a surety will accept. Retainage is expected next year.',
       modelAnswer:
-        "Hi — for [company]'s year-end books: during the year income was recorded as deposits and sub payments as checks, so the books were effectively cash basis. I'm entering customer invoices and sub and supplier bills, dated correctly, so the books can be read on both cash and accrual. At December 31 there are [x] in receivables and [y] in payables, plus work finished in December but billed in January, listed on the attached schedule. Which method is the company using on its tax return, and does the S election year change anything you need from me? The owner wants statements a surety will accept, so I'd like your view on accrual-basis statements. Retainage starts next year; I've set up separate retainage receivable and payable accounts.",
+        "Hi — two things about how your books and return are kept. During the year, income was recorded as deposits and sub payments as checks. I'm now entering customer invoices and sub and supplier bills, dated correctly, so the books can show both cash and accrual. On the return I recommend the cash method: the company qualifies easily, and tax is paid on money actually collected. At December 31 there is $[x] owed to the company and $[y] owed to subs and suppliers, listed on the attached schedule. Sureties read accrual statements, so the books will be able to produce those when you apply for a bond. Retainage starts next year; I've set up separate retainage receivable and payable accounts for it.",
       keyPoints: [
-        'Says plainly how the books were kept during the year',
-        'Explains what is being added — invoices and bills, correctly dated',
-        'Gives the year-end receivables, payables and cutoff items, with a schedule',
-        'Asks the CPA which tax method is used rather than deciding it',
-        'Raises the surety\'s need for accrual-basis statements',
-        'Mentions retainage accounts set up ahead of time'
+        "Says plainly how the books were kept during the year",
+        "Explains what is being added — invoices and bills, correctly dated",
+        "Gives the year-end receivables and payables, with a schedule",
+        "Recommends a tax method and says why",
+        "Explains that a surety reads accrual statements, which the books can now produce",
+        "Mentions retainage accounts set up ahead of time"
       ]
     }
   ]
