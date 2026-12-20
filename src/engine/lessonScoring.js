@@ -7,6 +7,35 @@
 export const MASTERY_THRESHOLD = 0.9; // 90%+ correct on a lesson = mastered
 
 /**
+ * MOVING ON WITHOUT LOWERING THE BAR. (Dec 20, 2026.)
+ *
+ * The Dec 20 check found the 90% gate freezing whole subjects: Technology sat
+ * on one lesson from Dec 16 (80% twice), Aerospace averaged three tries a
+ * lesson, and getTodaysMission kept serving the same lesson because it
+ * serves the first one not mastered. The parent chose: after 2 tries at 80%
+ * or better he moves on, and the questions he missed go into daily Review —
+ * which recordLessonResult already does, keyed lessonId::questionId.
+ *
+ * MASTERY ITSELF IS UNCHANGED: still 90%, still the only thing that counts as
+ * mastered in every total and report. "Moved on" only means the next lesson
+ * opens. A Quarterly Exam never moves on — it tests, it does not teach.
+ */
+export const MOVE_ON_ATTEMPTS = 2;
+export const MOVE_ON_ACCURACY = 0.8;
+
+/** True when a lesson is not mastered but has earned the right to move on. */
+export function isMovedOn(progress, lesson = null) {
+  if (!progress || progress.mastered) return false;
+  if (lesson?.isQuarterlyExam) return false;
+  return (progress.attempts || 0) >= MOVE_ON_ATTEMPTS && (progress.bestAccuracy || 0) >= MOVE_ON_ACCURACY;
+}
+
+/** Mastered, or moved on: either way the next lesson is open. */
+export function isLessonCleared(progress, lesson = null) {
+  return Boolean(progress?.mastered) || isMovedOn(progress, lesson);
+}
+
+/**
  * Can this question be scored without a human reading it?
  *
  * Only `shortAnswer` cannot. Everything else is either a choice index or a
