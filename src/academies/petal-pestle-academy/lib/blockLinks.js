@@ -256,6 +256,11 @@ function bodyTarget(lessonsRead, progress = null) {
  * fired again at v3.40).
  */
 export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead = null, date = new Date(), progress = null) {
+  // ---- A BLOCK THAT NAMES ITS OWN SCREEN (Dec 20 2026, config/winterWeek.js) ----
+  if (block?.link?.view) {
+    return { kind: 'view', label: block.link.label, view: block.link.view, detail: block.link.detail || '' };
+  }
+
   // ---- SINGING & MOVEMENT — MATCHED BY ID, DELIBERATELY ABOVE THE GUARD ----
   //
   // Azianna asked for the singing and yoga course on Aug 19. The block has sat

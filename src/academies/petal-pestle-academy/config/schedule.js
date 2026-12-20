@@ -122,6 +122,8 @@
  * which checks each day shape (Mon/Wed and Tue/Thu) for gaps and overlaps
  * separately rather than assuming one chain fits every day.
  */
+import { specialDayBlocks } from './winterWeek.js';
+
 export const DEFAULT_SCHEDULE = [
   {
     id: 'blk-open',
@@ -530,6 +532,10 @@ export function blockMinutesOnDay(block, dow) {
  *  show up every day at the wrong length. */
 export function orderedBlocksForDay(blocks, date = new Date()) {
   const dow = isoWeekdayOf(date);
+  // Dec 20 2026: a special day (config/winterWeek.js) replaces the timetable
+  // for that one date. Her saved timetable is untouched.
+  const special = specialDayBlocks(date);
+  if (special) return orderedBlocks(special.map((b) => ({ ...b })));
   const visible = (blocks || [])
     .filter((b) => blockVisibleOnDay(b, dow))
     .map((b) => ({ ...b, minutes: blockMinutesOnDay(b, dow) }));
