@@ -91,3 +91,9 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - **Old July math try** (m7-fractions-1, 0%, from before math moved off the app) is left out of the subject average while it still holds exactly those values. Nothing deleted.
 - **Field trip copies:** her database held 2,570 trip rows for 23 trips. Cause: the import compared incoming rows only with trips on screen, so every deleted copy from the other computer was added again (99 per import). Fixed in the import. A one-time startup step then permanently removes the deleted copies (about 2,480), keeping every live trip, one deleted row per trip that has no live row, and anything holding work. The auto-backup keeps a copy of the file from before it.
 - Checks: scripts/verify-cleanup-dec20.mjs (new); verify-schedule-times, verify-aerospace-hour, verify-guitar and verify-timetable-order updated to the new day.
+
+## 2026-12-20 — Summer catch-up (parent chose it)
+- Lessons he fell behind on before the Nov 3 move to daily blocks finish in Summer Session (Jun 7 – Jul 31, 2027) instead of lengthening his days now. Nothing had to move for that: the next lesson served is always the first one not cleared, and summer weekdays are school days with the same daily blocks.
+- Pacing panel: Aerospace and Technology (subjects.js SUMMER_CATCH_UP) may spill into summer at 3 lessons a week, less the summer's own lessons. A row whose gap fits there reads "Summer catch-up" with how many finish before May 26 and how many in summer. A gap bigger than the summer room is still shown as a problem.
+- Today: a lesson whose own quarter has ended reads "Catch-up from Q1 · …" (any subject).
+- Check: scripts/verify-summer-catchup.mjs.
