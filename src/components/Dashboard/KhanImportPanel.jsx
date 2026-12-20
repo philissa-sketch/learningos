@@ -80,7 +80,7 @@ export function KhanImportPanel() {
     <div className={box}>
       <h3 className="text-lg font-semibold text-slate-800">Import Khan scores</h3>
       <p className="text-sm text-slate-600 mt-1">
-        In your Khan teacher account: <b>My Classes → Reports → Download CSV</b>. Then choose that file here.
+        In your Khan teacher account: <b>Reports → Assignments → Download CSV</b> (or Class Settings → Download student data). Then choose that file here. Only work assigned through the class is in that file.
         The import only fills grades that are still empty. It never changes or deletes a grade you entered, and it backs up first.
       </p>
 

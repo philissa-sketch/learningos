@@ -83,6 +83,23 @@ ok(p3.fill.length === 1 && p3.fill[0].percent === 82 && p3.fill[0].raw === '9/11
 // A one-word title must not grab a unit by accident.
 ok(k.matchUnit('Unit test: Volume of cones', [{ id: 9, skillTitle: 'Volume' }, { id: 10, skillTitle: 'Volume of cones' }])?.id === 10, 'more specific unit wins over a one-word title');
 
+// ---- The REAL Khan export (Class Settings / Reports > Assignments > Download CSV, Dec 2026) ----
+const realHeaderText = read('scripts/fixtures/khan-assignments-headers-2026-12.csv');
+const real = k.parseCsv(realHeaderText);
+const rc = k.detectColumns(real.headers);
+ok(rc.title === 'Assignment Name' && rc.student === 'Student Name', 'real export: title and student columns found');
+ok(rc.correct === 'Highest Number Of Questions Correct Ever' && rc.total === 'Total Number Of Questions', 'real export: best-attempt correct / total used for the score');
+ok(rc.url === 'Assignment URL' && rc.type === 'Assignment Type' && rc.date === 'Most Recent Completion Date', 'real export: URL, type and completion date found');
+
+const realRows = realHeaderText.trim() + '\n'
+  + '"Ratios: Unit test",MarsCorn2052,,7,12,2,2026-12-18,2026-12-15,2026-12-19,https://www.khanacademy.org/math/cc-sixth-grade-math/cc-6th-ratios-prop-topic/test/cc-6th-ratios-prop-unit-test,Unit test\n'
+  + '"Ratios: Quiz 1",MarsCorn2052,,3,4,1,2026-12-16,2026-12-15,2026-12-19,https://www.khanacademy.org/math/cc-sixth-grade-math/cc-6th-ratios-prop-topic/quiz/cc-6th-ratios-prop-quiz-1,Quiz\n';
+const rp = k.parseCsv(realRows);
+const realUnits = [{ id: 20, subject: 'math', skillTitle: 'Ratios and rates', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-sixth-grade-math/cc-6th-ratios-prop-topic', grade: null, gradePercent: null }];
+const rplan = k.planKhanImport({ records: rp.records, cols: k.detectColumns(rp.headers), units: realUnits, student: 'MarsCorn2052' });
+ok(rplan.fill.length === 1 && rplan.fill[0].unit.id === 20 && rplan.fill[0].percent === 58 && rplan.fill[0].raw === '7/12', 'real export: unit test matched by its link, 7/12 = 58%');
+ok(rplan.practice.length === 1 && rplan.practice[0].kind === 'quiz', 'real export: quiz (by Assignment Type) is a signal, not a grade');
+
 // Source checks: write path and backup-first.
 const store = read('src/store/useAppStore.js');
 const body = store.slice(store.indexOf('async importKhanScores('), store.indexOf('// ---- Gamification: coins'));

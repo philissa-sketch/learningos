@@ -81,10 +81,15 @@ const COLUMN_PATTERNS = {
   title: [/^assignment( name| title)?$/, /^content( title| name)?$/, /^title$/, /^exercise$/, /^skill$/, /assignment/, /content/, /title/],
   unit: [/^unit$/, /unit name/, /^unit title$/],
   score: [/^score$/, /^score %$/, /^percent( correct)?$/, /^%$/, /score/, /percent/, /grade/],
-  correct: [/^(questions )?correct$/, /num(ber)? correct/, /^points( earned)?$/],
-  total: [/^(questions )?total$/, /total questions/, /^out of$/, /^points possible$/, /possible/],
-  status: [/^status$/, /completion/, /^completed$/],
-  date: [/completed (on|at|date)/, /^completion date$/, /^date completed$/, /submitted/, /^due( date)?$/, /date/]
+  // Real Khan header (Dec 2026): "Highest Number Of Questions Correct Ever".
+  // Khan keeps a learner's best attempt as the score of record, so that wins
+  // over "Number Of Questions Correct At Due Date".
+  correct: [/highest number of questions correct/, /questions correct at due date/, /^(questions )?correct$/, /num(ber)? correct/, /^points( earned)?$/],
+  total: [/total number of questions/, /^(questions )?total$/, /total questions/, /^out of$/, /^points possible$/, /possible/],
+  url: [/assignment url/, /^url$/, /link/],
+  type: [/assignment type/, /^type$/, /activity type/],
+  status: [/^status$/, /^completion( status)?$/, /^completed$/],
+  date: [/most recent completion date/, /completed (on|at|date)/, /^completion date$/, /^date completed$/, /submitted/, /^due( date)?$/, /date/]
 };
 
 /** Map each role to the header that fills it, or null. */
@@ -113,8 +118,8 @@ export function titleKey(s) {
 }
 
 /** What kind of Khan activity a CSV title is. Only unit tests and challenges grade a unit. */
-export function activityKind(title) {
-  const t = norm(title);
+export function activityKind(title, type = '') {
+  const t = `${norm(type)} ${norm(title)}`;
   if (/course challenge/.test(t)) return 'course-challenge';
   if (/unit test/.test(t)) return 'unit-test';
   if (/\bquiz\b/.test(t)) return 'quiz';
@@ -133,8 +138,30 @@ function scoreOf(rec, cols) {
   return null;
 }
 
+const urlPath = (u) => {
+  try { return new URL(String(u)).pathname.replace(/\/+$/, '').toLowerCase(); } catch { return ''; }
+};
+
+/**
+ * Match by link first: a unit test's address starts with its unit's address
+ * (…/cc-sixth-grade-math/cc-6th-ratios-prop-topic/test/…). The longest unit
+ * address that prefixes the assignment address wins.
+ */
+export function matchUnitByUrl(assignmentUrl, units) {
+  const a = urlPath(assignmentUrl);
+  if (!a) return null;
+  let best = null;
+  for (const u of units) {
+    const p = urlPath(u.khanAcademyUrl);
+    if (p && (a === p || a.startsWith(`${p}/`)) && (!best || p.length > urlPath(best.khanAcademyUrl).length)) best = u;
+  }
+  return best;
+}
+
 /** Find the one LearningOS unit a Khan title belongs to, or null. */
-export function matchUnit(khanTitle, units, unitHint = '') {
+export function matchUnit(khanTitle, units, unitHint = '', assignmentUrl = '') {
+  const byUrl = assignmentUrl ? matchUnitByUrl(assignmentUrl, units) : null;
+  if (byUrl) return byUrl;
   const keys = [titleKey(unitHint), titleKey(khanTitle)].filter(Boolean);
   for (const k of keys) {
     const exact = units.filter((u) => titleKey(u.skillTitle) === k);
@@ -192,9 +219,9 @@ export function planKhanImport({ records = [], cols = {}, units = [], student = 
     if (!khanTitle) continue;
     const score = scoreOf(rec, cols);
     if (!score) { plan.unscored.push({ khanTitle }); continue; }
-    const unit = matchUnit(khanTitle, units, cols.unit ? rec[cols.unit] : '');
+    const unit = matchUnit(khanTitle, units, cols.unit ? rec[cols.unit] : '', cols.url ? rec[cols.url] : '');
     if (!unit) { plan.unmatched.push({ khanTitle, percent: score.percent }); continue; }
-    const kind = activityKind(khanTitle);
+    const kind = activityKind(khanTitle, cols.type ? rec[cols.type] : '');
     if (!KIND_RANK[kind]) { plan.practice.push({ unit, khanTitle, kind, percent: score.percent }); continue; }
     const prev = best.get(unit.id);
     // Course challenge beats unit test; within a kind, the higher score (Khan
