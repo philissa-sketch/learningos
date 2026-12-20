@@ -203,7 +203,10 @@ export default function App({ initialView = 'dashboard', onSignOut }) {
     const ok = focus
       && (focus.kind === 'book' || focus.kind === 'assignment' || focus.kind === 'grade')
       && typeof focus.id === 'number';
-    setAcademicFocus(ok ? { kind: focus.kind, id: focus.id } : null);
+    // 'placement' (Dec 20, 2026) carries no id: it opens the Placement tab,
+    // which the make-up week card on Today points him to.
+    const placement = focus && focus.kind === 'placement';
+    setAcademicFocus(ok ? { kind: focus.kind, id: focus.id } : placement ? { kind: 'placement' } : null);
     setView('academic');
   };
   /**

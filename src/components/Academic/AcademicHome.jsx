@@ -98,7 +98,7 @@ const TABS = [
  */
 export function AcademicHome({ focus = null }) {
   const [tab, setTab] = useState(
-    focus?.kind === 'grade' ? 'setup' : focus?.kind === 'assignment' ? 'assignments' : 'books'
+    focus?.kind === 'grade' ? 'setup' : focus?.kind === 'assignment' ? 'assignments' : focus?.kind === 'placement' ? 'placement' : 'books'
   );
 
   return (

@@ -49,7 +49,8 @@ export const TIMETABLE_QUESTIONS = Object.freeze([
   'TERMS',
   'HOLIDAY_NOTE',
   'OUTSIDE_TERM_LABEL',
-  'SUBJECTS_BY_TERM'
+  'SUBJECTS_BY_TERM',
+  'MAKEUP_WEEKS'
 ]);
 
 const slot = (content) => (content && typeof content.timetable === 'object' && content.timetable) || {};
@@ -95,6 +96,21 @@ export function holidayName(content, date) {
   if (!key) return null;
   const hit = arr(slot(content).SCHOOL_HOLIDAYS).find((h) => h && h.date === key);
   return hit ? hit.name : null;
+}
+
+/**
+ * A MAKE-UP WEEK the school has declared, or null. (Dec 20, 2026.)
+ *
+ * Not a holiday: these are real school days, attendance counts, and the work
+ * is real. What changes is WHAT the day is for — no new lessons, only
+ * catching up and anything the school names (a placement test). The parent:
+ * "this is the winter break week ... I will like this week to be for makeup
+ * work and his placement test." Entries: { start, end, name, note }.
+ */
+export function makeupWeekFor(content, date) {
+  const key = dateKey(date);
+  if (!key) return null;
+  return arr(slot(content).MAKEUP_WEEKS).find((w) => w && key >= w.start && key <= w.end) || null;
 }
 
 /** The term a date falls in, for a school that keeps terms — otherwise null. */

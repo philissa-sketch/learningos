@@ -54,6 +54,7 @@ import { ACTIVE_SUBJECTS, KHAN_TAUGHT_SUBJECTS, LESSON_TRACK_SUBJECTS, PARTICIPA
 import { defaultSchedule } from './data/schedule/defaultSchedule.js';
 import { SCHOOL_HOLIDAYS } from './data/schedule/schoolHolidays.js';
 import { HOLIDAY_NOTE, WEEK_PATTERN } from './data/schedule/weekPattern.js';
+import { MAKEUP_WEEKS } from './data/schedule/makeupWeeks.js';
 import { dailyDrills } from './data/writing/dailyDrills.js';
 import { MATH_DIAGNOSTIC } from './data/diagnostics/math7.js';
 import { ELA_DIAGNOSTIC } from './data/diagnostics/ela7.js';
@@ -101,7 +102,7 @@ export const schoolYear = { FIRST_DAY, PERIODS };
 
 export const subjects = { ACTIVE_SUBJECTS, KHAN_TAUGHT_SUBJECTS, LESSON_TRACK_SUBJECTS, PARTICIPATION_SUBJECTS, STRANDS, SUBJECT_ALIASES, SUBJECT_CARD_LABELS, SUBJECT_LABELS, WEEKLY_LESSON_TARGETS };
 
-export const timetable = { HOLIDAY_NOTE, SCHOOL_HOLIDAYS, WEEK_PATTERN, defaultSchedule };
+export const timetable = { HOLIDAY_NOTE, MAKEUP_WEEKS, SCHOOL_HOLIDAYS, WEEK_PATTERN, defaultSchedule };
 
 /**
  * ---- THE PLACEMENT SLOT, FILLED AT LAST (Nov 30, 2026) ----
