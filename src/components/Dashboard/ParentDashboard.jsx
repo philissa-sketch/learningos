@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { KhanImportPanel } from './KhanImportPanel.jsx';
 import { guardianWord, learnerWord, stateWord } from '../../lib/schoolWords.js';
 import { useAppStore, totalMasteredCount, khanStrandFor } from '../../store/useAppStore.js';
 import { XP_PER_COIN, XP_PER_CREDIT, CREDIT_AUTO_APPROVE_MAX } from '../../lib/economy.js';
@@ -1058,6 +1059,7 @@ export function ParentDashboard({ onSignOut, onOpenAcademicCenter = null, onOpen
               note="A grade level opens when the one below it has been passed. The target is Algebra I in 8th grade, which is what puts Calculus in 12th."
             />
           </div>
+          <KhanImportPanel />
           <KhanAcademyGradesSection />
         </>
       )}

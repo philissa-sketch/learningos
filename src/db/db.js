@@ -2620,6 +2620,67 @@ db.version(37).stores({
   learnerProfile: 'section',
   diagnostics: '++id, subject, takenAt, syncId'
 });
+// v38 (Dec 20, 2026) — khanActivity. One row per activity line from Khan's
+// per-student Activity log (exercise, quiz, unit test…), pulled weekly so the
+// struggle signals see his SELF-PACED work, which Khan's assignment CSV never
+// includes. Keyed by date|course|activity so re-importing the same week is a
+// no-op. Rows are only ever added or refreshed, never deleted.
+db.version(38).stores({
+  meta: 'id',
+  lessonProgress: 'lessonId',
+  writingEntries: '++id, promptId, completedAt',
+  typingScores: 'passageId',
+  weeklyWordState: 'skill',
+  schedule: 'id',
+  typingLessonProgress: 'lessonId',
+  attendance: 'date',
+  parentNotes: '++id, createdAt',
+  assignments: '++id, dueDate, completed, syncId',
+  readingLog: '++id, date, syncId', // v34: syncId
+  portfolio: '++id, dateCompleted, syncId', // v34: syncId
+  khanAcademyAssignments: '++id, subject, completed',
+  reviewSchedule: 'generatorId',
+  selfExplanations: '++id, lessonId, completedAt, syncId',
+  studyCycle: 'key',
+  peBodyMetrics: '++id, date',
+  peDailyLog: 'date',
+  peWorkoutLog: '++id, date, category',
+  peWeeklyGoals: 'weekKey',
+  peMeals: '++id, date, mealType, syncId', // v34: syncId
+  academicBooks: '++id, subject, slotId, status',
+  academicAssignments: '++id, subject, slotId, quarter, status, dueDate',
+  adminRecords: '++id, kind, date',
+  courseDescriptions: 'subject',
+  complianceChecks: 'key',
+  evidenceLinks: 'key',
+  parentAuth: 'id',
+  missionEvaluations: 'quarter',
+  rewards: '++id, active, createdAt, syncId',
+  rewardRedemptions: '++id, status, createdAt, syncId',
+  readinessAwards: 'skillId',
+  fieldTrips: '++id, date, status, syncId',
+  messages: '++id, createdAt',
+  khanDailyLog: 'date',
+  gardenLog: '++id, date, kind',
+  guitarLog: '++id, date, kind',
+  typingLog: '++id, date, kind',
+  ledger: 'entryId, currency, kind, at',
+  dreamGoals: 'syncId, status, createdAt',
+  morningMeetings: 'date',
+  learnerProfile: 'section',
+  diagnostics: '++id, subject, takenAt, syncId',
+  khanActivity: 'key, date, course'
+});
+
+export async function loadAllKhanActivity() {
+  return db.khanActivity.toArray();
+}
+
+export async function bulkPutKhanActivity(rows) {
+  if (!rows || rows.length === 0) return;
+  return db.khanActivity.bulkPut(rows);
+}
+
 
 
 /**
@@ -2680,6 +2741,7 @@ export const EXPORT_TABLE_POLICY = {
   academicBooks: true,
   academicAssignments: true,
   diagnostics: true,
+  khanActivity: 'A copy of Khan\'s own Activity log, imported on the parent\'s computer and re-importable from Khan at any time. Nothing in it is his work done here.',
   adminRecords: 'Her compliance records and her judgments. A file leaving his computer must not be able to overwrite them.',
   courseDescriptions: 'Her transcript writing. Same reason as adminRecords.',
   complianceChecks: 'Her checklist. Same reason as adminRecords.',
