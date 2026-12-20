@@ -1,3 +1,5 @@
+import { suggestJournalRubric } from '../../lib/suggestedGrade.js';
+import { requirementsFor as slotRequirementsFor } from '../../content/slots/writing.js';
 import { useMemo, useState } from 'react';
 import { guardianWord, learnerWord, stateWord } from '../../lib/schoolWords.js';
 import { useAppStore } from '../../store/useAppStore.js';
@@ -828,6 +830,7 @@ export function MissionControlBoard({ onGoTo, onOpenAcademicCenter = null }) {
    * than disappearing. It leaves the queue when the board is next opened.
    */
   const promptTitleById = Object.fromEntries(writingPrompts.map((p) => [p.id, p.title]));
+  const promptById = Object.fromEntries(writingPrompts.map((p) => [p.id, p]));
   const gradeQueue = [];
   // His own writing is not in the grading queue any more -- it is read and
   // replied to, and it is counted separately so "3 things need a grade" stays
@@ -871,7 +874,15 @@ export function MissionControlBoard({ onGoTo, onOpenAcademicCenter = null }) {
       key: `writing-${entry.id}`,
       kind: 'Writing Journal',
       title: promptTitleById[entry.promptId] || 'Journal entry',
-      detail: `${entry.wordCount || 0} words · read it before grading`,
+      // The rule-based suggestion rides along (Dec 20, 2026), so a one-tap
+      // grade on Sunday still sees it. lib/suggestedGrade.js.
+      detail: `${entry.wordCount || 0} words · suggested ${
+        suggestJournalRubric(entry.text, {
+          requirements: slotRequirementsFor(academyContent(), entry.promptId),
+          minWords: promptById[entry.promptId]?.minWords || 0,
+          typingMs: entry.typingMs
+        }).letter || '—'
+      } · read it before grading`,
       type: 'letter',
       grade: entry.grade || null,
       onGrade: (g) => { gradeWritingEntry(entry.id, g); pin(`writing-${entry.id}`); },

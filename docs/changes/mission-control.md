@@ -38,3 +38,16 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - Her grading screens (journal rubric and assignment grading) now show: typing time and words a minute, refused pastes, and any AI-page leftovers in the text ("AI Mode", "You said", AI disclaimers, chatbot wording, markdown). These are facts, not a grade.
 - Touches saved work: adds fields only (typingMs, pasteBlocked, draftTextTypingMs, finalTextTypingMs). Older entries show no time.
 - Check: scripts/verify-own-words.mjs; verify-planner-feeds updated for the new optional argument.
+
+## 2026-12-20 — Suggested grade on journal entries (parent confirms)
+- The journal grading panel shows a rule-based suggestion for each rubric row (Structure, Clarity, Detail, Mechanics) with the reason, plus the letter. "Use these" fills the scores; Save is still hers. If her scores come out 8+ points above it, an amber line asks her to take another look.
+- Rules: the drill's required parts, paragraphs and sentences, length against the prompt's minimum, specifics vs vague words, run-ons, capitals and end punctuation. Copied-looking text (AI-page leftovers, or typed faster than anyone writes) is suggested 1s, with the reason. It does not judge ideas, facts or spelling.
+- The Sunday board shows the suggested letter beside each ungraded journal entry.
+- Touches saved work: no. Nothing is stored; the suggestion is worked out on screen.
+- Check: scripts/verify-suggested-grade.mjs.
+
+## 2026-12-20 — Weekly grading review import (parent's choice: Claude grades weekly from his export)
+- New "Import grading review" on the Writing Journal screen. It reads a grading-review-YYYY-MM-DD.json and attaches a review (letter, rubric, subject-accuracy score and note, a comment for her, a suggested note for him) to each matching ungraded journal entry or assignment.
+- The journal grading panel shows the review with "Use these", which fills the rubric and the note. Assignment grading shows the review beside his work. Nothing is graded until she saves. Graded work is never touched.
+- Touches saved work: adds a `review` field only.
+- Check: scripts/verify-grading-review.mjs.
