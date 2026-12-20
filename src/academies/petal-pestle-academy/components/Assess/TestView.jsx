@@ -4,7 +4,7 @@ import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 import { speechSupported, speakChunks, stopSpeaking, chunksForItem } from '../../lib/speech.js';
 import { bankItemById } from '../../data/assessments/appBank.js'; // v3.25 — every course
 import { gradeTest, presentQuestion } from '../../lib/assessmentEngine.js';
-import { EXIT_TICKET } from '../../config/assessment.js';
+import { EXIT_TICKET, TEST_READ_ALOUD } from '../../config/assessment.js';
 import { lessonById } from '../../data/lessons/appCourses.js'; // v3.96 — every course
 import { MarigoldPraise } from '../Mentor/MarigoldPraise.jsx';
 import { Celebration } from '../Mentor/Celebration.jsx';
@@ -196,10 +196,20 @@ export function TestView({ form, onExit, onOpenLesson, canOpenLesson }) {
   const allAnswered = answeredCount === questions.length;
 
   // Stop Dr. Marigold mid-sentence if the question changes underneath her.
+  // Dec 20 2026: on a course test, she then reads the new question aloud
+  // without being asked (config/assessment.js TEST_READ_ALOUD).
+  const autoRead =
+    TEST_READ_ALOUD.autoRead && TEST_READ_ALOUD.kinds.includes(form?.kind) && speechSupported();
   useEffect(() => {
     stopSpeaking();
     setSpeaking(false);
-  }, [index, phase]);
+    if (autoRead && phase === 'taking' && current) {
+      if (speakChunks(chunksForItem(current), { onEnd: () => setSpeaking(false) })) {
+        setSpeaking(true);
+        setUsedReadAloud(true);
+      }
+    }
+  }, [index, phase, autoRead]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -470,6 +480,7 @@ export function TestView({ form, onExit, onOpenLesson, canOpenLesson }) {
           </button>
         )}
         {speechSupported() &&
+          !autoRead &&
           index === 0 &&
           !usedReadAloud &&
           (form?.kind === 'weekly' || form?.kind === 'quarter') && (
