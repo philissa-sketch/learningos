@@ -15,6 +15,7 @@
 // ---------------------------------------------------------------------------
 
 import Dexie from 'dexie';
+import { addToRecycleBin } from '../../../lib/recycleBin.js';
 import { mergeGameEntries, countNewEntries } from '../data/games/gameCodes.js';
 import {
   answerKey,
@@ -347,6 +348,24 @@ export async function putReviewItems(items) {
  * knows exactly what stays.
  */
 export async function resetEverything() {
+  // Dec 20, 2026 — a copy first. Everything this clears goes into the recycle
+  // bin as ONE snapshot (lib/recycleBin.js), which the automatic backup writes
+  // to learningos-recycle-bin.json. A reset pressed by mistake, or regretted a
+  // month later, can then be undone from a file instead of being gone.
+  try {
+    const [strandStates, answers, sittings, ledger, requests, metaRows] = await Promise.all([
+      db.strandStates.toArray(), db.answers.toArray(), db.sittings.toArray(),
+      db.ledger.toArray(), db.requests.toArray(), db.meta.toArray()
+    ]);
+    const RESET_META = ['unlockedItems', 'equippedGear', 'dreamGoalId', 'diagnosticStartedAt', 'diagnosticCompletedAt'];
+    await addToRecycleBin([{
+      label: 'Reset everything (Grown-Up Corner) — snapshot of what was cleared',
+      table: 'reset-snapshot',
+      row: { strandStates, answers, sittings, ledger, requests, meta: metaRows.filter((m) => RESET_META.includes(m.key)) }
+    }]);
+  } catch {
+    /* the reset still runs; the automatic backup keeps its own copy from before */
+  }
   await db.transaction('rw', db.meta, db.strandStates, db.answers, db.sittings, db.ledger, db.requests, async () => {
     await db.strandStates.clear();
     await db.answers.clear();
