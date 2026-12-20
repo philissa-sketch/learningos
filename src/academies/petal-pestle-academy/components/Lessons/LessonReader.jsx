@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
+import { WordsFirst } from './WordsFirst.jsx';
 import { speechSupported, speakChunks, stopSpeaking, chunksForItem } from '../../lib/speech.js';
 import { practiceGateResult, PRACTICE_GATE } from '../../config/assessment.js';
 import { itemsForLesson, bankItemById } from '../../data/assessments/appBank.js'; // v3.25 — every course
@@ -443,6 +444,10 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
         </p>
       </section>
 
+      {/* ---- WORDS FIRST (Dec 20 2026) — the glossary moved here from after the
+           lesson, with a quick ungraded match check. See WordsFirst.jsx. ---- */}
+      <WordsFirst glossary={lesson.glossary} lessonId={lesson.id} />
+
       {/* ---- THE VIDEO — IT SITS ABOVE THE PROSE, AND THAT IS THE WHOLE POINT --
 
            Moved here at v3.41, from below every beat.
@@ -580,31 +585,12 @@ export function LessonReader({ lesson, onBack, unitTitle }) {
            meanings on the page, read-aloud like everything else, is the
            difference between hearing a word once and owning it.
            ------------------------------------------------------------------ */}
-      {lesson.glossary?.length > 0 ? (
-        <section className="mt-5 rounded-petal border-2 border-gold-500/45 bg-gold-300/15 px-5 py-4">
-          <p className="label-caps">The words for this lesson</p>
-          <p className="mt-1 text-xs text-ink-700">
-            Say each one out loud. Then say what it means without looking.
-          </p>
-          <dl className="mt-3 space-y-2">
-            {lesson.glossary.map((g) => (
-              <div
-                key={g.word}
-                className="rounded-xl border border-cream-300 bg-white px-3.5 py-2.5"
-              >
-                <dt className="text-sm font-700 text-ink-900">{g.word}</dt>
-                <dd className="mt-0.5 text-[0.9rem] leading-relaxed text-ink-700">{g.plain}</dd>
-              </div>
-            ))}
-          </dl>
+      {/* Dec 20 2026: the glossary now renders BEFORE the lesson (WordsFirst, above). */}
+      {!(lesson.glossary?.length > 0) && lesson.words?.length > 0 && (
+        <section className="mt-5 rounded-petal border border-cream-300 bg-cream-100 px-4 py-3">
+          <p className="label-caps">Words from this lesson</p>
+          <p className="mt-1.5 text-sm text-ink-900">{lesson.words.join(' · ')}</p>
         </section>
-      ) : (
-        lesson.words?.length > 0 && (
-          <section className="mt-5 rounded-petal border border-cream-300 bg-cream-100 px-4 py-3">
-            <p className="label-caps">Words from this lesson</p>
-            <p className="mt-1.5 text-sm text-ink-900">{lesson.words.join(' · ')}</p>
-          </section>
-        )
       )}
 
       {/* ---- doing ---- */}
