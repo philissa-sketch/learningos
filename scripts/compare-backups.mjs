@@ -84,7 +84,8 @@ say(workLost ? '  ACTION: restore from the backup dated just before the drop (Im
 
 const text = out.join('\n');
 console.log(text);
-const stamp = new Date().toISOString().slice(0, 10);
+const now = new Date();
+const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 try {
   writeFileSync(join(folder, `backup-compare-${stamp}.txt`), text);
 } catch { /* printing is enough */ }
