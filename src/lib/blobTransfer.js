@@ -133,3 +133,32 @@ export function decodeBlobFields(rows, fields) {
     return next;
   });
 }
+
+/**
+ * EVERY BLOB FIELD, WHATEVER IT IS CALLED (Dec 20, 2026).
+ *
+ * The automatic backup read raw rows and JSON.stringify'd them, which turns a
+ * photo into `{}` — so a backup "had" his pictures and could not give them
+ * back. The backup does not know table schemas, so these find the Blob fields
+ * themselves.
+ */
+export async function encodeAnyBlobs(rows) {
+  if (!Array.isArray(rows) || !rows.length) return rows;
+  const fields = new Set();
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') continue;
+    for (const [k, v] of Object.entries(row)) if (isTransferableBlob(v)) fields.add(k);
+  }
+  return fields.size ? encodeBlobFields(rows, [...fields]) : rows;
+}
+
+/** The other direction: every encoded blob back into a File. */
+export function decodeAnyBlobs(rows) {
+  if (!Array.isArray(rows) || !rows.length) return rows;
+  const fields = new Set();
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') continue;
+    for (const [k, v] of Object.entries(row)) if (isEncodedBlob(v)) fields.add(k);
+  }
+  return fields.size ? decodeBlobFields(rows, [...fields]) : rows;
+}

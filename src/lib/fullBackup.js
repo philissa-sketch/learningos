@@ -13,6 +13,7 @@
  * set up the computer, then Import → "from a file".
  */
 import { buildMigrationFile } from './migrationFile.js';
+import { encodeAnyBlobs, decodeAnyBlobs } from './blobTransfer.js';
 import { DB_PREFIX } from '../academies/registry.js';
 
 function openExisting(name) {
@@ -67,16 +68,19 @@ export async function listOwnSchoolDatabases() {
 /** Every store of one existing database, read-only. */
 export async function dumpDatabase(name) {
   const conn = await openExisting(name);
+  const tables = {};
   try {
     const stores = [...conn.objectStoreNames];
-    const tables = {};
     if (!stores.length) return tables;
     const tx = conn.transaction(stores, 'readonly');
     for (const store of stores) tables[store] = await readStore(tx, store);
-    return tables;
   } finally {
     conn.close();
   }
+  // Photos as base64, AFTER the read transaction (an await inside it would
+  // let IndexedDB close it). Without this every picture became `{}`.
+  for (const store of Object.keys(tables)) tables[store] = await encodeAnyBlobs(tables[store]);
+  return tables;
 }
 
 /** One file per own-school database. */
@@ -128,7 +132,7 @@ export async function restoreOwnSchoolFile(parsed) {
         const tx = conn.transaction(stores, 'readwrite');
         for (const s of stores) {
           const store = tx.objectStore(s);
-          for (const row of parsed.tables[s] || []) {
+          for (const row of decodeAnyBlobs(parsed.tables[s] || [])) {
             // A store with in-line keys takes the row as is; one without needs no key here
             // because these rows were read from the same store with getAll().
             store.put(row);
@@ -168,6 +172,7 @@ export async function buildFullBackup() {
       conn.close();
     }
   }
+  for (const key of Object.keys(tables)) tables[key] = await encodeAnyBlobs(tables[key]);
   return buildMigrationFile(tables, { sourceOrigin: location.origin, sourceDatabase: names.join(', ') });
 }
 

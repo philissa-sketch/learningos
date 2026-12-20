@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { guardianWord } from '../lib/schoolWords.js';
 import { useAppStore } from '../store/useAppStore.js';
+import { useOwnWords } from '../components/Writing/useOwnWords.js';
 import { checkReflection, REFLECTION_MIN_WORDS } from '../lib/reflectionStandard.js';
 import { isAnswerCorrect, scoreLessonAttempt, getWrongAnswerFeedback, isAutoGradable } from './lessonScoring.js';
 import { hashSeed, shuffleQuestionChoices, shuffleQuestionSet } from './shuffleChoices.js';
@@ -139,6 +140,8 @@ export function LessonEngine({ lesson, onExit, onOpenView }) {
 
   // --- Self-explanation state (gap 3 — ungraded "teach it back" free text) ---
   const [reflectionText, setReflectionText] = useState('');
+  // "In your own words" now means it: paste is off (Dec 20, 2026).
+  const ownReflection = useOwnWords('lesson-explain:' + lesson.id);
 
   // --- Apply-It state (Learn-Do template's Active Application stage) ---
   const [applyItResult, setApplyItResult] = useState(null);
@@ -664,12 +667,14 @@ export function LessonEngine({ lesson, onExit, onOpenView }) {
           </p>
         </NovaMessage>
         <textarea
+          {...ownReflection.boxProps}
           value={reflectionText}
           onChange={(e) => setReflectionText(e.target.value)}
           rows={5}
           placeholder="Type your explanation here..."
           className="w-full rounded-lg border border-space-600 bg-space-900 px-4 py-3 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
         />
+        {ownReflection.notice && <p className="text-xs text-signal-amber">{ownReflection.notice}</p>}
         <div className="flex items-start justify-between gap-3">
           <p className="text-xs text-ink-500">
             Graded on how clearly you explain it, not on being right first time.

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { normalizeEvidenceUrl } from '../../lib/driveLinks.js';
 import { useAppStore } from '../../store/useAppStore.js';
+import { shrinkImage } from '../../lib/imageShrink.js';
 
 /**
  * ---- THE PHOTO OF THE BUILD. (Sept 24, 2026.) ----
@@ -118,6 +119,70 @@ export function BuildPhotoLink({ assignment, onSave }) {
           {saved && !value.trim() ? 'Remove' : 'Save photo link'}
         </button>
       </div>
+      {msg && <p className="mt-1 text-[11px] text-ink-400">{msg}</p>}
+    </div>
+  );
+}
+
+/** True only for a real picture Blob (an import can leave an empty husk). */
+export function isPhotoBlob(v) {
+  return typeof Blob !== 'undefined' && v instanceof Blob && v.size > 0;
+}
+
+/**
+ * The attached photo of a build, as a picture (Dec 20, 2026). Shared by his
+ * assignment card and her grading screen, so both show the same thing.
+ */
+export function AssignmentPhotoThumb({ assignment, className = '' }) {
+  const [url, setUrl] = useState(null);
+  const file = assignment?.photoFile;
+  useEffect(() => {
+    if (!isPhotoBlob(file)) { setUrl(null); return undefined; }
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noreferrer" className={'block ' + className}>
+      <img src={url} alt={assignment.photoName || 'Photo of the build'} className="max-h-56 rounded-md border border-space-700 object-contain" />
+    </a>
+  );
+}
+
+/**
+ * "Add photo" — the picture itself, from the computer. No Drive needed, and
+ * it travels to the other computer in his export file.
+ */
+export function BuildPhotoFile({ assignment }) {
+  const attach = useAppStore((s) => s.attachAssignmentPhoto);
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const has = isPhotoBlob(assignment.photoFile);
+  async function pick(e) {
+    const chosen = e.target.files?.[0];
+    e.target.value = '';
+    if (!chosen || busy) return;
+    setBusy(true);
+    const small = await shrinkImage(chosen);
+    const res = await attach(assignment.id, small);
+    setMsg(res?.ok ? 'Photo added. It goes to the other computer with your next export.' : res?.error || 'That did not save.');
+    setBusy(false);
+    setTimeout(() => setMsg(null), 3500);
+  }
+  return (
+    <div className="mt-3 border-t border-space-700 pt-2">
+      <p className="text-[10px] font-display uppercase tracking-widest text-signal-cyan">Photo of the build</p>
+      <AssignmentPhotoThumb assignment={assignment} className="mt-2" />
+      <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-md bg-signal-cyan px-3 py-1.5 text-xs font-display font-700 text-space-950 hover:brightness-110">
+        {busy ? 'Saving…' : has ? 'Change photo' : 'Add photo'}
+        <input type="file" accept="image/*" className="hidden" onChange={pick} disabled={busy} />
+      </label>
+      {has && (
+        <button type="button" onClick={() => attach(assignment.id, null)} className="ml-2 text-[11px] text-ink-500 underline">
+          Remove
+        </button>
+      )}
       {msg && <p className="mt-1 text-[11px] text-ink-400">{msg}</p>}
     </div>
   );

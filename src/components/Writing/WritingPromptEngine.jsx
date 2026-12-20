@@ -4,6 +4,7 @@ import { guardianWord } from '../../lib/schoolWords.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { WritingCheckerLink } from './WritingCheckerLink.jsx';
 import { shrinkImage } from '../../lib/imageShrink.js';
+import { useOwnWords } from './useOwnWords.js';
 
 import { SaveToDriveButton } from '../Academic/SaveToDriveButton.jsx';
 import { checkWriting } from '../../lib/writingCheck.js';
@@ -46,6 +47,8 @@ export function WritingPromptEngine({ prompt, onExit }) {
   const clearWritingDraft = useAppStore((s) => s.clearWritingDraft);
   const savedDraft = useAppStore((s) => s.promptDrafts?.[prompt.id]?.text) || '';
   const [text, setText] = useState(savedDraft);
+  // Paste off + typing clock (Dec 20, 2026; parent's choice). lib/ownWords.js.
+  const own = useOwnWords('journal:' + prompt.id);
   /**
    * The draft as it stands on disk. Typing makes this stale, which is what
    * turns the "Draft kept" line on — he should be able to see the difference
@@ -233,7 +236,9 @@ export function WritingPromptEngine({ prompt, onExit }) {
     try {
       entry = await submitWritingEntry(prompt.id, text, {
         checkIssues: issueCount,
-        photoFile: isHandsOn ? photoFile : null
+        photoFile: isHandsOn ? photoFile : null,
+        typingMs: own.typingMs(),
+        pasteBlocked: own.pasteBlocked()
       });
     } catch (err) {
       setSaving(false);
@@ -243,6 +248,7 @@ export function WritingPromptEngine({ prompt, onExit }) {
     }
     // The entry IS the record now; a leftover draft would be a second copy.
     await clearWritingDraft(prompt.id);
+    own.reset();
     // The entry IS the record now; a leftover draft would be a second copy.
     setDraftSaved('');
     setPhotoFile(null);
@@ -512,8 +518,10 @@ export function WritingPromptEngine({ prompt, onExit }) {
           </p>
         )}
         <textarea
+          {...own.boxProps}
           value={text}
           onChange={(e) => {
+            own.typed();
             setText(e.target.value);
             // A check he passed three paragraphs ago is not a check on what he
             // is about to save. Typing puts the button back to "Check it".
@@ -523,6 +531,7 @@ export function WritingPromptEngine({ prompt, onExit }) {
           placeholder="Start writing here…"
           className="w-full resize-none rounded-lg border border-space-700 bg-space-900 p-3 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
         />
+        {own.notice && <p className="mt-1 text-xs text-signal-amber">{own.notice}</p>}
         {/* Technical forms only (lesson flag). The button fills an EMPTY box
             with the part headings and is gone the moment there are words, so
             it can never replace writing. The checklist is advisory: it never

@@ -6305,7 +6305,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    * an unknown, never as a zero. A zero would read as "he checked and it was
    * clean", which is a claim this app would have no evidence for.
    */
-  async submitWritingEntry(promptId, text, { checkIssues = null, photoUrl = null, photoFile = null } = {}) {
+  async submitWritingEntry(promptId, text, { checkIssues = null, photoUrl = null, photoFile = null, typingMs = null, pasteBlocked = null } = {}) {
     const state = get();
     const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
     const completedAt = new Date().toISOString();
@@ -6322,6 +6322,10 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       grade: null,
       gradedAt: null,
       checkIssues: Number.isFinite(checkIssues) ? checkIssues : null,
+      // How long he typed and how many pastes were refused (Dec 20, 2026).
+      // Facts for her grading screen; see lib/ownWords.js.
+      typingMs: Number.isFinite(typingMs) ? typingMs : null,
+      pasteBlocked: Number.isFinite(pasteBlocked) ? pasteBlocked : null,
       /**
        * A BUILD IS NOT WORDS. (Oct 27, 2026.)
        *
@@ -6392,6 +6396,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         wordCount,
         completedAt,
         checkIssues: entry.checkIssues,
+        typingMs: entry.typingMs,
+        pasteBlocked: entry.pasteBlocked,
         // A picture added on the second press is the one thing a repeat save
         // may legitimately carry; never blank one he already attached.
         ...(entry.photoUrl ? { photoUrl: entry.photoUrl } : {}),
@@ -7735,6 +7741,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
      * See lib/blobTransfer.js for why the base64 is chunked.
      */
     exportPayload.writingEntries = await encodeBlobFields(exportPayload.writingEntries, ['photoFile']);
+    // Dec 20, 2026: build-assignment photos travel the same way.
+    exportPayload.academicAssignments = await encodeBlobFields(exportPayload.academicAssignments, ['photoFile']);
 
     // Compact JSON on purpose: pretty-printing inflated the file ~1.4x
     // and doubled peak memory while building the download.
@@ -8465,6 +8473,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         if (!takeHis) continue;
         changes[key] = incoming[key];
         if (incoming[wordsKey] !== undefined) changes[wordsKey] = incoming[wordsKey];
+        if (incoming[key + 'TypingMs'] !== undefined) changes[key + 'TypingMs'] = incoming[key + 'TypingMs'];
       }
       if (Object.keys(changes).length > 0 && hisTime > herTime) changes.writingUpdatedAt = hisTime;
       return changes;
@@ -8513,11 +8522,27 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
      * never a file; see saveAssignmentPhoto.
      */
     function photoChanges(local, incoming) {
-      if (!hasText(incoming?.photoUrl)) return null;
-      if (incoming.photoUrl === local?.photoUrl) return null;
-      const newer = (incoming.photoUpdatedAt || '') > (local?.photoUpdatedAt || '');
-      if (hasText(local?.photoUrl) && !newer) return null;
-      return { photoUrl: incoming.photoUrl, photoUpdatedAt: incoming.photoUpdatedAt ?? null };
+      const out = {};
+      const newer = (incoming?.photoUpdatedAt || '') > (local?.photoUpdatedAt || '');
+      if (hasText(incoming?.photoUrl) && incoming.photoUrl !== local?.photoUrl && (!hasText(local?.photoUrl) || newer)) {
+        out.photoUrl = incoming.photoUrl;
+      }
+      /**
+       * THE PICTURE ITSELF (Dec 20, 2026). The parent: "when Lamar add this
+       * pictures of his projects why am I not able to see them on my
+       * computer?" A Drive link only opens if the file is shared with her, so
+       * build assignments now carry the photo as a file, like writing entries
+       * have since Nov 2. Arrives decoded (see decodeBlobFields at import).
+       * Never removes hers; his replaces it only when newer.
+       */
+      const hisFile = typeof Blob !== 'undefined' && incoming?.photoFile instanceof Blob ? incoming.photoFile : null;
+      if (hisFile && (!local?.photoFile || newer)) {
+        out.photoFile = hisFile;
+        out.photoName = incoming.photoName || hisFile.name || 'photo';
+      }
+      if (Object.keys(out).length === 0) return null;
+      out.photoUpdatedAt = incoming.photoUpdatedAt ?? null;
+      return out;
     }
 
     /** Reflection travels like the writing does: never blanked, newer wins. */
@@ -8701,7 +8726,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     );
     const assignmentMerge = mergeBySlot(
       state.academicAssignments,
-      importedData.academicAssignments,
+      decodeBlobFields(importedData.academicAssignments || [], ['photoFile']),
       updateAcademicAssignmentRecord,
       addAcademicAssignmentRecord
     );
@@ -12053,7 +12078,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    * portfolio would hold one text and no proof of the work between the two
    * drafts. Two fields, and the difference between them IS the record.
    */
-  async saveAssignmentWriting(assignmentId, field, text) {
+  async saveAssignmentWriting(assignmentId, field, text, { typingMs = null } = {}) {
     const ALLOWED = { notes: 'notesText', draft: 'draftText', final: 'finalText' };
     const key = ALLOWED[field];
     if (!key) return { ok: false, error: 'Unknown field.' };
@@ -12067,6 +12092,9 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     const changes = {
       [key]: value.trim() ? value : null,
       [key + 'Words']: wordCount,
+      // Minutes he typed in this box (Dec 20, 2026). Research notes have none:
+      // pasting is allowed there. See lib/ownWords.js.
+      ...(Number.isFinite(typingMs) ? { [key + 'TypingMs']: typingMs } : {}),
       writingUpdatedAt: new Date().toISOString()
     };
     set({
@@ -12155,6 +12183,26 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     });
     await updateAcademicAssignmentRecord(assignmentId, changes);
     return { ok: true, url: checked.url };
+  },
+
+  /**
+   * Attach the photo FILE of a build (Dec 20, 2026). Shrunk by the caller
+   * (lib/imageShrink.js) so the hand-carried export stays small. Travels in
+   * the export as an encoded blob; see photoChanges in importProgressData.
+   * Passing null removes it.
+   */
+  async attachAssignmentPhoto(assignmentId, file) {
+    const state = get();
+    const existing = (state.academicAssignments || []).find((a) => a.id === assignmentId);
+    if (!existing) return { ok: false, error: 'That assignment is not in the record.' };
+    const changes = file
+      ? { photoFile: file, photoName: file.name || 'photo', photoUpdatedAt: new Date().toISOString() }
+      : { photoFile: null, photoName: null, photoUpdatedAt: new Date().toISOString() };
+    set({
+      academicAssignments: state.academicAssignments.map((a) => (a.id === assignmentId ? { ...a, ...changes } : a))
+    });
+    await updateAcademicAssignmentRecord(assignmentId, changes);
+    return { ok: true };
   },
 
   async saveAssignmentReflection(assignmentId, text) {

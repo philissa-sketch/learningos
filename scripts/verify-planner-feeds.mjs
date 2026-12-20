@@ -764,7 +764,7 @@ console.log('\n--- 5. he can write the report in the app ---');
   const writer = read('src/components/Academic/AssignmentWriter.jsx');
   const view = read('src/components/Academic/AcademicAssignmentsView.jsx');
 
-  ok('the store can save his notes and his draft', /async saveAssignmentWriting\(assignmentId, field, text\)/.test(store));
+  ok('the store can save his notes and his draft', /async saveAssignmentWriting\(assignmentId, field, text[,)]/.test(store));
   /**
    * ASSERT THE PROPERTY, NOT THE PUNCTUATION. This check used to require the
    * literal `{ notes: 'notesText', draft: 'draftText' }` and broke the day a

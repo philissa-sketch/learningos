@@ -1,4 +1,6 @@
+import { OwnWordsFacts } from '../Writing/OwnWordsFacts.jsx';
 import { useState } from 'react';
+import { AssignmentPhotoThumb, isPhotoBlob } from './BuildPhotoLink.jsx';
 import { useAppStore } from '../../store/useAppStore.js';
 import { wordProgress } from '../../lib/writingCheck.js';
 import { academyContent } from '../../content/academyContent.js';
@@ -121,8 +123,11 @@ export function AssignmentFormatPicker({ assignment }) {
  */
 /** Anything he has saved on this assignment: notes, a draft, a finished copy or a photo. */
 function hasSavedWork(a) {
-  return Boolean(a.finalText || a.draftText || a.notesText || a.photoUrl);
+  return Boolean(a.finalText || a.draftText || a.notesText || a.photoUrl || isPhotoBlob(a.photoFile));
 }
+
+const sumTyping = (a, b) =>
+  Number.isFinite(a) || Number.isFinite(b) ? (Number(a) || 0) + (Number(b) || 0) : null;
 
 function SubmittedWork({ assignment, format = null }) {
   /**
@@ -141,15 +146,19 @@ function SubmittedWork({ assignment, format = null }) {
       : assignment.notesText
         ? { text: assignment.notesText, label: 'His notes — he has not saved a draft yet' }
         : null;
-  if (!shown && !photo) return null;
+  const photoFile = isPhotoBlob(assignment.photoFile);
+  if (!shown && !photo && !photoFile) return null;
 
   if (!shown) {
     return (
       <div className="mb-3 rounded-lg border border-space-700 bg-space-950 p-3">
         <p className="text-[10px] font-display uppercase tracking-widest text-signal-cyan">His photo of the build</p>
-        <a href={photo} target="_blank" rel="noreferrer" className="mt-1 block text-sm text-signal-cyan underline">
-          Open the photo ↗
-        </a>
+        <AssignmentPhotoThumb assignment={assignment} className="mt-2" />
+        {photo && (
+          <a href={photo} target="_blank" rel="noreferrer" className="mt-1 block text-sm text-signal-cyan underline">
+            Open the photo ↗
+          </a>
+        )}
       </div>
     );
   }
@@ -160,6 +169,7 @@ function SubmittedWork({ assignment, format = null }) {
 
   return (
     <div className="mb-3 rounded-lg border border-space-700 bg-space-950 p-3">
+      <AssignmentPhotoThumb assignment={assignment} className="mb-2" />
       {photo && (
         <a href={photo} target="_blank" rel="noreferrer" className="mb-2 block text-xs text-signal-cyan underline">
           His photo of the build ↗
@@ -175,6 +185,19 @@ function SubmittedWork({ assignment, format = null }) {
       <div className="mt-2 max-h-72 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-ink-200">
         {shown.text}
       </div>
+      {/* Own words (Dec 20, 2026). The final copy usually starts as the draft
+          brought over, so its typing time counts the draft's too. */}
+      <OwnWordsFacts
+        text={shown.text}
+        typingMs={
+          assignment.finalText
+            ? sumTyping(assignment.draftTextTypingMs, assignment.finalTextTypingMs)
+            : assignment.draftText
+              ? assignment.draftTextTypingMs ?? null
+              : null
+        }
+        className="mt-2"
+      />
       {/* His notes are working material, not the submission, so they sit under
           the report rather than competing with it. */}
       {/* So she can file his work herself, from the screen she grades on. */}

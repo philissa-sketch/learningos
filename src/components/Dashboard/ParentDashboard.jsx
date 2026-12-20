@@ -1,3 +1,4 @@
+import { OwnWordsFacts } from '../Writing/OwnWordsFacts.jsx';
 import { useState, useEffect, useMemo } from 'react';
 import { KhanImportPanel } from './KhanImportPanel.jsx';
 import { guardianWord, learnerWord, stateWord } from '../../lib/schoolWords.js';
@@ -2274,6 +2275,14 @@ function WritingEntryRow({ entry, allEntries = [], promptTitle }) {
                 : 'Passed the writing check'}
             </p>
           )}
+          {/* Own words (Dec 20, 2026): typing time, pastes refused, AI-page
+              leftovers. Facts for her, not a grade. lib/ownWords.js. */}
+          <OwnWordsFacts
+            text={entry.text}
+            typingMs={entry.typingMs}
+            pasteBlocked={entry.pasteBlocked}
+            className="mt-0.5"
+          />
           {/*
             ---- THESE EXACT WORDS HAVE BEEN GRADED BEFORE. (Nov 27, 2026.) ----
 
