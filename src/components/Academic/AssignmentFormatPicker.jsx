@@ -101,7 +101,7 @@ export function AssignmentFormatPicker({ assignment }) {
         hasSavedWork(assignment) && (
           <div className="mt-3">
             <SubmittedWork assignment={assignment} format={chosen} />
-            {!assignment.grade && assignment.review && <ReviewBox review={assignment.review} />}
+            {assignment.review && <ReviewBox review={assignment.review} />}
           </div>
         )
       )}
@@ -262,7 +262,7 @@ function RubricScorer({ assignment, format }) {
       <SubmittedWork assignment={assignment} format={format} />
       {/* The weekly review (Dec 20, 2026): a grade and a subject check from
           his export. Shown beside the rubric; she still picks the grade. */}
-      {!assignment.grade && assignment.review && (
+      {assignment.review && (
         <div className="mb-3"><ReviewBox review={assignment.review} /></div>
       )}
 

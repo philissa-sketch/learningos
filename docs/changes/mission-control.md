@@ -51,3 +51,10 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - The journal grading panel shows the review with "Use these", which fills the rubric and the note. Assignment grading shows the review beside his work. Nothing is graded until she saves. Graded work is never touched.
 - Touches saved work: adds a `review` field only.
 - Check: scripts/verify-grading-review.mjs.
+
+## 2026-12-20 — The grading review now enters the grades (parent asked)
+- "Import grading review" makes a backup, then enters each grade with its review: journal entries get the rubric, percent and a note for him; assignments get the letter and feedback; "In his own words" answers get the letter and note and clear from the board. Work she already graded is never changed. She can change any grade the usual way.
+- The import button is also on the Sunday board, above Ready to grade.
+- Graded rows keep the review, so the reason stays visible.
+- Check: scripts/verify-grading-review.mjs updated.
+- Same day: the review file can also REOPEN late work (parent: "These are late work that needs to be completed"). A reopen puts the assignment back to in progress with no completion date, so it shows as overdue on the make-up card. It never touches a grade she gave. Reopens travel between computers by a `reopenedAt` stamp: a newer reopen beats his older "completed", and his older "completed" can't undo it.

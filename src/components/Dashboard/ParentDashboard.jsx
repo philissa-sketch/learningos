@@ -2390,6 +2390,7 @@ function WritingEntryRow({ entry, allEntries = [], promptTitle, prompt = null })
         </p>
       )}
 
+      {entry.grade && entry.review && <div className="mt-1"><ReviewBox review={entry.review} /></div>}
       {/* What she already recorded, so a graded row still teaches on re-read. */}
       {entry.rubric && (
         <p className="mt-1 text-[11px] text-ink-500">
