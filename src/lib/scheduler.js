@@ -350,7 +350,7 @@ export function getNextCalendarItemsBeyond(items, throughDateStr, limit = 3) {
  */
 export function getOverdueCalendarItems(items, todayStr) {
   return items
-    .filter((i) => !i.done && !i.immovable && i.dueDate < todayStr)
+    .filter((i) => !i.done && !i.immovable && !i.setAside && i.dueDate < todayStr)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
 

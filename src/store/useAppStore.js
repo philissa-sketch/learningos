@@ -4951,6 +4951,33 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       await Promise.all(corrected.map((r) => updateAcademicAssignmentRecord(r.id, r)));
     }
 
+    /**
+     * LATE WORK, MOVED TO A REAL DATE. (Dec 20, 2026.)
+     *
+     * A school's LATE_WORK_DATES re-dates work that fell behind. Same guard as
+     * the corrections above: only FROM the date the entry names, so a date she
+     * set herself is never overwritten. `quarter` is never touched, so the
+     * grade still counts where the work belongs. An untouched milestone chain
+     * is cleared so it rebuilds from the new date; a ticked step is his work
+     * and stays.
+     */
+    const { LATE_WORK_DATES: lateWorkDates = {} } = academyRepairs();
+    const lateMoved = [];
+    for (const row of academicAssignments) {
+      const move = lateWorkDates[row.slotId];
+      if (!move || !move.dueDate || !move.fromDueDate) continue;
+      if (row.status === 'completed') continue;
+      if (![].concat(move.fromDueDate).includes(row.dueDate)) continue;
+      const changes = { dueDate: move.dueDate };
+      if (row.milestones?.length && !row.milestones.some((m) => m.completedAt)) changes.milestones = [];
+      lateMoved.push({ ...row, ...changes });
+    }
+    if (lateMoved.length > 0) {
+      const byId = new Map(lateMoved.map((r) => [r.id, r]));
+      academicAssignments = academicAssignments.map((a) => byId.get(a.id) || a);
+      await Promise.all(lateMoved.map((r) => updateAcademicAssignmentRecord(r.id, r)));
+    }
+
 
     if (missingAssignmentSeeds.length > 0) {
       const newIds = await Promise.all(missingAssignmentSeeds.map((r) => addAcademicAssignmentRecord(r)));

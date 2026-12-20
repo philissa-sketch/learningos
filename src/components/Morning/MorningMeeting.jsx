@@ -234,7 +234,7 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
     const { due } = splitPlannerItems(items);
     return {
       dueToday: due.filter((i) => !i.done && i.dueDate === today),
-      overdue: due.filter((i) => !i.done && i.dueDate < today)
+      overdue: due.filter((i) => !i.done && !i.setAside && i.dueDate < today)
     };
   }, [assignments, academicAssignments, writingEntries, gardenLog, today]);
 

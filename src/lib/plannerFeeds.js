@@ -438,7 +438,35 @@ export function scheduleForItem(itemId, { writingEntries = [], gardenLog = [], t
 
 /** Everything this module produces, in one call. */
 export function derivedPlannerItems(sources = {}) {
-  return [...writingScheduleCalendarItems(sources), ...gardenCalendarItems(sources)];
+  return applyCalendarAdjustments([...writingScheduleCalendarItems(sources), ...gardenCalendarItems(sources)]);
+}
+
+/**
+ * A SCHOOL'S OWN CALENDAR DECISIONS, for rows with no record to edit.
+ * (Dec 20, 2026.)
+ *
+ * Week-numbered Journal items and garden builds are derived, not stored, so a
+ * parent who decides "this one is due on make-up week" or "this one is not
+ * owed any more" had nowhere to say so. A school's CALENDAR_ADJUSTMENTS
+ * (migrations slot) does:
+ *
+ *   moveTo   { key: 'YYYY-MM-DD' } — the row shows on that date instead.
+ *   setAside [key, ...]           — the row is kept, marked `setAside`, and
+ *                                   never counts as past due. Finishing it
+ *                                   still marks it done.
+ */
+export function applyCalendarAdjustments(items, adjustments) {
+  const adj = adjustments || optionalContent(academyContent(), 'migrations').CALENDAR_ADJUSTMENTS || {};
+  const moveTo = adj.moveTo && typeof adj.moveTo === 'object' ? adj.moveTo : {};
+  const setAside = new Set(Array.isArray(adj.setAside) ? adj.setAside : []);
+  if (!Object.keys(moveTo).length && !setAside.size) return items;
+  return items.map((i) => {
+    let next = i;
+    const to = moveTo[i.key];
+    if (to && !i.done) next = { ...next, dueDate: to, movedFrom: i.dueDate };
+    if (setAside.has(i.key) && !i.done) next = { ...next, setAside: true };
+    return next;
+  });
 }
 
 /**

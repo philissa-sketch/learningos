@@ -63,3 +63,12 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - Parent Dashboard › Field Trips: a completed trip now has **Undo complete**. It puts the trip back to planned so the Reschedule box can take the real date.
 - It takes back only what completing wrote: the trip's portfolio entry and the school minutes the trip booked on its day (left alone if that day's minutes were changed by hand).
 - Store: `reopenFieldTrip(id)`. Check: scripts/verify-field-trip-reopen.mjs.
+
+## 2026-12-20 — Past due cleanup: late work re-dated, leftovers set aside
+- Parent's choice: "Re-date late work, clear leftovers".
+- Late work moves to make-up week: CAD demo Dec 21, Body systems Dec 22, Bottle rocket Dec 23, Hidden Figures report Dec 24. Lab Report (Journal) Dec 22.
+- The two research papers go to the first Fridays back: family history Jan 8, aviator paper Jan 15, 2027.
+- Red-Tail Angels moves to Q3: chapter pacing Feb 5, book report Feb 12, 2027.
+- Set aside (kept, not deleted; still count if finished): Catapult, Satellite Model, Same Model Different Story, Garden Build 2 and Build 6.
+- Moves are from-guarded (a date she changed herself is left alone) and never change the quarter a grade counts toward.
+- Code: academies/lamar/data/migrations/lateWork.js (LATE_WORK_DATES, CALENDAR_ADJUSTMENTS), store pass after ASSIGNMENT_CORRECTIONS, plannerFeeds applyCalendarAdjustments, `setAside` skipped by every Past due list. The make-up week list on Today also shows work re-dated into the week. Check: scripts/verify-late-work.mjs.
