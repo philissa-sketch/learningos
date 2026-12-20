@@ -31,7 +31,7 @@ import {
 } from '../../lib/rotatingBlock.js';
 import { useToday } from '../../lib/useToday.js';
 import { academyContent } from '../../content/academyContent.js';
-import { dayPattern as slotDayPattern, subjectsForDay as slotSubjectsForDay } from '../../content/slots/timetable.js';
+import { dayPattern as slotDayPattern, subjectsForDay as slotSubjectsForDay, makeupWeekFor } from '../../content/slots/timetable.js';
 import { getThisWeeksScheduledIds as slotGetThisWeeksScheduledIds } from '../../content/slots/writing.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 import { optionalContent } from '../../content/slots/optional.js';
@@ -167,6 +167,30 @@ export function MissionControlDashboard({
    */
   const scheduleBlocks = useAppStore((s) => s.scheduleBlocks);
   const khanAcademyAssignments = useAppStore((s) => s.khanAcademyAssignments);
+  const missionEvaluations = useAppStore((s) => s.missionEvaluations);
+  const diagnostics = useAppStore((s) => s.diagnostics);
+
+  /**
+   * MAKE-UP WEEK (Dec 20, 2026). The parent: "this is the winter break week
+   * ... I will like this week to be for makeup work and his placement test."
+   * Real school days, so nothing about attendance changes — but the board
+   * stops handing him NEW lessons and puts the catch-up list first instead.
+   * The overdue list is read live, so anything she re-dates in Parent Setup
+   * (Red-Tail Angels moved to Q3 the same day) drops off by itself.
+   */
+  const makeupWeek = makeupWeekFor(academyContent(), new Date());
+  const makeupToday = todayDateStr();
+  const overdueAssignments = makeupWeek
+    ? (academicAssignments || [])
+        .filter((a) => a.dueDate && a.dueDate < makeupToday && !a.completedAt)
+        .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)))
+    : [];
+  const openEvaluations = makeupWeek
+    ? (missionEvaluations || []).filter((e) => e.startedAt && !['completed', 'graded', 'submitted', 'approved'].includes(e.status))
+    : [];
+  const placementTests = makeupWeek?.placement ? (academyContent().placement?.available || []) : [];
+  const placementTaken = new Set((diagnostics || []).map((d) => d.diagnosticId));
+  const placementLeft = placementTests.filter((d) => !placementTaken.has(d.id));
 
   const allSubjects = getSubjects();
   const todayPattern = dayPattern();
@@ -1111,6 +1135,59 @@ export function MissionControlDashboard({
         </div>
       )}
 
+      {makeupWeek && todayPattern.kind === 'core' && (
+        <div className="rounded-xl border border-signal-green/40 bg-signal-green/5 px-4 py-3 text-sm text-ink-300">
+          <p className="font-display text-[11px] uppercase tracking-widest text-signal-green">
+            {makeupWeek.name}
+          </p>
+          <p className="mt-1">{makeupWeek.note}</p>
+          <ol className="mt-3 space-y-2">
+            {placementTests.length > 0 && (
+              <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-space-700 bg-space-900 px-3 py-2">
+                <span>
+                  <span className="font-display font-700 text-ink-100">Placement tests</span>
+                  <span className="text-ink-500">
+                    {' '}&middot; {placementLeft.length === 0
+                      ? 'all done'
+                      : `${placementTests.length - placementLeft.length} of ${placementTests.length} done · about 20 minutes each`}
+                  </span>
+                </span>
+                {placementLeft.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenAcademicCenter({ kind: 'placement' })}
+                    className="rounded-lg bg-signal-cyan px-3 py-1 text-xs font-display font-700 text-space-950 hover:brightness-110"
+                  >Start</button>
+                )}
+              </li>
+            )}
+            {openEvaluations.map((e) => (
+              <li key={e.id || e.projectId} className="rounded-lg border border-space-700 bg-space-900 px-3 py-2">
+                <span className="font-display font-700 text-ink-100">Finish your {String(e.quarter || '').split(' ')[0]} mission project</span>
+                <span className="text-ink-500"> &middot; started {e.startedAt}</span>
+              </li>
+            ))}
+            {overdueAssignments.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-space-700 bg-space-900 px-3 py-2">
+                <span>
+                  <span className="font-display font-700 text-ink-100">{a.title || 'Assignment'}</span>
+                  <span className="text-ink-500"> &middot; was due {a.dueDate}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenAcademicCenter({ kind: 'assignment', id: a.id })}
+                  className="rounded-lg border border-space-600 px-3 py-1 text-xs font-display text-ink-200 hover:border-signal-cyan"
+                >Open</button>
+              </li>
+            ))}
+            {placementLeft.length === 0 && overdueAssignments.length === 0 && openEvaluations.length === 0 && (
+              <li className="text-ink-400">Nothing is behind. Use the time for Review and any Khan units still open.</li>
+            )}
+          </ol>
+          <p className="mt-2 text-xs text-ink-500">New lessons start again after this week. Review and Khan below still count.</p>
+        </div>
+      )}
+
       {/* FRIDAY IS A FULL SCHOOL DAY AS OF AUG 9 2026 — this used to be the
           'buffer' notice saying no new material was introduced. It is a core
           day now; what is still different is the 2:15 block, which is open. */}
@@ -1175,7 +1252,8 @@ export function MissionControlDashboard({
             actionLabel="Open"
           />
 
-          {todaysMissions.map(({ subject, mission }) => {
+          {/* Make-up week: no NEW lessons (see makeupWeek above). */}
+          {!makeupWeek && todaysMissions.map(({ subject, mission }) => {
             const n = lessonNote({ ...mission, subject });
             /**
              * ON FRIDAY, WHY IT IS HERE COMES FIRST. A row that appears only

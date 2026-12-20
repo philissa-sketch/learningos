@@ -18,3 +18,9 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - Quarterly exams never move on. A moved-on lesson doesn't lock its quarter's exam.
 - Effect right away: Technology moves past Internet Research (80% twice, Dec 16).
 - Check: scripts/verify-move-on.mjs.
+
+## 2026-12-20 — Winter make-up week (Dec 21–24)
+- New `MAKEUP_WEEKS` in the timetable slot (src/academies/lamar/data/schedule/makeupWeeks.js) and `makeupWeekFor()`. These are school days, not holidays, so attendance still counts.
+- During the week, Today hides NEW app lessons and shows a make-up card with: placement tests (with a Start button to the Placement tab and an "N of 4 done" count), any unfinished mission project, and overdue assignments, read live from the store. PE, typing, Khan and Review rows still show.
+- Parent moved Red-Tail Angels (SS Q1) to Q3 using Parent Setup. Hidden Figures stays in make-up week.
+- Check: scripts/verify-makeup-week.mjs.
