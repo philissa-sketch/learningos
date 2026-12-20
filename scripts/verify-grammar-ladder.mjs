@@ -407,14 +407,17 @@ db.push(mk({ skillTitle: 'Nouns (7th-8th grade grammar)', gradeLevel: '7th-8th',
   batchLabel: 'Q2 2026-2027', sequenceInQuarter: 20 }));
 
 const deleted = [];
+// The store's clean-ups delete through the guard (src/lib/protectedWork.js); hand the real one in.
+const { autoRepairDelete } = await import('../src/lib/protectedWork.js');
+(await import('../src/lib/recycleBin.js')).__useMemoryRecycleBinForTest();
 const runBlock = new Function(
   'khanAcademyAssignments', 'GRAMMAR_COURSES', 'grammarRowTitle', 'grammarUnitUrl',
-  'addKhanAcademyAssignmentRecord', 'updateKhanAcademyAssignmentRecord', 'deleteKhanAcademyAssignmentRecord',
+  'addKhanAcademyAssignmentRecord', 'updateKhanAcademyAssignmentRecord', 'deleteKhanAcademyAssignmentRecord', 'autoRepairDelete',
   '"use strict"; return (async () => {\n' + BLOCK + '\nreturn khanAcademyAssignments; })();'
 );
 const invoke = (rows) => runBlock(
   rows, COURSES, gco.grammarRowTitle, gco.grammarUnitUrl,
-  async () => nextId++, async () => {}, async (id) => { deleted.push(id); }
+  async () => nextId++, async () => {}, async (id) => { deleted.push(id); }, autoRepairDelete
 );
 
 const beforeNext = [...db.filter((a) => a.batchLabel === 'Q1 2026-2027' && !a.completed)]
