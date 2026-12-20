@@ -25,6 +25,9 @@ const ok = (cond, label) => (cond ? (pass += 1) : fails.push(label));
 const eq = (a, b, label) => ok(JSON.stringify(a) === JSON.stringify(b), `${label} (got ${JSON.stringify(a)})`);
 
 const src = fs.readFileSync('src/store/useAppStore.js', 'utf8');
+// The store's clean-ups delete through the guard (src/lib/protectedWork.js); hand the real one in.
+const { autoRepairDelete } = await import('../src/lib/protectedWork.js');
+(await import('../src/lib/recycleBin.js')).__useMemoryRecycleBinForTest();
 
 // ---- extract and run the real function ------------------------------------
 const start = src.indexOf('const retireDuplicateRewards = async () => {');
@@ -39,10 +42,10 @@ const fnSrc = src.slice(start, end);
 async function run(rewardRows) {
   const deleted = [];
   const fn = new Function(
-    'rewardRows', 'deleteRewardRecord',
+    'rewardRows', 'deleteRewardRecord', 'autoRepairDelete',
     `${fnSrc}; return retireDuplicateRewards();`
   );
-  const n = await fn(rewardRows, async (id) => { deleted.push(id); });
+  const n = await fn(rewardRows, async (id) => { deleted.push(id); }, autoRepairDelete);
   return { n, deleted, live: rewardRows.filter((r) => !r.deletedAt) };
 }
 
@@ -113,7 +116,7 @@ ok(
   'there is no second field-trip dedupe beside it — one implementation, not two that disagree'
 );
 ok(
-  /deleteRewardRecord\(/.test(fnSrc) && !/db\.rewards\.delete/.test(fnSrc),
+  /deleteRewardRecord\(|remove: deleteRewardRecord\b/.test(fnSrc) && !/db\.rewards\.delete/.test(fnSrc),
   'rewards are soft-deleted through the helper, never hard-deleted'
 );
 ok(

@@ -10,6 +10,18 @@
  *   learningos-migration-auto-latest.json      — always the newest
  *   learningos-migration-auto-YYYY-MM-DD.json  — one per day, newest 14 kept
  *
+ * THREE MORE SAFETY NETS (Dec 20, 2026 — "work went missing during audits"):
+ *
+ *   learningos-migration-monthly-YYYY-MM.json — the first backup of each
+ *       month, NEVER pruned. Fourteen days was the whole memory before: a
+ *       loss noticed three weeks late could not be undone.
+ *   learningos-migration-kept-<date-time>.json — written when any table has
+ *       FEWER rows than at the last backup. It is the previous "latest", saved
+ *       before it is overwritten, so the copy from before the drop survives.
+ *       Newest KEEP_DROP_COPIES are kept.
+ *   learningos-recycle-bin.json — every row an automatic repair deleted, with
+ *       what deleted it and when (lib/recycleBin.js, lib/protectedWork.js).
+ *
  * WHEN: shortly after the school opens, every 5 minutes while it is open, and
  * whenever the window is hidden or closed. Nothing is written if nothing
  * changed since the last write.
@@ -26,10 +38,15 @@
  * `supported: false` and the Parent Dashboard says so.
  */
 import { buildFullBackup } from './fullBackup.js';
+import { readRecycleBin } from './recycleBin.js';
 
 export const AUTO_PREFIX = 'learningos-migration-auto-';
 export const LATEST_NAME = `${AUTO_PREFIX}latest.json`;
 export const KEEP_DAILY = 14;
+export const MONTHLY_PREFIX = 'learningos-migration-monthly-';
+export const KEPT_PREFIX = 'learningos-migration-kept-';
+export const RECYCLE_FILE = 'learningos-recycle-bin.json';
+export const KEEP_DROP_COPIES = 30;
 export const INTERVAL_MS = 5 * 60 * 1000;
 export const FOLDER_NAME = 'LearningOS Backups';
 const SETTINGS_DB = 'LearningOS-backup-folder';
@@ -82,6 +99,42 @@ export function dailyFilesToPrune(names, keep = KEEP_DAILY) {
     .sort()
     .reverse();
   return daily.slice(keep);
+}
+
+/** Name of this month's never-pruned snapshot, e.g. learningos-migration-monthly-2026-12.json */
+export function monthlyName(d = new Date()) {
+  return `${MONTHLY_PREFIX}${dayStamp(d).slice(0, 7)}.json`;
+}
+
+/** Name for a copy saved because rows dropped, e.g. learningos-migration-kept-2026-12-20T03-41.json */
+export function keptName(d = new Date()) {
+  const t = `${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${KEPT_PREFIX}${dayStamp(d)}T${t}.json`;
+}
+
+/** "Kept before a drop" files to remove, keeping the newest `keep`. */
+export function keptFilesToPrune(names, keep = KEEP_DROP_COPIES) {
+  return names.filter((n) => n.startsWith(KEPT_PREFIX) && n.endsWith('.json')).sort().reverse().slice(keep);
+}
+
+/**
+ * Tables that have fewer rows now than at the last backup.
+ * @returns {Array<{table, before, after}>}
+ */
+export function countDrops(before, after) {
+  if (!before || !after) return [];
+  const drops = [];
+  for (const [table, n] of Object.entries(before)) {
+    const now = after[table] ?? 0;
+    if (typeof n === 'number' && now < n) drops.push({ table, before: n, after: now });
+  }
+  return drops;
+}
+
+async function readText(dir, name) {
+  const fh = await dir.getFileHandle(name);
+  const f = await fh.getFile();
+  return f.text();
 }
 
 /** Cheap content fingerprint, so an unchanged school is not rewritten. */
@@ -156,14 +209,34 @@ export async function runAutoBackup({ force = false } = {}) {
     if (!force && fp === (await getSetting('lastFingerprint'))) return { ok: true, skipped: true };
 
     const text = JSON.stringify(file);
+    const existing = [];
+    for await (const name of dir.keys()) existing.push(name);
+
+    // Rows dropped since the last backup: save the previous latest before it is overwritten.
+    const drops = countDrops(await getSetting('lastCounts'), file.manifest.counts);
+    if (drops.length > 0 && existing.includes(LATEST_NAME)) {
+      try {
+        await writeFile(dir, keptName(), await readText(dir, LATEST_NAME));
+        await setSetting('lastDrop', { at: new Date().toISOString(), drops });
+        console.warn('[LearningOS] Rows dropped since the last backup; the earlier copy was kept:', drops);
+      } catch { /* the daily files still hold the earlier copy */ }
+    }
+
     await writeFile(dir, LATEST_NAME, text);
     await writeFile(dir, `${AUTO_PREFIX}${dayStamp()}.json`, text);
+    if (!existing.includes(monthlyName())) await writeFile(dir, monthlyName(), text);
+
+    try {
+      const bin = await readRecycleBin();
+      if (bin.length > 0) await writeFile(dir, RECYCLE_FILE, JSON.stringify({ kind: 'learningos-recycle-bin', exportedAt: new Date().toISOString(), entries: bin }));
+    } catch { /* advisory */ }
 
     const names = [];
     for await (const name of dir.keys()) names.push(name);
-    for (const old of dailyFilesToPrune(names)) {
+    for (const old of [...dailyFilesToPrune(names), ...keptFilesToPrune(names)]) {
       try { await dir.removeEntry(old); } catch { /* a stale extra file is harmless */ }
     }
+    await setSetting('lastCounts', file.manifest.counts);
 
     const last = { at: new Date().toISOString(), bytes: text.length, rows: file.manifest.totalRows, folderName: dir.name };
     await setSetting('lastFingerprint', fp);

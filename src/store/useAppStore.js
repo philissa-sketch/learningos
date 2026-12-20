@@ -144,6 +144,7 @@ import {
   deleteLearnerProfileSection
 } from '../db/db.js';
 import { profileFromRows, sectionRecord } from '../lib/learnerProfile.js';
+import { autoRepairDelete } from '../lib/protectedWork.js';
 import { getCurrentRank as computeRankFromGates, RANKS } from '../lib/ranks.js';
 import { CRATE_COST, crateMonthKey, crateOfferFor, crateOpenedIn, crateSourceKey } from '../lib/supplyCrate.js';
 import {
@@ -2199,13 +2200,21 @@ export const useAppStore = create((set, get) => ({
           doomed.push(row);
         }
       }
+      const { deleted } = await autoRepairDelete({
+        label: 'Duplicate rewards (August 2026 seed collision)',
+        table: 'rewards',
+        ids: doomed.map((r) => r.id),
+        rows: doomed,
+        remove: deleteRewardRecord
+      });
+      const retired = new Set(deleted);
       for (const row of doomed) {
-        await deleteRewardRecord(row.id);
+        if (!retired.has(row.id)) continue;
         const stamp = new Date().toISOString();
         row.deletedAt = stamp;
         row.updatedAt = stamp;
       }
-      return doomed.length;
+      return deleted.length;
     };
 
     const retiredRewards = await retireDuplicateRewards();
@@ -3132,7 +3141,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         .map((a) => a.id);
       if (retiredGrammarIds.length > 0) {
         const gone = new Set(retiredGrammarIds);
-        await Promise.all(retiredGrammarIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+        await autoRepairDelete({ label: 'Retired grammar course units (not started)', table: 'khanAcademyAssignments', ids: retiredGrammarIds, rows: khanAcademyAssignments, remove: deleteKhanAcademyAssignmentRecord });
         khanAcademyAssignments = khanAcademyAssignments.filter((a) => !gone.has(a.id));
       }
     }
@@ -3165,7 +3174,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       )
       .map((a) => a.id);
     if (staleGrammarIds.length > 0) {
-      await Promise.all(staleGrammarIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+      await autoRepairDelete({ label: 'Stale grammar titles (not started)', table: 'khanAcademyAssignments', ids: staleGrammarIds, rows: khanAcademyAssignments, remove: deleteKhanAcademyAssignmentRecord });
       khanAcademyAssignments = khanAcademyAssignments.filter((a) => !staleGrammarIds.includes(a.id));
     }
 
@@ -3477,7 +3486,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         && !SCIENCE_CANONICAL_KEYS.has(a.skillTitle + '||' + a.batchLabel))
       .map((a) => a.id);
     if (staleScienceIds.length > 0) {
-      await Promise.all(staleScienceIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+      await autoRepairDelete({ label: 'Stale science units (not started)', table: 'khanAcademyAssignments', ids: staleScienceIds, rows: khanAcademyAssignments, remove: deleteKhanAcademyAssignmentRecord });
       khanAcademyAssignments = khanAcademyAssignments.filter((a) => !staleScienceIds.includes(a.id));
     }
 
@@ -3513,7 +3522,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       .filter((a) => a.subject === 'science' && RETIRED_SCIENCE_TITLES.has(a.skillTitle) && !a.completed)
       .map((a) => a.id);
     if (retiredIds.length > 0) {
-      await Promise.all(retiredIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+      await autoRepairDelete({ label: 'Retired science titles (not started)', table: 'khanAcademyAssignments', ids: retiredIds, rows: khanAcademyAssignments, remove: deleteKhanAcademyAssignmentRecord });
       khanAcademyAssignments = khanAcademyAssignments.filter((a) => !retiredIds.includes(a.id));
     }
 
@@ -4220,7 +4229,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       .filter((a) => a.subject === 'reading' && a.skillTitle === 'Vocabulary (4th grade course)' && !a.completed)
       .map((a) => a.id);
     if (elaDroppedIds.length > 0) {
-      await Promise.all(elaDroppedIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+      await autoRepairDelete({ label: 'Dropped Vocabulary (4th grade) copies', table: 'khanAcademyAssignments', ids: elaDroppedIds, rows: khanAcademyAssignments, remove: deleteKhanAcademyAssignmentRecord });
       khanAcademyAssignments = khanAcademyAssignments.filter((a) => !elaDroppedIds.includes(a.id));
     }
 
@@ -4391,7 +4400,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       .filter((a) => a.subject === 'reading' && elaPulledTitles.includes(a.skillTitle) && !a.completed)
       .map((a) => a.id);
     if (elaPulledIds.length > 0) {
-      await Promise.all(elaPulledIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+      await autoRepairDelete({ label: 'ELA units pulled from the plan', table: 'khanAcademyAssignments', ids: elaPulledIds, rows: khanAcademyAssignments, remove: deleteKhanAcademyAssignmentRecord });
       khanAcademyAssignments = khanAcademyAssignments.filter((a) => !elaPulledIds.includes(a.id));
     }
 
@@ -4478,7 +4487,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       })
       .map((a) => a.id);
     if (rosterPulledIds.length > 0) {
-      await Promise.all(rosterPulledIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+      await autoRepairDelete({ label: 'Technology / social studies courses pulled from the roster', table: 'khanAcademyAssignments', ids: rosterPulledIds, rows: khanAcademyAssignments, remove: deleteKhanAcademyAssignmentRecord });
       khanAcademyAssignments = khanAcademyAssignments.filter((a) => !rosterPulledIds.includes(a.id));
     }
 
@@ -4492,7 +4501,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       .filter((a) => a.subject === 'math' && a.skillTitle === 'Follow directions on a coordinate plane' && a.batchLabel === 'Q1 2026-2027' && !a.completed)
       .map((a) => a.id);
     if (coordPlaneRetiredIds.length > 0) {
-      await Promise.all(coordPlaneRetiredIds.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+      await autoRepairDelete({ label: 'Retired coordinate-plane extra', table: 'khanAcademyAssignments', ids: coordPlaneRetiredIds, rows: khanAcademyAssignments, remove: deleteKhanAcademyAssignmentRecord });
       khanAcademyAssignments = khanAcademyAssignments.filter((a) => !coordPlaneRetiredIds.includes(a.id));
     }
 
@@ -4534,7 +4543,15 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       }
     }
     if (idsToDelete.length > 0) {
-      await Promise.all(idsToDelete.map((id) => deleteKhanAcademyAssignmentRecord(id)));
+      await autoRepairDelete({
+        label: 'Duplicate Khan assignments (same subject, title and quarter)',
+        table: 'khanAcademyAssignments',
+        ids: idsToDelete,
+        rows: khanAcademyAssignments,
+        survivors: deduped,
+        keyOf: (a) => `${a.subject}|${LEGACY_GRAMMAR_TITLES[a.skillTitle] || a.skillTitle}|${a.batchLabel}`,
+        remove: deleteKhanAcademyAssignmentRecord
+      });
       khanAcademyAssignments = deduped;
     }
 
@@ -4708,8 +4725,15 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       .map((a) => a.id);
     if (retiredAssignmentIds.length > 0) {
       const retiredIdSet = new Set(retiredAssignmentIds);
+      const beforeRetire = academicAssignments;
       academicAssignments = academicAssignments.filter((a) => !retiredIdSet.has(a.id));
-      await Promise.all(retiredAssignmentIds.map((id) => deleteAcademicAssignmentRecord(id)));
+      await autoRepairDelete({
+        label: 'Retired assignment slots (not started)',
+        table: 'academicAssignments',
+        ids: retiredAssignmentIds,
+        rows: beforeRetire,
+        remove: deleteAcademicAssignmentRecord
+      });
     }
 
     const existingAssignmentSlotIds = new Set(academicAssignments.map((a) => a.slotId).filter(Boolean));
@@ -5124,13 +5148,21 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     const bookDupes = dedupeBySlot(academicBooks, (b) => workScore(b, null));
     if (bookDupes.idsToDelete.length > 0) {
       const byId = new Map(bookDupes.rescued.map((r) => [r.id, r.patch]));
+      const booksBefore = academicBooks;
       academicBooks = academicBooks
         .filter((b) => !bookDupes.superseded.has(b.id))
         .map((b) => (byId.has(b.id) ? { ...b, ...byId.get(b.id) } : b));
-      await Promise.all([
-        ...bookDupes.rescued.map((r) => updateAcademicBookRecord(r.id, r.patch)),
-        ...bookDupes.idsToDelete.map((id) => deleteAcademicBookRecord(id))
-      ]);
+      // Rescue first, then delete, so the guard sees the topped-up keeper.
+      await Promise.all(bookDupes.rescued.map((r) => updateAcademicBookRecord(r.id, r.patch)));
+      await autoRepairDelete({
+        label: 'Duplicate books (same slot)',
+        table: 'academicBooks',
+        ids: bookDupes.idsToDelete,
+        rows: booksBefore,
+        survivors: academicBooks,
+        keyOf: (b) => b.slotId,
+        remove: deleteAcademicBookRecord
+      });
     }
 
     const assignmentDupes = dedupeBySlot(
@@ -5139,13 +5171,22 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     );
     if (assignmentDupes.idsToDelete.length > 0) {
       const byId = new Map(assignmentDupes.rescued.map((r) => [r.id, r.patch]));
+      const assignmentsBefore = academicAssignments;
       academicAssignments = academicAssignments
         .filter((a) => !assignmentDupes.superseded.has(a.id))
         .map((a) => (byId.has(a.id) ? { ...a, ...byId.get(a.id) } : a));
       // The rescue is written BEFORE the delete, so a failure between the two
       // leaves a harmless duplicate rather than a grade that existed nowhere.
       await Promise.all(assignmentDupes.rescued.map((r) => updateAcademicAssignmentRecord(r.id, r.patch)));
-      await Promise.all(assignmentDupes.idsToDelete.map((id) => deleteAcademicAssignmentRecord(id)));
+      await autoRepairDelete({
+        label: 'Duplicate assignments (same slot)',
+        table: 'academicAssignments',
+        ids: assignmentDupes.idsToDelete,
+        rows: assignmentsBefore,
+        survivors: academicAssignments,
+        keyOf: (a) => a.slotId,
+        remove: deleteAcademicAssignmentRecord
+      });
     }
 
     /**
@@ -5617,8 +5658,14 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         }
       }
       if (plan.dropIds.length > 0) {
-        const drop = new Set(plan.dropIds);
-        await Promise.all([...drop].map((id) => deleteFieldTripRecord(id)));
+        const { deleted: droppedTrips } = await autoRepairDelete({
+          label: 'Duplicate field trips',
+          table: 'fieldTrips',
+          ids: plan.dropIds,
+          rows: fieldTripsList,
+          remove: deleteFieldTripRecord
+        });
+        const drop = new Set(droppedTrips);
         fieldTripsList = fieldTripsList.filter((t) => !drop.has(t.id));
       }
     }
@@ -5714,8 +5761,16 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
          * button wrote one row or three, and those are what the state's
          * 180 days are counted from.
          */
-        const removed = writingEntriesLive.filter((e) => doomed.includes(e.id));
-        await Promise.all(doomed.map((id) => deleteWritingEntryRecord(id)));
+        const { deleted: removedIds } = await autoRepairDelete({
+          label: 'Duplicate writing entries (same prompt, identical text)',
+          table: 'writingEntries',
+          ids: doomed,
+          rows: writingEntriesLive,
+          survivors: writingEntriesLive,
+          keyOf: (e) => (e?.promptId && typeof e.text === 'string' ? e.promptId + '\u0000' + e.text : null),
+          remove: deleteWritingEntryRecord
+        });
+        const removed = writingEntriesLive.filter((e) => removedIds.includes(e.id));
         xp = Math.max(0, xp - removed.length * WRITING_ENTRY_XP);
 
         const byDay = new Map();
@@ -5732,7 +5787,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
           await saveAttendanceRecord(day, corrected);
         }
 
-        const gone = new Set(doomed);
+        const gone = new Set(removedIds);
         writingEntriesLive = writingEntriesLive.filter((e) => !gone.has(e.id));
       }
       await saveMeta({ duplicateWritingEntriesRemovedAt: new Date().toISOString() });
