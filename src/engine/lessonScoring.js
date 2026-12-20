@@ -36,6 +36,59 @@ export function isLessonCleared(progress, lesson = null) {
 }
 
 /**
+ * ADAPTING WHEN HE STRUGGLES. (Dec 20, 2026.)
+ *
+ * The parent chose all three: reteach before a retry, slow a struggling
+ * subject down, and a "Struggling now" list for her.
+ *
+ *   needsReteach — tried, not cleared, best under 80%. The next time the
+ *                  lesson opens it starts with a reteach: the teaching steps
+ *                  again plus every question missed last time, with the right
+ *                  answer and why. Then "Try again".
+ *   isStruggling — the same, after 2 or more tries. The subject's Today row
+ *                  puts a short Review of what he missed ahead of the retry,
+ *                  and no new lesson in that subject opens until he scores
+ *                  80% or better (getTodaysMission already serves the first
+ *                  lesson not cleared, so nothing new can jump the queue).
+ *
+ * Mastery is untouched: 90% still masters, 2 tries at 80% still moves on.
+ * A Quarterly Exam tests rather than teaches, so it never reteaches.
+ */
+export const STRUGGLE_ACCURACY = 0.8;
+export const STRUGGLE_ATTEMPTS = 2;
+
+export function needsReteach(progress, lesson = null) {
+  if (!progress || lesson?.isQuarterlyExam || lesson?.isCuratedReview || lesson?.isPractice) return false;
+  if (isLessonCleared(progress, lesson)) return false;
+  return (progress.attempts || 0) >= 1 && (progress.bestAccuracy || 0) < STRUGGLE_ACCURACY;
+}
+
+export function isStruggling(progress, lesson = null) {
+  return needsReteach(progress, lesson) && (progress.attempts || 0) >= STRUGGLE_ATTEMPTS;
+}
+
+/**
+ * Every lesson he is stuck on right now, worst first: tried at least once,
+ * not cleared, best under 80%. Review drills and library-only lessons are
+ * not lessons and are left out.
+ */
+export function strugglingLessons(lessons = [], lessonProgress = {}) {
+  return lessons
+    .filter((l) => !l.isTrailblazerBio && !l.isCuratedReview && !l.isPractice)
+    .map((lesson) => ({ lesson, progress: lessonProgress[lesson.id] }))
+    .filter(({ lesson, progress }) => needsReteach(progress, lesson))
+    .map(({ lesson, progress }) => ({
+      lesson,
+      attempts: progress.attempts || 0,
+      best: progress.bestAccuracy || 0,
+      last: typeof progress.lastAccuracy === 'number' ? progress.lastAccuracy : null,
+      lastDate: progress.lastCompletedDate || null,
+      struggling: isStruggling(progress, lesson)
+    }))
+    .sort((a, b) => Number(b.struggling) - Number(a.struggling) || a.best - b.best);
+}
+
+/**
  * Can this question be scored without a human reading it?
  *
  * Only `shortAnswer` cannot. Everything else is either a choice index or a
