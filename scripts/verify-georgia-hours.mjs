@@ -738,7 +738,7 @@ console.log('\n--- every instructional block on the timetable can actually be cr
     gardenLog: [{ date: D }],
     writingEntries: [{ completedAt: `${D}T15:00:00.000Z` }],
     weeklyWordState: { spelling: { creditedDates: [D] } },
-    lessonProgress: { 'any-lesson': { lastCompletedDate: D }, 'r7-bessie-coleman': { lastCompletedDate: D } },
+    lessonProgress: { 'any-lesson': { lastCompletedDate: D }, 'r7-bessie-coleman': { lastCompletedDate: D }, [`curated-review-all-${D}`]: { lastCompletedDate: D } },
     morningMeetings: { [D]: { completedAt: `${D}T13:00:00.000Z` } },
     khanAcademyAssignments: [{
       subject: 'reading',

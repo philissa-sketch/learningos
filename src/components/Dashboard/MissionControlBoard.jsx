@@ -1,5 +1,6 @@
 import { GradingReviewImport } from './GradingReviewImport.jsx';
 import { StrugglingNowCard } from './StrugglingNowCard.jsx';
+import { PendingRewardsCard } from './PendingRewardsCard.jsx';
 import { suggestJournalRubric } from '../../lib/suggestedGrade.js';
 import { requirementsFor as slotRequirementsFor } from '../../content/slots/writing.js';
 import { useMemo, useState } from 'react';
@@ -1156,6 +1157,9 @@ export function MissionControlBoard({ onGoTo, onOpenAcademicCenter = null }) {
         </button>
       </div>
       )}
+
+      {/* Reward requests that need her yes (Dec 20, 2026 cleanup). Empty = hidden. */}
+      <PendingRewardsCard />
 
       {/* Adapting when he struggles (Dec 20, 2026): what is under 80% right now. */}
       <StrugglingNowCard />

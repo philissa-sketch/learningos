@@ -133,6 +133,7 @@ import {
   bulkPutRewardRedemptions,
   bulkPutReadinessAwards,
   bulkPutFieldTrips,
+  purgeFieldTripRows,
   // v34 — the three tables that were missed on v31. See the v34 note in db.js.
   bulkPutReadingLog,
   loadAllDiagnostics,
@@ -166,7 +167,7 @@ import { todayDateStr, toDateStr } from '../lib/scheduler.js';
 import { scheduledMinutesByDate } from '../lib/scheduledMinutes.js';
 import { DEFAULT_REWARDS } from '../lib/rewards.js';
 import { applyTheme } from '../lib/themes.js';
-import { generateLearningPack, fieldTripSyncId, planFieldTripDedupe, planUndatedTripRestore, planDeletedTripRecovery } from '../lib/fieldTrips.js';
+import { generateLearningPack, fieldTripSyncId, planFieldTripDedupe, planUndatedTripRestore, planDeletedTripRecovery, planTripTombstonePurge } from '../lib/fieldTrips.js';
 import { planBookSwap } from '../lib/bookSwap.js';
 import { normalizeBookTitle } from '../lib/academicPortfolio.js';
 import { placeDiagnostic } from '../lib/diagnosticPlacement.js';
@@ -1908,6 +1909,126 @@ export function migrateSavedSchedule(saved) {
     }
   }
 
+
+  /**
+   * ---- THE DEC 20, 2026 CLEANUP. ----
+   *
+   * The parent chose all ten fixes from the cleanup audit
+   * (project audits 7-mission-control-cleanup). For the timetable that is:
+   *
+   *   block-1   Morning Meeting 30 -> 15 min (08:30-08:45)
+   *   block-1r  NEW: Review 08:45-09:00, so review has a fixed slot instead
+   *             of trailing the day (112 items had gone untouched)
+   *   block-9c  Robotics hidden until Q4 starts: a Q4-only course had an
+   *             empty 30-minute block every day
+   *   block-10  Guitar 15:00-15:15, Mon/Wed/Fri only
+   *   block-11  Friday gardening 15:15-15:45 for the winter
+   *   block-11b Mon-Thu garden check paused until Mar 1
+   *
+   * Every step names the exact times it expects, like every step above: a
+   * block she has moved herself is hers and is walked past. And the whole
+   * step runs only on a timetable that is still the shipped one, block for
+   * block: a day she has laid out herself is not re-cut around her.
+   *
+   * A paused block carries `pause: { until, days, startTime, endTime, shift }`.
+   * Its `days` is [] meanwhile, so every screen that honours `days` hides it.
+   * The step after this one puts it back on or after `until`, and moves any
+   * block in `shift` that is still where this step left it.
+   */
+  const onShippedLayout = !blocks.some((b) => b && b.id === 'block-1r') &&
+    defaultSchedule.every((d) => {
+      const b = blocks.find((x) => x && x.id === d.id);
+      return b && b.startTime === d.startTime && b.endTime === d.endTime;
+    });
+  if (onShippedLayout) {
+    const next = [...blocks];
+    let touched = false;
+    const at = (id) => next.findIndex((b) => b && b.id === id);
+    const i1 = at('block-1');
+    if (i1 !== -1 && next[i1].startTime === '08:30' && next[i1].endTime === '09:00') {
+      next[i1] = { ...next[i1], endTime: '08:45' };
+      next.splice(i1 + 1, 0, {
+        id: 'block-1r',
+        startTime: '08:45',
+        endTime: '09:00',
+        label: 'Review — questions back from earlier lessons',
+        colorKey: 'neutral'
+      });
+      touched = true;
+    }
+    const i9c = at('block-9c');
+    if (i9c !== -1 && next[i9c].startTime === '15:00' && next[i9c].endTime === '15:30' && !Array.isArray(next[i9c].days)) {
+      next[i9c] = {
+        ...next[i9c],
+        days: [],
+        pause: {
+          until: '2027-04-05',
+          days: null,
+          shift: [
+            { id: 'block-10', from: ['15:00', '15:15'], to: ['15:30', '15:45'] },
+            { id: 'block-11', from: ['15:15', '15:45'], to: ['15:45', '17:15'], label: 'Gardening — Fridays, after school' },
+            { id: 'block-11b', from: ['15:15', '15:30'], to: ['15:45', '16:00'] }
+          ]
+        }
+      };
+      touched = true;
+    }
+    const i10 = at('block-10');
+    if (i10 !== -1 && next[i10].startTime === '15:30' && next[i10].endTime === '15:45') {
+      next[i10] = { ...next[i10], startTime: '15:00', endTime: '15:15', days: [1, 3, 5] };
+      touched = true;
+    }
+    const i11 = at('block-11');
+    if (i11 !== -1 && next[i11].startTime === '15:45' && next[i11].endTime === '17:15') {
+      next[i11] = { ...next[i11], startTime: '15:15', endTime: '15:45', label: 'Gardening — Fridays (winter: 30 min)' };
+      touched = true;
+    }
+    const i11b = at('block-11b');
+    if (i11b !== -1 && next[i11b].startTime === '15:45' && next[i11b].endTime === '16:00') {
+      next[i11b] = {
+        ...next[i11b],
+        startTime: '15:15',
+        endTime: '15:30',
+        days: [],
+        pause: { until: '2027-03-01', days: Array.isArray(next[i11b].days) ? next[i11b].days : [1, 2, 3, 4] }
+      };
+      touched = true;
+    }
+    if (touched) {
+      blocks = next;
+      changed = true;
+    }
+  }
+
+  // ---- A paused block comes back on its date (see the step above). ----
+  {
+    // Local date written out here (not todayDateStr) so the checks that lift
+    // this function out of the file can run it on its own.
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const due = blocks.filter((b) => b && b.pause && b.pause.until && today >= b.pause.until);
+    if (due.length) {
+      const next = [...blocks];
+      for (const b of due) {
+        const i = next.findIndex((x) => x && x.id === b.id);
+        const { pause, ...rest } = next[i];
+        const back = { ...rest };
+        if (Array.isArray(pause.days)) back.days = pause.days;
+        else delete back.days;
+        if (pause.startTime) back.startTime = pause.startTime;
+        if (pause.endTime) back.endTime = pause.endTime;
+        next[i] = back;
+        for (const sh of pause.shift || []) {
+          const j = next.findIndex((x) => x && x.id === sh.id);
+          if (j !== -1 && next[j].startTime === sh.from[0] && next[j].endTime === sh.from[1]) {
+            next[j] = { ...next[j], startTime: sh.to[0], endTime: sh.to[1], ...(sh.label ? { label: sh.label } : {}) };
+          }
+        }
+      }
+      blocks = next;
+      changed = true;
+    }
+  }
 
   return changed ? blocks : saved;
 }
@@ -5707,6 +5828,25 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     }
 
     /**
+     * THE TOMBSTONE PILE, CLEARED ONCE. (Dec 20, 2026; parent approved it as
+     * fix 9 of the cleanup audit.) See planTripTombstonePurge. Stamped, so it
+     * never runs again: after this, a deleted trip is one row, and the import
+     * no longer re-adds copies. These rows are deleted copies with no work, so
+     * they skip the recycle bin, which holds 2,000 entries and would lose
+     * every other entry to them; the auto-backup keeps the file from before
+     * this ran (its row-drop guard saves a kept copy).
+     */
+    if (!meta?.fieldTripTombstonesPurged) {
+      const { deleteIds } = planTripTombstonePurge(fieldTripsList);
+      if (deleteIds.length > 0) {
+        await purgeFieldTripRows(deleteIds);
+        const gone = new Set(deleteIds);
+        fieldTripsList = fieldTripsList.filter((t) => !gone.has(t.id));
+      }
+      await saveMeta({ fieldTripTombstonesPurged: new Date().toISOString(), fieldTripTombstonesPurgedCount: deleteIds.length });
+    }
+
+    /**
      * ==================================================================
      * BACKFILL: A LETTER GRADE THAT NEVER GOT ITS PERCENTAGE.
      * ==================================================================
@@ -9198,9 +9338,16 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     // this merge adds a second copy: precisely the bug above, returning by a
     // different door.
     const tripRenames = optionalContent(academyContent(), 'fieldTrips').LIBRARY_TRIP_RENAMES || {};
+    // Dec 20, 2026: `state.fieldTrips` holds no deleted rows, so a deleted
+    // copy from the other machine never found its match here and was ADDED,
+    // every import (99 rows a time, 2,547 by December). A deleted row only
+    // matters if it deletes a trip this machine still shows; any other is
+    // left out of the merge.
+    const tripKey = (t) => t?.syncId || fieldTripSyncId(t?.destination, tripRenames);
+    const shownTripKeys = new Set((state.fieldTrips || []).map(tripKey).filter(Boolean));
     const fieldTripMerge = mergeBySyncId(
       state.fieldTrips,
-      importedData.fieldTrips,
+      (importedData.fieldTrips || []).filter((t) => t && (!t.deletedAt || shownTripKeys.has(tripKey(t)))),
       (t) => fieldTripSyncId(t?.destination, tripRenames)
     );
 
@@ -10581,8 +10728,14 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
        * in the Gradebook as work he did -- it just is not in this year's
        * average.
        */
+      // Dec 20, 2026: a school's migrations.RETIRED_ATTEMPTS names old tries
+      // left out of the average while they still hold exactly those values.
+      const retiredAttempts = optionalContent(academyContent(), 'migrations').RETIRED_ATTEMPTS || [];
+      const isRetiredAttempt = (id, row) => retiredAttempts.some((r) =>
+        r.lessonId === id && row.bestAccuracy === r.bestAccuracy && row.lastCompletedDate === r.lastCompletedDate && !row.mastered);
       const attemptedLessons = subjectLessons.filter(
-        (l) => state.lessonProgress[l.id] && inSchoolYear(state.lessonProgress[l.id].lastCompletedDate)
+        (l) => state.lessonProgress[l.id] && inSchoolYear(state.lessonProgress[l.id].lastCompletedDate) &&
+          !isRetiredAttempt(l.id, state.lessonProgress[l.id])
       );
       const mastered = subjectLessons.filter((l) => state.lessonProgress[l.id]?.mastered).length;
 

@@ -89,11 +89,16 @@ ok('migrating an already-migrated schedule does not swap it back',
   `got block-9 ${at(twice, 'block-9')}, block-5 ${at(twice, 'block-5')}`);
 
 console.log('\n--- 6. nothing else moved ---');
-const untouchedIds = defaultSchedule.filter((b) => !['block-5', 'block-9'].includes(b.id));
+// DEC 20, 2026: the cleanup step that runs after the swap (the parent chose
+// it) re-times the Morning Meeting and the end of the day and adds the
+// Review block. Those blocks are its, and are checked in verify-cleanup-dec20.
+const CLEANUP_IDS = ['block-1', 'block-9c', 'block-10', 'block-11', 'block-11b'];
+const untouchedIds = defaultSchedule.filter((b) => !['block-5', 'block-9', ...CLEANUP_IDS].includes(b.id));
 const drifted = untouchedIds.filter((b) => at(migrated, b.id) !== `${b.startTime}-${b.endTime}`);
 ok('the swap moves exactly two blocks and no others',
   drifted.length === 0, drifted.map((b) => b.id).join(', '));
-ok('no block was added or dropped', migrated.length === defaultSchedule.length);
+ok('no block was dropped, and the only one added is Review',
+  migrated.length === defaultSchedule.length + 1 && migrated.some((b) => b.id === 'block-1r'));
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) { console.log('\n1 CHECK(S) FAILED'); process.exit(1); }

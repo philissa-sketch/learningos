@@ -176,8 +176,12 @@ ok('custom reading still 45 min', mins(get(cOut,'block-3').endTime)-mins(get(cOu
 
 console.log('--- a schedule already on the new times is not re-shifted ---');
 const NEW = defaultSchedule.map(b=>({...b}));
+// DEC 20, 2026: the shipped day gets the cleanup the parent chose (Review
+// slot, shorter Morning Meeting, end of day re-cut) exactly once, and after
+// that it passes through untouched.
 const nOut = migrateSavedSchedule(NEW);
-ok('default schedule passes through unchanged', nOut === NEW);
+ok('default schedule gets the Dec 20 cleanup once', nOut !== NEW && nOut.some(b=>b.id==='block-1r'));
+ok('...and then passes through unchanged', migrateSavedSchedule(nOut) === nOut);
 
 console.log('--- defaultSchedule.js itself ---');
 const ds = [...defaultSchedule].sort((a,b)=>mins(a.startTime)-mins(b.startTime));

@@ -36,7 +36,7 @@ import { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, LEGACY_GRAMMAR_TITLES, generalGram
 import { SCIENCE_CANONICAL_KEYS, SCIENCE_CANONICAL_TITLES, SCIENCE_COURSES, SCIENCE_COURSE_CHALLENGES, scienceCanonicalRow, scienceCourseChallengeRows, scienceCourseForUrl, scienceCoverageByCourse, scienceRowsFor } from './data/khan/scienceSequence.js';
 import { allLessons } from './data/lessons/index.js';
 import { ASSIGNMENT_CORRECTIONS, ASSIGNMENT_RETITLES, BOOK_SWAPS, RETIRED_ASSIGNMENT_SLOTS } from './data/migrations/assignmentMigrations.js';
-import { CALENDAR_ADJUSTMENTS, LATE_WORK_DATES } from './data/migrations/lateWork.js';
+import { CALENDAR_ADJUSTMENTS, GARDEN_CHECK_PAUSE, LATE_WORK_DATES, RETIRED_ATTEMPTS } from './data/migrations/lateWork.js';
 import { navGroups, navParentTab, navSchoolName, navSchoolTagline } from './data/nav/nav.js';
 import { EXERCISE_DEMO_VIDEOS } from './data/pe/exerciseDemoVideos.js';
 import { CATEGORY_LABELS, exerciseLibrary } from './data/pe/exerciseLibrary.js';
@@ -87,7 +87,7 @@ export const khanSequences = { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, LEGACY_GRAMM
 
 export const lessons = { allLessons };
 
-export const migrations = { ASSIGNMENT_CORRECTIONS, ASSIGNMENT_RETITLES, BOOK_SWAPS, CALENDAR_ADJUSTMENTS, LATE_WORK_DATES, RETIRED_ASSIGNMENT_SLOTS };
+export const migrations = { ASSIGNMENT_CORRECTIONS, ASSIGNMENT_RETITLES, BOOK_SWAPS, CALENDAR_ADJUSTMENTS, GARDEN_CHECK_PAUSE, LATE_WORK_DATES, RETIRED_ASSIGNMENT_SLOTS, RETIRED_ATTEMPTS };
 
 export const nav = { navGroups, navParentTab, navSchoolName, navSchoolTagline };
 

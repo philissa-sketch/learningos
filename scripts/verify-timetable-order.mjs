@@ -130,9 +130,13 @@ console.log('\n--- 2. the sort is right, on her real timetable ---');
   ok('...which is NOT the order the rows were written in',
     JSON.stringify(sorted) !== JSON.stringify(order),
     'if these ever match, this test has stopped testing anything');
+  // DEC 20, 2026: block-1r (Review) is added to a saved day by the cleanup
+  // step in migrateSavedSchedule, not shipped in the default, so the real
+  // blocks are the default's plus that one by name. A typo still fails.
+  const MIGRATION_BLOCKS = ['block-1r'];
   ok('every subject on the board maps to a real block',
     Object.entries(sm.BLOCK_FOR_SUBJECT)
-      .every(([, id]) => defaultSchedule.some((b) => b.id === id)),
+      .every(([, id]) => defaultSchedule.some((b) => b.id === id) || MIGRATION_BLOCKS.includes(id)),
     'a typo in a block id sorts that row silently to the tail');
 }
 
@@ -183,9 +187,12 @@ console.log('\n--- 3. every row declares its block ---');
     /\{\s*curatedReview(Set|Count)[^}]{0,40}&&[\s\S]{0,120}<TodayRow\s+subject="review"/.test(code),
     'rendered unconditionally it says "0 questions back for review" on most days');
 
-  ok('...the second blockless row is Review, on purpose',
-    /label="Review"/.test(code) && !/label="Review"[\s\S]{0,300}blockId/.test(code),
-    'review is catch-up that fits a gap rather than owning a slot — and BLOCK_FOR_SUBJECT feeds the Georgia minutes count, so a block it does not own would be claimed instruction');
+  // DEC 20, 2026: the parent chose to give Review a fixed slot (cleanup
+  // audit). It now OWNS block-1r, and coveredBlockIds credits that block only
+  // on a day a review set was actually finished, so no minutes are claimed.
+  ok('...Review owns its own block now',
+    /blockId=\{BLOCK_FOR_SUBJECT\.review\}[\s\S]{0,120}label="Review"/.test(code),
+    'the parent chose a fixed Review slot on Dec 20, 2026');
 
   ok('...and the one without it is the book, on purpose',
     /label="Book"/.test(code) && !/label="Book"[\s\S]{0,200}blockId/.test(code),

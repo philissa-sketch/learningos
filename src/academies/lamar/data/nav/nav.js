@@ -50,7 +50,8 @@ export const navGroups = [
     tabs: [
       { id: 'journal', label: 'Writing Journal' },
       { id: 'typing', label: 'Typing' },
-      { id: 'games', label: 'Games' },
+      // Games came off the menu Dec 20, 2026 (cleanup audit: never opened).
+      // The screen is still in the app; put this line back to show it again.
       { id: 'rewards', label: 'Rewards' }
     ]
   },
