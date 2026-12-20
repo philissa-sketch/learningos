@@ -31,6 +31,7 @@ import { DayRecap } from './DayRecap.jsx';
 import { catchUpCard } from '../../lib/catchUp.js';
 import { unitUrl } from '../../data/khan/khanUnits.js';
 import { SendWorkCard } from './SendWorkCard.jsx';
+import { workDoneToday } from '../../lib/autoTick.js';
 import { projectBoard, projectToday, monitorToday } from '../../lib/academicCenter.js';
 
 // ---------------------------------------------------------------------------
@@ -216,7 +217,29 @@ export function TodayView({ onNavigate }) {
   const catchUp = catchUpCard(isoWeekdayOf(new Date()), ordered.some((b) => b.subject === 'catchup'));
   const current = ordered.find((b) => now >= b.startMin && now < b.endMin) || null;
   const next = ordered.find((b) => b.startMin > now) || null;
-  const doneCount = ordered.filter((b) => done[b.id]).length;
+  // Dec 20 2026 — AUTO-TICK (lib/autoTick.js). A block whose work the app
+  // saves ticks itself from that saved work; its hand tick is off. Blocks the
+  // app cannot see (Khan, Friday Finish, breaks) keep the hand tick.
+  const autoState = {
+    skillsBlockState: useAppStore((s) => s.skillsBlockState),
+    journal: useAppStore((s) => s.journal),
+    spellingResults,
+    attempts: allAttempts,
+    lessonReads
+  };
+  const autoFor = (b) => workDoneToday(b, autoState, day);
+  const doneFor = (b) => {
+    const a = autoFor(b);
+    return a === null ? !!done[b.id] : a;
+  };
+  const doneCount = ordered.filter((b) => doneFor(b)).length;
+  // Saved work also writes the tick into today's record, once, so attendance
+  // and the Grown-Up Corner see the same day she does.
+  const autoToWrite = ordered.filter((b) => autoFor(b) === true && !done[b.id]).map((b) => b.id).join(',');
+  useEffect(() => {
+    if (!autoToWrite) return;
+    useAppStore.getState().markScheduleBlocksDone(day, autoToWrite.split(','));
+  }, [autoToWrite]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const t = setInterval(() => setNow(nowMinutes()), 15000);
@@ -508,7 +531,7 @@ export function TodayView({ onNavigate }) {
               onClick={() => onNavigate?.('friday')}
               className="mt-3 rounded-full bg-blush-500 px-5 py-2 text-sm font-700 text-white hover:bg-blush-700"
             >
-              Open Catch-Up →
+              Open Friday Finish →
             </button>
           </div>
         )}
@@ -520,7 +543,8 @@ export function TodayView({ onNavigate }) {
         )}
 
         {ordered.map((b) => {
-          const isDone = !!done[b.id];
+          const auto = autoFor(b);
+          const isDone = doneFor(b);
           const isNow = current?.id === b.id;
           const style = KIND_STYLES[b.kind] || KIND_STYLES.open;
           // v3.42: lessonsRead and the date are passed for the same reason they
@@ -596,7 +620,10 @@ export function TodayView({ onNavigate }) {
                     done — pressing anywhere could never open the lesson. */}
                 <button
                   type="button"
+                  disabled={auto !== null}
+                  title={auto !== null ? 'This ticks itself when your work is saved.' : undefined}
                   onClick={() => {
+                    if (auto !== null) return;
                     if (b.id === CIRCLE_BLOCK_ID) {
                       // Circle is finished on its own screen, not ticked here.
                       if (circleTickAction(isDone) === 'open') onNavigate?.('circle');
@@ -686,7 +713,7 @@ export function TodayView({ onNavigate }) {
                       )}
                       <span className="text-[0.7rem] text-ink-500">
                         {reading.canStart
-                          ? `About ${READING_MINUTES.lesson} min, then your book${reading.isCatchUp ? ' · Friday catch-up: you may do more than one' : ''}`
+                          ? `About ${READING_MINUTES.lesson} min, then your book${reading.isCatchUp ? ' · Friday Finish: you may do more than one' : ''}`
                           : 'Now it is book time'}
                       </span>
                     </div>

@@ -121,7 +121,7 @@ export function HerSchool({ onSignOut }) {
                 {dbNotice === 'blocked'
                   ? 'Petal & Pestle looks open in another tab. Close the other tab, then press Try Again.'
                   : dbNotice === 'versionchange'
-                    ? 'The app was updated in another tab. Reload this one to catch up — nothing is lost.'
+                    ? 'The app was updated in another tab. Reload this one to get the newest version — nothing is lost.'
                     : `Everything is still saved on this computer, but the app could not read it: ${hydrationError}`}
               </p>
               <button
@@ -148,7 +148,7 @@ export function HerSchool({ onSignOut }) {
     <div className="pp-app min-h-screen">
       {dbNotice === 'versionchange' && (
         <div className="print-hide flex items-center justify-center gap-3 border-b border-gold-500/40 bg-gold-300/30 px-4 py-2 text-center text-xs text-ink-700">
-          <span>The app was updated in another tab — reload this one to catch up.</span>
+          <span>The app was updated in another tab — reload this one to get the newest version.</span>
           <button type="button" onClick={() => window.location.reload()} className="rounded-full border border-cream-300 bg-white px-3 py-1 font-700">
             Reload
           </button>

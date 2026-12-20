@@ -354,13 +354,15 @@ export function pickSkillsReview(reviewItems, dayKey, eligibleQuestionIds, exclu
 // ---------------------------------------------------------------------------
 
 export const SKILLS_BLOCK_PLAN = {
+  // Dec 20 2026 (owner): Mon/Wed back to 30 minutes, so the full plan is sized
+  // for 10 + 10 + 10. Still three parts, still untimed.
   full: {
     kind: 'full',
-    math: 40,
-    wordUnscramble: 10,
-    sentenceFix: 10,
-    review: 20,
-    parts: { math: 25, reading: 25, review: 30 }
+    math: 15,
+    wordUnscramble: 5,
+    sentenceFix: 5,
+    review: 7,
+    parts: { math: 10, reading: 10, review: 10 }
   },
   short: { kind: 'short', math: 3, wordUnscramble: 2, sentenceFix: 1, review: 2 },
   checkIn: { kind: 'checkIn', math: 10, wordUnscramble: 4, sentenceFix: 4, review: 5 }

@@ -176,6 +176,11 @@ export const DEFAULT_SCHEDULE = [
     label: 'Spelling & Vocabulary',
     icon: '🔤',
     start: '12:35',
+    // Dec 20 2026: back on Friday, where its Friday tests live. The Dec 4
+    // Friday rework left it off, and no spelling or vocabulary test was taken
+    // after Nov 20.
+    startByDay: { 5: '11:00' },
+    days: [1, 2, 3, 4, 5],
     minutes: 15,
     kind: 'signature',
     note: 'Today’s spelling and vocabulary activities.'
@@ -235,25 +240,29 @@ export const DEFAULT_SCHEDULE = [
     label: 'Skills Block',
     icon: '🧩',
     start: '13:50',
-    minutes: 80,
-    minutesByDay: { 1: 80, 2: 15, 3: 80, 4: 15 },
+    // Dec 20 2026 (owner, declutter audit): Mon/Wed back to 30 minutes. The
+    // 80-minute version was ticked 11 times in three weeks and actually done 5.
+    minutes: 30,
+    minutesByDay: { 1: 30, 2: 15, 3: 30, 4: 15 },
     kind: 'signature',
     note: 'Practice, not graded. Math Fluency, then Reading & Writing Foundations, then a Missed-Questions round — one at a time.'
   },
   {
-    // Dec 4 2026 — Monday/Wednesday only. The 80-minute Skills Block ends at
-    // 3:10 and Singing & Movement starts at 3:20; this is those ten minutes,
-    // spent standing up after the longest single sitting of her week. A break,
-    // so it is NOT instruction — which is why Monday/Wednesday teach 335
-    // minutes, not 345 (PROMISED_MINUTES_BY_DAY below).
-    id: 'blk-break3',
-    label: 'Stretch & Reset',
-    icon: '🌤️',
-    start: '15:10',
-    minutes: 10,
-    days: [1, 3],
-    kind: 'break',
-    note: 'Up and out of the chair — that was a long one.'
+    // Dec 20 2026 (owner, declutter audit): the Journal comes back Mon/Wed/Fri.
+    // It came off the timetable Nov 1 ("on her own time") and her last entry
+    // was Oct 28. A thing with no time on the timetable does not happen.
+    // Mon/Wed it takes the place of the Stretch & Reset that followed the old
+    // 80-minute Skills Block; Friday it follows Spelling & Vocabulary.
+    id: 'blk-journal',
+    subject: 'journal',
+    label: 'Journal',
+    icon: '📓',
+    start: '14:20',
+    startByDay: { 5: '11:15' },
+    minutes: 15,
+    days: [1, 3, 5],
+    kind: 'signature',
+    note: 'Write 5 sentences. What did you notice, make or wonder about today?'
   },
   {
     // Tue/Thu only from Nov 30 2026 (was daily, 30 min) — see the Skills Block
@@ -372,10 +381,12 @@ export const DEFAULT_SCHEDULE = [
   {
     id: 'blk-catchup',
     subject: 'catchup',
-    label: 'Catch-Up',
+    // Dec 20 2026: renamed from "Catch-Up" — the app's own rule is that she
+    // never reads "catch up" or "behind". The id stays, so nothing else moves.
+    label: 'Friday Finish',
     icon: '🧺',
     start: '09:20',
-    minutes: 115,
+    minutes: 100,
     days: [5],
     kind: 'open',
     note: 'Finish anything from this week you have not gotten to yet — lessons, the Thursday test, spelling.'
@@ -385,6 +396,8 @@ export const DEFAULT_SCHEDULE = [
     label: 'Singing & Movement',
     icon: '🎵',
     start: '15:20',
+    // Dec 20 2026: Mon/Wed end earlier now the Skills Block is 30 minutes.
+    startByDay: { 1: '14:35', 3: '14:35' },
     minutes: 15,
     kind: 'doing',
     note: 'Singing most days, yoga most days. Not graded, not optional.'
@@ -426,7 +439,7 @@ export const DEFAULT_SCHEDULE = [
 // stays the Tuesday/Thursday figure; PROMISED_MINUTES_BY_DAY is the per-day
 // promise, and check-timetable-trimmed.mjs holds every weekday to it.
 export const PROMISED_INSTRUCTIONAL_MINUTES = 345;
-export const PROMISED_MINUTES_BY_DAY = { 1: 335, 2: 345, 3: 335, 4: 345, 5: 135 };
+export const PROMISED_MINUTES_BY_DAY = { 1: 300, 2: 345, 3: 300, 4: 345, 5: 150 };
 
 /** "09:15" -> 555. Minutes since midnight, for sorting and bell timing. */
 export function toMinutes(hhmm) {
@@ -538,7 +551,9 @@ export function orderedBlocksForDay(blocks, date = new Date()) {
   if (special) return orderedBlocks(special.map((b) => ({ ...b })));
   const visible = (blocks || [])
     .filter((b) => blockVisibleOnDay(b, dow))
-    .map((b) => ({ ...b, minutes: blockMinutesOnDay(b, dow) }));
+    // `startByDay` (Dec 20 2026): one block, a different start on some days —
+    // the same idea as `minutesByDay`.
+    .map((b) => ({ ...b, start: b.startByDay?.[dow] || b.start, minutes: blockMinutesOnDay(b, dow) }));
   return orderedBlocks(visible);
 }
 
