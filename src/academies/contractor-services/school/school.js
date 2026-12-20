@@ -48,6 +48,34 @@ export const school = {
     { id: 'ea2', label: 'Enrolled Agent — Part 2 (Businesses)', blurb: 'Review notes and exam-style questions. Learn from lectures and IRS publications; practice here.' }
   ],
 
+  // Today's session on the home screen (see src/kits/self-study/lib/today.js).
+  // 30 minutes on each work day: about 2 hours a week. Decided Dec 20, 2026
+  // from the audit; see PLANNING.md.
+  today: {
+    minutes: 30,
+    focus: {
+      label: 'Do first, for the 1099s due Feb 1',
+      lessonIds: ['l1-paying-subs', 'l1-year-catch-up', 'l1-job-costing-qbo-plus'],
+      by: '2027-01-15',
+      why: 'The live case needs 1099-NECs filed by Feb 1, 2027.'
+    },
+    mixed: {
+      label: 'EA Part 2 mixed review',
+      part: 'ea2',
+      count: 10,
+      everyDays: 7,
+      // Shares follow the exam's scored questions per domain (PSI bulletin,
+      // rev. Oct 9, 2026): 30 / 37 / 18 of 85.
+      domains: [
+        { label: 'Business entities', share: 30, lessonIds: ['ea2-entities', 'ea2-partnerships', 'ea2-corporations', 'ea2-s-corps'] },
+        { label: 'Business tax preparation', share: 37, lessonIds: ['ea2-income-expenses', 'ea2-assets-depreciation', 'ea2-qbi-credits-nol', 'ea2-records-advising'] },
+        { label: 'Specialized returns', share: 18, lessonIds: ['ea2-trusts-exempt', 'ea2-retirement-farm-rental'] }
+      ]
+    },
+    // Set once the test month is picked, e.g. { label: 'EA Part 2', on: '2027-05-17' }.
+    exam: null
+  },
+
   lessons,
   glossary,
   settings

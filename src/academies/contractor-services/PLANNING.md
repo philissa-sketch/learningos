@@ -87,6 +87,19 @@ terms here; their details go in the Case notebook, which stays in the browser.
 
 ---
 
+### Decided — 2026-12-20 (from the audit)
+- **Study rhythm: 30 minutes on each work day** (about 2 hours a week),
+  shown as one "Today" card on the home screen.
+- **Do first:** Paying subs, A year's catch-up, Job costing in QBO Plus —
+  aim for Jan 15, 2027, ahead of the live case's Feb 1 1099-NECs.
+- **Weekly EA Part 2 mixed review:** 10 questions across the three exam
+  domains by weight (30 / 37 / 18), starting once the do-first list is
+  passed. Scores are kept so they can be compared with the IRS samples.
+- Seminar sheet: a printable one-page list of 25 contracting and surety
+  terms, kept outside the code with the audits.
+
+---
+
 ## The order lessons are written and taken
 
 Set from the 2026-12-15 consult and the deadlines it raises. Change it any

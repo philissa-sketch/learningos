@@ -13,7 +13,8 @@
 //                                              // then every lesson names a part
 //     lessons:  [ lesson, ... ],
 //     glossary: [ term, ... ],                  // see lib/glossary.js
-//     settings: { ...overrides }                // see settings.js (optional)
+//     settings: { ...overrides },               // see settings.js (optional)
+//     today:    { minutes, focus?, mixed?, exam? }  // optional daily session; see lib/today.js
 //   }
 //
 // A lesson:
@@ -39,6 +40,7 @@
 import { glossaryProblems } from './glossary.js';
 import { questionProblems } from './questions.js';
 import { settingsFor } from '../settings.js';
+import { todayProblems } from './today.js';
 
 /** Problems with a school, as sentences. Empty when it is sound. */
 export function schoolProblems(school) {
@@ -96,6 +98,7 @@ export function schoolProblems(school) {
     }
   }
 
+  problems.push(...todayProblems(school.today, school));
   problems.push(...settingsFor(school.settings).problems.map((p) => `settings: ${p}`));
   return problems;
 }
