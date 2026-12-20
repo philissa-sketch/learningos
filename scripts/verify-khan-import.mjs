@@ -108,7 +108,10 @@ ok(!/delete[A-Za-z]*\(/.test(body), 'import never calls a delete function');
 ok(/graded\)\s*\{\s*skipped\+\+/.test(body), 'import re-checks and skips a unit graded since the preview');
 const panel = read('src/components/Dashboard/KhanImportPanel.jsx');
 const onImport = panel.slice(panel.indexOf('async function onImport'));
-ok(onImport.indexOf('runAutoBackup') > -1 && onImport.indexOf('runAutoBackup') < onImport.indexOf('importKhanScores('), 'panel backs up before importing');
+ok(onImport.indexOf('backUpFirst()') > -1 && onImport.indexOf('backUpFirst()') < onImport.indexOf('importKhanScores('), 'panel backs up before importing');
+const onAct = panel.slice(panel.indexOf('async function onImportActivity'));
+ok(onAct.indexOf('backUpFirst()') > -1 && onAct.indexOf('backUpFirst()') < onAct.indexOf('importKhanActivity('), 'panel backs up before importing activity');
+ok(!/delete|clear\(/i.test(panel.replace(/deleted|deletes/gi, '')), 'panel never deletes or clears anything');
 ok(/if \(!backedUp\)[\s\S]*?return;/.test(onImport), 'panel refuses to import when no backup could be made');
 
 if (fails.length) {

@@ -1,8 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { parseCsv, detectColumns, studentsIn, planKhanImport, lowScoresBySubject } from '../../lib/khanImport.js';
 import { runAutoBackup } from '../../lib/autoBackup.js';
 import { downloadFullBackup } from '../../lib/fullBackup.js';
+import { isActivityFile, parseActivityFile, stuckSkills } from '../../lib/khanActivity.js';
+
+/** Back up before any write: the backup folder if set up, otherwise a download. */
+async function backUpFirst() {
+  const auto = await runAutoBackup({ force: true });
+  if (auto?.ok) return true;
+  try { await downloadFullBackup(); return true; } catch { return false; }
+}
+
+const NO_BACKUP = 'Could not make a backup first, so nothing was imported. Try Storage Safety > Download a full backup, then import again.';
 
 /**
  * IMPORT KHAN SCORES (Dec 20, 2026).
@@ -17,10 +27,22 @@ import { downloadFullBackup } from '../../lib/fullBackup.js';
 export function KhanImportPanel() {
   const units = useAppStore((s) => s.khanAcademyAssignments || []);
   const importKhanScores = useAppStore((s) => s.importKhanScores);
+  const loadKhanActivityRows = useAppStore((s) => s.loadKhanActivityRows);
+  const importKhanActivity = useAppStore((s) => s.importKhanActivity);
   const [file, setFile] = useState(null); // { name, headers, records }
   const [student, setStudent] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const [activity, setActivity] = useState(null); // { name, rows } from a weekly activity file
+  const [stored, setStored] = useState([]);       // khanActivity rows already imported
+
+  useEffect(() => { loadKhanActivityRows().then(setStored).catch(() => setStored([])); }, [loadKhanActivityRows]);
+  const stuck = useMemo(() => stuckSkills(stored), [stored]);
+  const newActivityCount = useMemo(() => {
+    if (!activity) return 0;
+    const have = new Set(stored.map((r) => r.key));
+    return activity.rows.filter((r) => !have.has(r.key)).length;
+  }, [activity, stored]);
 
   const cols = useMemo(() => (file ? detectColumns(file.headers) : null), [file]);
   const students = useMemo(() => (file && cols ? studentsIn(file.records, cols) : []), [file, cols]);
@@ -36,6 +58,12 @@ export function KhanImportPanel() {
     if (!f) return;
     const text = await f.text();
     const { headers, records } = parseCsv(text);
+    if (isActivityFile(headers)) {
+      setFile(null);
+      setActivity({ name: f.name, rows: parseActivityFile(text).rows });
+      return;
+    }
+    setActivity(null);
     const detected = detectColumns(headers);
     const names = studentsIn(records, detected);
     setFile({ name: f.name, headers, records });
@@ -48,14 +76,9 @@ export function KhanImportPanel() {
     setMessage(null);
     try {
       // BACK UP FIRST. Folder backup if it is set up; otherwise a download.
-      let backedUp = false;
-      const auto = await runAutoBackup({ force: true });
-      if (auto?.ok) backedUp = true;
-      else {
-        try { await downloadFullBackup(); backedUp = true; } catch { backedUp = false; }
-      }
+      const backedUp = await backUpFirst();
       if (!backedUp) {
-        setMessage({ tone: 'bad', text: 'Could not make a backup first, so nothing was imported. Try Storage Safety > Download a full backup, then import again.' });
+        setMessage({ tone: 'bad', text: NO_BACKUP });
         return;
       }
       const { filled, skipped } = await importKhanScores(plan.fill);
@@ -63,6 +86,24 @@ export function KhanImportPanel() {
         tone: 'good',
         text: `Imported ${filled} score${filled === 1 ? '' : 's'}.${skipped ? ` ${skipped} skipped because a grade was added since the preview.` : ''} A backup was made first.`
       });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onImportActivity() {
+    if (!activity || activity.rows.length === 0) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      if (!(await backUpFirst())) {
+        setMessage({ tone: 'bad', text: NO_BACKUP });
+        return;
+      }
+      // Adds new lines and refreshes repeats (same key). Never deletes.
+      setStored(await importKhanActivity(activity.rows));
+      setMessage({ tone: 'good', text: `Imported ${newActivityCount} new activity line${newActivityCount === 1 ? '' : 's'}. A backup was made first.` });
+      setActivity(null);
     } finally {
       setBusy(false);
     }
@@ -80,8 +121,9 @@ export function KhanImportPanel() {
     <div className={box}>
       <h3 className="text-lg font-semibold text-slate-800">Import Khan scores</h3>
       <p className="text-sm text-slate-600 mt-1">
-        In your Khan teacher account: <b>Reports → Assignments → Download CSV</b> (or Class Settings → Download student data). Then choose that file here. Only work assigned through the class is in that file.
-        The import only fills grades that are still empty. It never changes or deletes a grade you entered, and it backs up first.
+        Choose the weekly <b>khan-activity</b> file from your LearningOS folder (Claude leaves it there), or the assignment CSV from
+        your Khan teacher account (Reports → Assignments → Download CSV).
+        Nothing you entered is ever changed or deleted, and a backup is made first.
       </p>
 
       <input type="file" accept=".csv,text/csv" onChange={onPick} className="mt-3 text-sm" aria-label="Choose the Khan CSV file" />
@@ -137,6 +179,31 @@ export function KhanImportPanel() {
           >
             {busy ? 'Backing up and importing…' : `Back up, then import ${plan.fill.length}`}
           </button>
+        </div>
+      )}
+
+      {activity && (
+        <div className="mt-4 text-sm">
+          <b>Weekly activity file:</b> {activity.rows.length} lines, {newActivityCount} new.
+          <div>
+            <button
+              type="button"
+              disabled={busy || activity.rows.length === 0}
+              onClick={onImportActivity}
+              className="mt-2 rounded bg-indigo-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
+            >
+              {busy ? 'Backing up and importing…' : 'Back up, then import activity'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stored.length > 0 && (
+        <div className="mt-4 text-sm">
+          <b className={stuck.length ? 'text-red-700' : 'text-emerald-700'}>
+            {stuck.length ? `Stuck skills, last 4 weeks (${stuck.length})` : 'No stuck skills in the last 4 weeks'}
+          </b>
+          {stuck.length > 0 && list(stuck, (s) => `${s.activity} (${s.course}): best ${s.best}%, ${s.attempts} tr${s.attempts === 1 ? 'y' : 'ies'}, not yet Proficient`)}
         </div>
       )}
 

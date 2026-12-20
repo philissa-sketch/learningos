@@ -125,6 +125,8 @@ import {
   loadAllWeeklyWordState,
   bulkPutWeeklyWordState,
   loadAllKhanDailyLog,
+  loadAllKhanActivity,
+  bulkPutKhanActivity,
   bulkPutKhanDailyLog,
   bulkPutRewards,
   bulkPutRewardRedemptions,
@@ -12988,6 +12990,20 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       filled++;
     }
     return { filled, skipped };
+  },
+
+  /**
+   * Khan Activity log rows (db v38). Read on demand by the import card rather
+   * than mirrored into state at load: only that card shows them.
+   */
+  async loadKhanActivityRows() {
+    return loadAllKhanActivity();
+  },
+
+  /** Adds new lines and refreshes repeats (same key). Never deletes. */
+  async importKhanActivity(rows = []) {
+    await bulkPutKhanActivity(rows);
+    return loadAllKhanActivity();
   },
 
   // ---- Gamification: coins, cosmetics, rewards (Part 5) ----
