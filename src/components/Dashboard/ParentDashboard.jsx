@@ -1,3 +1,5 @@
+import { suggestJournalRubric, aboveSuggestion } from '../../lib/suggestedGrade.js';
+import { requirementsFor as slotRequirementsFor } from '../../content/slots/writing.js';
 import { OwnWordsFacts } from '../Writing/OwnWordsFacts.jsx';
 import { useState, useEffect, useMemo } from 'react';
 import { KhanImportPanel } from './KhanImportPanel.jsx';
@@ -2225,7 +2227,7 @@ function WritingEntryPhoto({ entry }) {
   );
 }
 
-function WritingEntryRow({ entry, allEntries = [], promptTitle }) {
+function WritingEntryRow({ entry, allEntries = [], promptTitle, prompt = null }) {
   const gradeWritingEntryRubric = useAppStore((s) => s.gradeWritingEntryRubric);
   const [expanded, setExpanded] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -2233,6 +2235,21 @@ function WritingEntryRow({ entry, allEntries = [], promptTitle }) {
   const [note, setNote] = useState(entry.gradeNote || '');
   const [saveMsg, setSaveMsg] = useState(null);
   const allScored = WRITING_RUBRIC.every((c) => scores[c.id]);
+  /**
+   * THE SUGGESTED GRADE (Dec 20, 2026). She asked for a built-in grader
+   * because she worries she is too easy on him. Rules only, with the reason
+   * for each row; it fills nothing until she presses "Use these", and the
+   * save is still hers. See lib/suggestedGrade.js.
+   */
+  const suggestion = useMemo(
+    () => suggestJournalRubric(entry.text, {
+      requirements: slotRequirementsFor(academyContent(), entry.promptId),
+      minWords: prompt?.minWords || 0,
+      typingMs: entry.typingMs
+    }),
+    [entry.text, entry.promptId, entry.typingMs, prompt?.minWords]
+  );
+  const gap = aboveSuggestion(scores, suggestion);
   /**
    * Whether these exact words have been graded before — see lib/writingHistory.js.
    * Computed here rather than stored, so it stays true as entries are added and
@@ -2392,6 +2409,28 @@ function WritingEntryRow({ entry, allEntries = [], promptTitle }) {
             Score the four, then tell him the one thing to fix. The letter is worked out for you, and it
             counts toward his English Language Arts grade.
           </p>
+          <div className="rounded-md border border-signal-cyan/30 bg-signal-cyan/5 px-2 py-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] font-display text-signal-cyan">
+                Suggested: {suggestion.letter} ({suggestion.percent}%)
+              </p>
+              <button
+                type="button"
+                onClick={() => setScores({ ...suggestion.scores })}
+                className="rounded border border-signal-cyan/50 px-2 py-0.5 text-[11px] font-display text-signal-cyan hover:bg-signal-cyan/10"
+              >
+                Use these
+              </button>
+            </div>
+            <ul className="mt-1 space-y-0.5">
+              {WRITING_RUBRIC.map((c) => (
+                <li key={c.id} className="text-[11px] text-ink-400">
+                  <span className="font-display text-ink-200">{c.label} {suggestion.scores[c.id]}</span>: {suggestion.why[c.id]}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-[10px] text-ink-600">Rules only. It can't judge ideas or spelling, so change any score you disagree with.</p>
+          </div>
           {WRITING_RUBRIC.map((c) => (
             <div key={c.id} className="flex flex-wrap items-center gap-2">
               <span className="w-20 flex-none font-display text-xs text-ink-200" title={c.lookFor}>
@@ -2443,6 +2482,12 @@ function WritingEntryRow({ entry, allEntries = [], promptTitle }) {
             </button>
             <span className="text-[11px] text-ink-600">1 Not yet · 2 Getting there · 3 Solid · 4 Excellent</span>
           </div>
+          {allScored && gap !== null && gap >= 8 && (
+            <p className="text-[11px] text-signal-amber">
+              Your scores come to {gap} points above the suggestion. That is fine if you saw something the
+              rules can't, such as strong ideas. Otherwise, take another look.
+            </p>
+          )}
         </div>
       )}
       {saveMsg && <p className="mt-1 text-[11px] font-display text-signal-green">{saveMsg}</p>}
@@ -2468,6 +2513,7 @@ function WritingJournalReviewSection() {
   const writingEntries = useAppStore((s) => s.writingEntries);
 
   const promptTitleById = Object.fromEntries(writingPrompts.map((p) => [p.id, p.title]));
+  const promptById = Object.fromEntries(writingPrompts.map((p) => [p.id, p]));
   const sorted = [...writingEntries].sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
   const gradedCount = sorted.filter((e) => e.grade).length;
 
@@ -2491,7 +2537,7 @@ function WritingJournalReviewSection() {
           </p>
           <div className="mt-4 space-y-2">
             {sorted.map((entry) => (
-              <WritingEntryRow key={entry.id} entry={entry} allEntries={writingEntries} promptTitle={promptTitleById[entry.promptId] || entry.promptId} />
+              <WritingEntryRow key={entry.id} entry={entry} allEntries={writingEntries} promptTitle={promptTitleById[entry.promptId] || entry.promptId} prompt={promptById[entry.promptId] || null} />
             ))}
           </div>
         </>
