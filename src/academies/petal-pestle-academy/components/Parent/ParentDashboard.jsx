@@ -71,6 +71,7 @@ import {
   speakChunks
 } from '../../lib/speech.js';
 import { marigoldSpeaksAloud, setMarigoldSpeaksAloud } from '../../lib/marigoldVoice.js';
+import { JustRightPanel } from './JustRightPanel.jsx';
 
 /**
  * Human words for each table previewImport reports on.
@@ -2097,6 +2098,7 @@ export function ParentDashboard({ onExit }) {
             readAloud={readAloudSummary}
           />
         )}
+        {tab === 'report' && <JustRightPanel />}
 
         {tab === 'gradebook' && <GradebookPanel />}
 
