@@ -3,6 +3,7 @@ import { wordProgress } from '../../lib/writingCheck.js';
 import { MAX_ASSIGNMENT_SOURCES, distinctSourceCount } from '../../lib/assignmentSources.js';
 import { academyContent } from '../../content/academyContent.js';
 import { SaveToDriveButton } from './SaveToDriveButton.jsx';
+import { useOwnWords } from '../Writing/useOwnWords.js';
 
 const { sizeFor = () => null } = academyContent().academicCenter;
 
@@ -117,8 +118,14 @@ export function AssignmentWriter({ assignment, format, steps, onSave, onSaveSour
 
   const outlineTemplate = (format?.sections || []).map((s) => `${s.toUpperCase()}\n\n`).join('\n');
 
+  // Paste is off in the draft and the final copy, on in research notes
+  // (parent's choice, Dec 20, 2026). Typing time is kept per box.
+  const ownDraft = useOwnWords('draft:' + assignment.id, { startMs: assignment.draftTextTypingMs });
+  const ownFinal = useOwnWords('final:' + assignment.id, { startMs: assignment.finalTextTypingMs });
+
   const save = async (field, text) => {
-    const res = await onSave(assignment.id, field, text);
+    const own = field === 'draft' ? ownDraft : field === 'final' ? ownFinal : null;
+    const res = await onSave(assignment.id, field, text, own ? { typingMs: own.typingMs() } : undefined);
     setMsg(res?.ok ? `Saved — ${res.wordCount} words` : res?.error || 'That did not save.');
     setTimeout(() => setMsg(null), 2000);
   };
@@ -334,12 +341,14 @@ export function AssignmentWriter({ assignment, format, steps, onSave, onSaveSour
             )}
 
             <textarea
+              {...ownDraft.boxProps}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => { ownDraft.typed(); setDraft(e.target.value); }}
               rows={12}
               placeholder="Write the report here. It does not have to be good yet — that is what Edit &amp; finish is for."
               className="mt-2 w-full resize-y rounded-md border border-space-600 bg-space-900 px-2.5 py-2 text-sm leading-relaxed text-ink-100 placeholder:text-ink-600 focus:border-signal-cyan focus:outline-none"
             />
+            {ownDraft.notice && <p className="mt-1 text-xs text-signal-amber">{ownDraft.notice}</p>}
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -422,12 +431,14 @@ export function AssignmentWriter({ assignment, format, steps, onSave, onSaveSour
               )}
 
               <textarea
+                {...ownFinal.boxProps}
                 value={final}
-                onChange={(e) => setFinal(e.target.value)}
+                onChange={(e) => { ownFinal.typed(); setFinal(e.target.value); }}
                 rows={12}
                 placeholder="The finished version. Fix the spelling, the grammar, and the sentences that did not come out right."
                 className="mt-2 w-full resize-y rounded-md border border-space-600 bg-space-900 px-2.5 py-2 text-sm leading-relaxed text-ink-100 placeholder:text-ink-600 focus:border-signal-green focus:outline-none"
               />
+              {ownFinal.notice && <p className="mt-1 text-xs text-signal-amber">{ownFinal.notice}</p>}
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"

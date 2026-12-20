@@ -6305,7 +6305,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    * an unknown, never as a zero. A zero would read as "he checked and it was
    * clean", which is a claim this app would have no evidence for.
    */
-  async submitWritingEntry(promptId, text, { checkIssues = null, photoUrl = null, photoFile = null } = {}) {
+  async submitWritingEntry(promptId, text, { checkIssues = null, photoUrl = null, photoFile = null, typingMs = null, pasteBlocked = null } = {}) {
     const state = get();
     const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
     const completedAt = new Date().toISOString();
@@ -6322,6 +6322,10 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       grade: null,
       gradedAt: null,
       checkIssues: Number.isFinite(checkIssues) ? checkIssues : null,
+      // How long he typed and how many pastes were refused (Dec 20, 2026).
+      // Facts for her grading screen; see lib/ownWords.js.
+      typingMs: Number.isFinite(typingMs) ? typingMs : null,
+      pasteBlocked: Number.isFinite(pasteBlocked) ? pasteBlocked : null,
       /**
        * A BUILD IS NOT WORDS. (Oct 27, 2026.)
        *
@@ -6392,6 +6396,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         wordCount,
         completedAt,
         checkIssues: entry.checkIssues,
+        typingMs: entry.typingMs,
+        pasteBlocked: entry.pasteBlocked,
         // A picture added on the second press is the one thing a repeat save
         // may legitimately carry; never blank one he already attached.
         ...(entry.photoUrl ? { photoUrl: entry.photoUrl } : {}),
@@ -8467,6 +8473,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         if (!takeHis) continue;
         changes[key] = incoming[key];
         if (incoming[wordsKey] !== undefined) changes[wordsKey] = incoming[wordsKey];
+        if (incoming[key + 'TypingMs'] !== undefined) changes[key + 'TypingMs'] = incoming[key + 'TypingMs'];
       }
       if (Object.keys(changes).length > 0 && hisTime > herTime) changes.writingUpdatedAt = hisTime;
       return changes;
@@ -12071,7 +12078,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    * portfolio would hold one text and no proof of the work between the two
    * drafts. Two fields, and the difference between them IS the record.
    */
-  async saveAssignmentWriting(assignmentId, field, text) {
+  async saveAssignmentWriting(assignmentId, field, text, { typingMs = null } = {}) {
     const ALLOWED = { notes: 'notesText', draft: 'draftText', final: 'finalText' };
     const key = ALLOWED[field];
     if (!key) return { ok: false, error: 'Unknown field.' };
@@ -12085,6 +12092,9 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     const changes = {
       [key]: value.trim() ? value : null,
       [key + 'Words']: wordCount,
+      // Minutes he typed in this box (Dec 20, 2026). Research notes have none:
+      // pasting is allowed there. See lib/ownWords.js.
+      ...(Number.isFinite(typingMs) ? { [key + 'TypingMs']: typingMs } : {}),
       writingUpdatedAt: new Date().toISOString()
     };
     set({

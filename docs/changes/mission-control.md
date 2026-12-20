@@ -31,3 +31,10 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - Backups (auto, monthly, own-school) used to turn every picture into `{}`. They now save pictures as text and restores turn them back into pictures. Older backups are unchanged.
 - Touches saved work: adds fields only (photoFile, photoName, photoUpdatedAt). Nothing is removed.
 - Check: scripts/verify-assignment-photo.mjs; verify-help-and-build-evidence updated for the file.
+
+## 2026-12-20 — Own-words guard (parent's choice: block paste, allow in research notes)
+- Pasting and dragging text in are refused in the writing journal, the report draft and final copy, the lesson "explain it" box and short-answer questions. He sees: "Pasting is turned off here. Type it in your own words." Research notes still allow paste.
+- The app counts the minutes he actually types (breaks over a minute are skipped) and how many pastes were refused. Both are saved with the work and travel in his export.
+- Her grading screens (journal rubric and assignment grading) now show: typing time and words a minute, refused pastes, and any AI-page leftovers in the text ("AI Mode", "You said", AI disclaimers, chatbot wording, markdown). These are facts, not a grade.
+- Touches saved work: adds fields only (typingMs, pasteBlocked, draftTextTypingMs, finalTextTypingMs). Older entries show no time.
+- Check: scripts/verify-own-words.mjs; verify-planner-feeds updated for the new optional argument.

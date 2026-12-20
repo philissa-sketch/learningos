@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { GlossaryText } from '../Mentor/GlossaryText.jsx';
+import { useOwnWords } from '../Writing/useOwnWords.js';
 
 export function QuestionCard({ question, index, total, onSubmit, locked, lastResult, glossaryTerms }) {
   const [choiceValue, setChoiceValue] = useState(null);
   const [textValue, setTextValue] = useState('');
+  // "Answer in your own words": paste is off (Dec 20, 2026).
+  const own = useOwnWords('answer:' + (question.id || index));
 
   const canSubmit = question.type === 'choice' ? choiceValue !== null : textValue.trim().length > 0;
 
@@ -48,14 +51,18 @@ export function QuestionCard({ question, index, total, onSubmit, locked, lastRes
         // A paragraph needs room to write. A single-line input silently tells
         // a student to answer in a few words, which is the opposite of what a
         // short-answer question is asking for.
+        <>
         <textarea
           rows={5}
           disabled={locked}
+          {...own.boxProps}
           value={textValue}
           onChange={(e) => setTextValue(e.target.value)}
           placeholder="Answer in your own words — a few sentences"
           className="mt-4 w-full rounded-lg border border-space-600 bg-space-900 px-4 py-2 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
         />
+        {own.notice && <p className="mt-1 text-xs text-signal-amber">{own.notice}</p>}
+        </>
       ) : (
         <>
           {/*

@@ -1,3 +1,4 @@
+import { OwnWordsFacts } from '../Writing/OwnWordsFacts.jsx';
 import { useState } from 'react';
 import { AssignmentPhotoThumb, isPhotoBlob } from './BuildPhotoLink.jsx';
 import { useAppStore } from '../../store/useAppStore.js';
@@ -125,6 +126,9 @@ function hasSavedWork(a) {
   return Boolean(a.finalText || a.draftText || a.notesText || a.photoUrl || isPhotoBlob(a.photoFile));
 }
 
+const sumTyping = (a, b) =>
+  Number.isFinite(a) || Number.isFinite(b) ? (Number(a) || 0) + (Number(b) || 0) : null;
+
 function SubmittedWork({ assignment, format = null }) {
   /**
    * A BUILD IS SUBMITTED AS A PHOTOGRAPH. (Sept 24, 2026.)
@@ -181,6 +185,19 @@ function SubmittedWork({ assignment, format = null }) {
       <div className="mt-2 max-h-72 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-ink-200">
         {shown.text}
       </div>
+      {/* Own words (Dec 20, 2026). The final copy usually starts as the draft
+          brought over, so its typing time counts the draft's too. */}
+      <OwnWordsFacts
+        text={shown.text}
+        typingMs={
+          assignment.finalText
+            ? sumTyping(assignment.draftTextTypingMs, assignment.finalTextTypingMs)
+            : assignment.draftText
+              ? assignment.draftTextTypingMs ?? null
+              : null
+        }
+        className="mt-2"
+      />
       {/* His notes are working material, not the submission, so they sit under
           the report rather than competing with it. */}
       {/* So she can file his work herself, from the screen she grades on. */}
