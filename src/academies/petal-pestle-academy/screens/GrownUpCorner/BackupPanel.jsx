@@ -21,6 +21,67 @@ import {
   dayKeyOf
 } from '../../db/herRecords.js';
 import { useAppStore } from '../../store/useAppStore.js';
+import { chooseBackupFolder, getAutoBackupState, resumeBackupPermission, FOLDER_NAME } from '../../../../lib/autoBackup.js';
+
+/**
+ * ---- AUTOMATIC BACKUP, FROM HER OWN GROWN-UP CORNER (Dec 20, 2026) ----
+ *
+ * The platform's automatic backup now saves this school's own database too
+ * (lib/fullBackup.js, buildOwnSchoolBackups). It runs underneath every school,
+ * but its "turn it on" banner is hidden here (the parent asked for it to go in
+ * September), and she works on her own Chromebook, so there was no button on
+ * that computer to switch it on. This card is that button. Once a folder is
+ * chosen, her work is saved every 5 minutes while the school is open, in
+ * files named learningos-school-PetalPestleSchool_….
+ */
+function AutoBackupCard() {
+  const [auto, setAuto] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(null);
+  const refresh = async () => setAuto(await getAutoBackupState());
+  useEffect(() => { refresh(); }, []);
+
+  async function act() {
+    if (busy || !auto) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const r = auto.state === 'needs-permission' ? await resumeBackupPermission() : await chooseBackupFolder();
+      setNote(r?.ok ? 'Automatic backup is on. It saves on its own from now on.' : r?.error || 'Automatic backup is not on yet.');
+    } catch (e) {
+      if (e?.name !== 'AbortError') setNote(e?.message || String(e));
+    }
+    await refresh();
+    setBusy(false);
+  }
+
+  const on = auto?.state === 'on';
+  return (
+    <div className={card}>
+      <p className="font-display text-sm font-700 text-ink-100">Automatic backup on this computer</p>
+      <p className="mt-1 text-xs text-ink-300">
+        {auto === null
+          ? 'Checking…'
+          : on
+            ? `On. Her work is saved to “${auto.folderName}” every 5 minutes while school is open.`
+            : auto.state === 'needs-permission'
+              ? 'Paused. The browser wants one click to keep saving.'
+              : auto.state === 'unsupported'
+                ? 'Not available in this browser. Use Chrome or Edge.'
+                : `Off. Choose a folder once (a Google Drive folder is best) and her work saves itself into ${FOLDER_NAME}.`}
+      </p>
+      {auto?.last && (
+        <p className="mt-1 text-xs text-ink-500">Last saved {new Date(auto.last.at).toLocaleString()}.</p>
+      )}
+      {auto && (auto.state === 'off' || auto.state === 'needs-permission') && (
+        <button type="button" onClick={act} disabled={busy} className={`${primary} mt-3`}>
+          {busy ? 'Saving…' : auto.state === 'off' ? 'Turn on automatic backup' : 'Keep backing up'}
+        </button>
+      )}
+      {note && <p className="mt-2 text-xs text-ink-300">{note}</p>}
+    </div>
+  );
+}
 
 const card = 'rounded-xl border border-space-700 bg-space-800 px-4 py-4';
 const primary = 'rounded-full bg-signal-cyan px-4 py-2 text-xs font-display font-700 text-space-900 hover:opacity-90';
@@ -157,11 +218,12 @@ export function BackupPanel() {
 
   return (
     <div className="space-y-4">
+      <AutoBackupCard />
       <div className={card}>
         <p className="font-display text-sm font-700 text-ink-100">Back up her work</p>
         <p className="mt-1 text-xs text-ink-300">
-          Her work in this school is kept only on this computer, and the app&rsquo;s own backup does not include it.
-          Save a copy regularly. The file opens in the Petal &amp; Pestle app too.
+          Her work in this school is kept on this computer. Automatic backup (above) saves it to a folder on its own;
+          this button saves a file you can send. The file opens in the Petal &amp; Pestle app too.
         </p>
         <p className="mt-2 text-xs text-ink-500">{counts ? `${total} records here now.` : 'Counting…'}</p>
         <button type="button" onClick={saveBackup} className={`${primary} mt-3`}>Save a backup file</button>
