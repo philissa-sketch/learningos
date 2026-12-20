@@ -56,6 +56,9 @@ import { SCHOOL_HOLIDAYS } from './data/schedule/schoolHolidays.js';
 import { HOLIDAY_NOTE, WEEK_PATTERN } from './data/schedule/weekPattern.js';
 import { dailyDrills } from './data/writing/dailyDrills.js';
 import { MATH_DIAGNOSTIC } from './data/diagnostics/math7.js';
+import { ELA_DIAGNOSTIC } from './data/diagnostics/ela7.js';
+import { SCIENCE_DIAGNOSTIC } from './data/diagnostics/science7.js';
+import { SOCIAL_STUDIES_DIAGNOSTIC } from './data/diagnostics/socialStudies7.js';
 import { DRILL_REQUIREMENTS } from './data/writing/drillRequirements.js';
 import { PROMPT_LESSONS } from './data/writing/promptLessons.js';
 import { spellingWordPool } from './data/writing/spellingWordPool.js';
@@ -113,7 +116,9 @@ export const timetable = { HOLIDAY_NOTE, SCHOOL_HOLIDAYS, WEEK_PATTERN, defaultS
  * Algebra sat at 700-780 — and a test written only at seventh grade cannot
  * locate a child working below it.
  */
-export const placement = { available: [MATH_DIAGNOSTIC] };
+// Dec 20, 2026: the parent asked for a FULL check — "so i can know if home
+// school is working for him" — so the other three core subjects joined maths.
+export const placement = { available: [MATH_DIAGNOSTIC, ELA_DIAGNOSTIC, SCIENCE_DIAGNOSTIC, SOCIAL_STUDIES_DIAGNOSTIC] };
 
 export const writing = { DRILL_REQUIREMENTS, EDCLUB_PORTAL_URL, ERGONOMICS_CHECKLIST, PROMPT_LESSONS, SCHOOL_YEAR_START, dailyDrills, spellingWordPool, typingLessons, vocabularyWordPool, weeklyWritingSchedule, writingPrompts };
 

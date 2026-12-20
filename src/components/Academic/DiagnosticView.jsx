@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { academyContent } from '../../content/academyContent.js';
-import { gradeLabel } from '../../lib/diagnosticPlacement.js';
+import { gradeLabel, fullCheckSummary } from '../../lib/diagnosticPlacement.js';
 
 /**
  * =============================================================================
@@ -72,6 +72,14 @@ export function DiagnosticView() {
             <div className="h-full bg-signal-cyan transition-all" style={{ width: `${(at / flat.length) * 100}%` }} />
           </div>
 
+          {/* Reading items carry a short passage. Shown above the question,
+              and repeated on each question that uses it, so he never has to
+              hold a passage in memory across screens. */}
+          {item.passage && (
+            <blockquote className="mt-5 rounded-lg border-l-4 border-signal-cyan/60 bg-space-900 px-4 py-3 text-sm leading-relaxed text-ink-200">
+              {item.passage}
+            </blockquote>
+          )}
           <fieldset className="mt-5">
             <legend className="font-display text-base font-700 text-ink-100">{item.prompt}</legend>
             <p className="mt-1 text-xs text-ink-500">
@@ -210,7 +218,8 @@ export function DiagnosticView() {
         <p className="mt-2 text-sm text-ink-300">
           Each subject ladders from easier to harder, so it can find the level you are actually working at
           rather than checking whether you know one grade&rsquo;s worth. Paper and pencil, no calculator, and
-          nothing is marked until the end.
+          nothing is marked until the end. Take one subject at a time, about 20 minutes each; together they
+          are the full check.
         </p>
       </div>
 
@@ -235,6 +244,41 @@ export function DiagnosticView() {
         </div>
       ))}
 
+      {available.length > 1 && diagnostics.length > 0 && (() => {
+        const sum = fullCheckSummary(available, diagnostics);
+        return (
+          <div className="rounded-xl border border-signal-cyan/30 bg-space-800 p-5 shadow-panel">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h4 className="font-display text-sm font-700 text-ink-100">The full check</h4>
+              <span className="text-xs text-ink-500">
+                {sum.complete ? 'All subjects taken' : `${sum.taken} of ${sum.of} subjects taken`}
+              </span>
+            </div>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="text-[11px] uppercase tracking-widest text-ink-500">
+                  <tr>
+                    <th className="py-1 pr-3 font-display font-600">Subject · strand</th>
+                    <th className="py-1 pr-3 font-display font-600">Now</th>
+                    <th className="py-1 pr-3 font-display font-600">Last time</th>
+                    <th className="py-1 font-display font-600">Next skill</th>
+                  </tr>
+                </thead>
+                <tbody className="text-ink-300">
+                  {sum.rows.map((r) => (
+                    <FullCheckRows key={r.diagnosticId} row={r} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-xs text-ink-600">
+              &ldquo;Is it working?&rdquo; is answered by the second sitting against the first. Sit the full
+              check again in about three months; until then, &ldquo;Last time&rdquo; stays empty.
+            </p>
+          </div>
+        );
+      })()}
+
       {diagnostics.length > 0 && (
         <div className="rounded-xl border border-space-700 bg-space-800 p-5 shadow-panel">
           <h4 className="font-display text-sm font-700 text-ink-100">Past sittings</h4>
@@ -252,5 +296,40 @@ export function DiagnosticView() {
         </div>
       )}
     </div>
+  );
+}
+
+/** One subject in the full-check table: a heading row, then a row per strand. */
+function FullCheckRows({ row }) {
+  const title = row.title.replace(/ Placement Diagnostic$/, '');
+  if (!row.takenAt) {
+    return (
+      <tr className="border-t border-space-700">
+        <td className="py-1.5 pr-3 font-display font-700 text-ink-100">{title}</td>
+        <td className="py-1.5 text-ink-500" colSpan={3}>Not taken yet</td>
+      </tr>
+    );
+  }
+  return (
+    <>
+      <tr className="border-t border-space-700">
+        <td className="pt-2 pr-3 font-display font-700 text-ink-100" colSpan={4}>
+          {title}
+          <span className="font-normal text-ink-500"> &middot; {row.takenAt.slice(0, 10)} &middot; {row.correct}/{row.total}</span>
+        </td>
+      </tr>
+      {row.strands.map((s) => (
+        <tr key={s.strandId}>
+          <td className="py-0.5 pl-3 pr-3 text-ink-400">{s.label}</td>
+          <td className="py-0.5 pr-3">{s.band}</td>
+          <td className={'py-0.5 pr-3 ' + (s.change > 0 ? 'text-signal-green' : s.change < 0 ? 'text-signal-amber' : 'text-ink-500')}>
+            {s.before ? `${s.before}${s.change > 0 ? ' ↑' : s.change < 0 ? ' ↓' : ''}` : '—'}
+          </td>
+          <td className="py-0.5 text-ink-400">
+            {s.nextSkill ? `${s.nextSkill.skill} (${gradeLabel(s.nextSkill.grade)})` : 'Top of the ladder'}
+          </td>
+        </tr>
+      ))}
+    </>
   );
 }
