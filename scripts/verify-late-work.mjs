@@ -57,7 +57,7 @@ const ADJ = mig.CALENDAR_ADJUSTMENTS || {};
   const block = i === -1 ? '' : store.slice(i, i + 1200);
   ok(i !== -1, 'store applies LATE_WORK_DATES');
   ok(/\.includes\(row\.dueDate\)\) continue;/.test(block) && /row\.status === 'completed'\) continue;/.test(block), '...only from the named date, never on finished work');
-  ok(!/quarter/.test(block.replace(/\/\*[\s\S]*?\*\//g, '')), '...and never touches the quarter a grade counts toward');
+  ok(/move\.fromQuarter && row\.quarter === move\.fromQuarter/.test(block), '...and moves a quarter only from the quarter the entry names');
   const dash = fs.readFileSync(path.join(REPO, 'src/components/Dashboard/MissionControlDashboard.jsx'), 'utf8');
   ok(/a\.dueDate <= makeupWeek\.end/.test(dash), 'make-up week list includes work re-dated into the week');
 }
@@ -65,6 +65,8 @@ const ADJ = mig.CALENDAR_ADJUSTMENTS || {};
 // --- this school's entries ------------------------------------------------
 if (Object.keys(LATE).length || Object.keys(ADJ).length) {
   const bad = Object.entries(LATE).filter(([, v]) => !v.fromDueDate || !/^\d{4}-\d\d-\d\d$/.test(v.dueDate || ''));
+  const badQ = Object.entries(LATE).filter(([, v]) => Boolean(v.quarter) !== Boolean(v.fromQuarter));
+  ok(badQ.length === 0, 'a quarter move always names the quarter it replaces: ' + badQ.map(([k]) => k).join(', '));
   ok(bad.length === 0, 'every late-work move names the date it replaces: ' + bad.map(([k]) => k).join(', '));
 
   const realKeys = new Set([

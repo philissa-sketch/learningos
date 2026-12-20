@@ -9,8 +9,9 @@
  *
  * LATE_WORK_DATES uses the same guard as ASSIGNMENT_CORRECTIONS: a row moves
  * only from the date named in `fromDueDate`. A date she has changed herself
- * is hers and is left alone. The `quarter` field is never touched, so a grade
- * still counts toward the quarter the work belongs to.
+ * is hers and is left alone. `quarter` moves only for an entry that names
+ * both `fromQuarter` and `quarter` (Red-Tail Angels, which she moved to Q3);
+ * every other grade still counts toward the quarter the work belongs to.
  *
  * These are NOT seed corrections: the seed describes the plan for a new
  * learner, and a new learner has no late work. So they live here, not in
@@ -26,8 +27,9 @@ export const LATE_WORK_DATES = {
   'asg::socialStudies::Q2::2':{ fromDueDate: '2026-12-04', dueDate: '2027-01-08' },
   'asg::writing::Q2::1':      { fromDueDate: '2026-12-18', dueDate: '2027-01-15' },
   // Red-Tail Angels moves to Q3 (parent, Dec 20). Pacing first, report a week later.
-  'asg::socialStudies::Q1::2':{ fromDueDate: '2026-10-30', dueDate: '2027-02-05' },
-  'asg::reading::Q1::2':      { fromDueDate: '2026-10-30', dueDate: '2027-02-12' }
+  // These two also MOVE QUARTER: she wants them in Q3, listed and graded there.
+  'asg::socialStudies::Q1::2':{ fromDueDate: '2026-10-30', dueDate: '2027-02-05', fromQuarter: 'Q1 2026-2027', quarter: 'Q3 2026-2027' },
+  'asg::reading::Q1::2':      { fromDueDate: '2026-10-30', dueDate: '2027-02-12', fromQuarter: 'Q1 2026-2027', quarter: 'Q3 2026-2027' }
 };
 
 /**
