@@ -927,27 +927,6 @@ export const WEEKLY_TEST = {
 };
 
 /**
- * COURSE TESTS READ THEMSELVES ALOUD (Dec 20 2026).
- *
- * Her weekly course tests averaged 48% while her lesson practice averaged 68%.
- * Her Check-In reading level (3.46) was earned with read-aloud on; on course
- * tests she pressed "Read it to me" 8 times in 526 questions. So these tests
- * were measuring her reading, not what she knows about plants and the body.
- *
- * With autoRead on, Dr. Marigold reads each question and its choices the
- * moment it appears on a weekly or quarter COURSE test (Herbalism, Science
- * Lab, Human Body, Social Studies). The 🔊 button still stops or repeats it.
- * The Reading course's Thursday and quarter tests are NOT touched: they live
- * in ReadingLessonView and measure her independent reading on purpose.
- *
- * To turn it off, set autoRead to false. Nothing she has done is changed.
- */
-export const TEST_READ_ALOUD = {
-  autoRead: true,
-  kinds: ['weekly', 'quarter']
-};
-
-/**
  * THE REVIEW DAY. Day 4 of every week.
  *
  * Not a lesson. A review game she cannot fail, then the weekly test. The game
