@@ -42,7 +42,7 @@ export const NAV = [
     // tab, which meant the catch-up day sat outside the week it belongs to.
     sections: [
       { id: 'today', label: 'My day' },
-      { id: 'friday', label: 'Catch-Up' }
+      { id: 'friday', label: 'Finish Up' }
     ]
   },
   {
@@ -51,8 +51,8 @@ export const NAV = [
     icon: '🌱',
     sections: [
       { id: 'lessons', label: 'My Lessons' },
-      { id: 'plan', label: 'My Plan' },
-      { id: 'year', label: 'My Courses' },
+      { id: 'plan', label: 'My Plan', hidden: true },
+      { id: 'year', label: 'My Courses', hidden: true },
       { id: 'herbs', label: 'Herb Library' },
       // v3.80 — the reading check, and it needed a home here rather than only a
       // button on Today.
@@ -66,7 +66,7 @@ export const NAV = [
       //
       // It is safe to show always: the screen says so plainly when no check is
       // written for the unit she is currently in, rather than opening blank.
-      { id: 'reading', label: 'Reading check' },
+      { id: 'reading', label: 'Reading check', hidden: true },
       // v3.91 — word study, and check-links caught this one too, in exactly the
       // same way and for exactly the same reason as the reading check above.
       //
@@ -83,16 +83,19 @@ export const NAV = [
       { id: 'words', label: 'Word Study' },
       // She asked for this one herself, Aug 19. The 15:40 block has existed
       // since v3.2 and opened nothing.
-      { id: 'movement', label: 'Singing & Movement' }
-    ]
-  },
-  {
-    id: 'checkin',
-    label: 'Check-In',
-    icon: '🌾',
-    sections: [
-      { id: 'diagnostic', label: 'The Check-In' },
-      { id: 'levels', label: 'My Levels' }
+      { id: 'movement', label: 'Singing & Movement' },
+      // Dec 20 2026 (owner, declutter audit): the Check-In tab left her bar.
+      // My Levels lives here now; the Check-In keeps its one home here too,
+      // hidden from the menu (taken once in August; re-measures start from
+      // Grown-Up Corner, and her day links to it when one is open).
+      //
+      // `hidden: true` — still this tab's screen (so "where am I" has an
+      // answer), but not listed on her second row. Also hidden, same day:
+      // My Plan (Today opens each Khan unit), My Courses (the year view is in
+      // Grown-Up Corner › All her courses), Reading check (her Reading block
+      // opens it when one is due).
+      { id: 'levels', label: 'My Levels' },
+      { id: 'diagnostic', label: 'The Check-In', hidden: true }
     ]
   },
   {
@@ -139,8 +142,9 @@ export function tabForView(view) {
 /** The sections of the tab a view belongs to. One-section tabs get no sub-row. */
 export function sectionsFor(view) {
   const tab = tabForView(view);
-  if (!tab || tab.sections.length < 2) return [];
-  return tab.sections;
+  const shown = (tab?.sections || []).filter((s) => !s.hidden);
+  if (shown.length < 2) return [];
+  return shown;
 }
 
 /** Where a tab opens when she taps it: its first section. */
@@ -177,17 +181,8 @@ export const PARENT_NAV = [
     label: 'Report',
     sections: [
       { id: 'report', label: 'One-page report' },
-      { id: 'strands', label: 'Strand detail' },
       { id: 'remeasure', label: 'Re-measure', badge: 'floor' },
-      // v3.58 — sits beside the report and the re-measure on purpose. A goal is
-      // set FROM a measurement, and four of hers are waiting on the re-measure
-      // one row up.
-      { id: 'goals', label: 'Goals' },
-      { id: 'hours', label: 'Hours (Georgia)' },
-      // v3.78 — the document Georgia actually asks for, O.C.G.A. § 20-2-690(c).
-      // It sits beside Hours because they answer the same statute from two
-      // sides: hours are the instruction given, this is the progress made.
-      { id: 'annual', label: 'Annual report' }
+      { id: 'hours', label: 'Hours (Georgia)' }
     ]
   },
   {
@@ -196,7 +191,6 @@ export const PARENT_NAV = [
     badge: 'attempts',
     sections: [
       { id: 'gradebook', label: 'Tests' },
-      { id: 'history', label: 'Answer history' },
       { id: 'khan', label: 'Khan grades' },
       { id: 'writingpieces', label: 'Writing pieces' }
     ]
@@ -237,6 +231,21 @@ export const PARENT_NAV = [
     sections: [
       { id: 'import', label: 'Bring her work here' },
       { id: 'settings', label: 'Backup & settings' }
+    ]
+  },
+  {
+    // Dec 20 2026 (owner, declutter audit): screens not used yet, kept one
+    // tap away rather than on the main rows. Nothing in them is removed.
+    // Goals: 0 set. Annual report: Georgia's year-end document (v3.78), needed
+    // in May. Strand detail and Answer history: the deep views behind the
+    // one-page report.
+    id: 'more',
+    label: 'More',
+    sections: [
+      { id: 'strands', label: 'Strand detail' },
+      { id: 'history', label: 'Answer history' },
+      { id: 'goals', label: 'Goals' },
+      { id: 'annual', label: 'Annual report' }
     ]
   }
 ];

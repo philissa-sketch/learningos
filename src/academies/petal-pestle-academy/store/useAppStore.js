@@ -1134,6 +1134,21 @@ export const useAppStore = create((set, get) => ({
 
   /** Tick or un-tick a block for a given day. Un-ticking is deliberate: a child
    *  who taps the wrong row needs to take it back without asking anyone. */
+  /** Dec 20 2026 (lib/autoTick.js): tick several blocks at once, only ever ON.
+   *  One write, so two auto-ticks in the same render cannot overwrite each other. */
+  async markScheduleBlocksDone(dayKey, blockIds) {
+    const existing = get().scheduleDays[dayKey] || { dayKey, done: {} };
+    const done = { ...existing.done };
+    let changed = false;
+    for (const id of blockIds || []) {
+      if (!done[id]) { done[id] = new Date().toISOString(); changed = true; }
+    }
+    if (!changed) return;
+    const row = { ...existing, dayKey, done };
+    await putScheduleDay(row);
+    set({ scheduleDays: { ...get().scheduleDays, [dayKey]: row } });
+  },
+
   async toggleScheduleBlock(dayKey, blockId) {
     const existing = get().scheduleDays[dayKey] || { dayKey, done: {} };
     const done = { ...existing.done };

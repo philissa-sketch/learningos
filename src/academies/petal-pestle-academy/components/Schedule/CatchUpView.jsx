@@ -49,7 +49,6 @@ export function CatchUpView({ onNavigate }) {
   const lessonReads = useAppStore((s) => s.lessonReads);
   const attempts = useAppStore((s) => s.attempts);
   const projectStatus = useAppStore((s) => s.projectStatus);
-  const setProjectDone = useAppStore((s) => s.setProjectDone);
 
   const work = useAppStore.getState().catchUp();
   // A lesson link opens that lesson directly, past the in-order lock — so
@@ -79,8 +78,8 @@ export function CatchUpView({ onNavigate }) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
         <header>
-          <p className="label-caps">Catch-Up · open every day</p>
-          <h1 className="mt-1 font-display text-3xl text-ink-900">Nothing to catch up on</h1>
+          <p className="label-caps">Finish Up · open every day</p>
+          <h1 className="mt-1 font-display text-3xl text-ink-900">Nothing left to finish</h1>
         </header>
         <div className="mt-5">
           <MarigoldMessage
@@ -104,7 +103,7 @@ export function CatchUpView({ onNavigate }) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
         <header>
-          <p className="label-caps">Catch-Up · open every day</p>
+          <p className="label-caps">Finish Up · open every day</p>
           <h1 className="mt-1 font-display text-3xl text-ink-900">You are all caught up</h1>
           <p className="mt-2 text-sm text-ink-700">
             Every lesson read, every test sat, every project finished, right up to Quarter{' '}
@@ -142,7 +141,7 @@ export function CatchUpView({ onNavigate }) {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <header>
-        <p className="label-caps">Catch-Up · open every day</p>
+        <p className="label-caps">Finish Up · open every day</p>
         <h1 className="mt-1 font-display text-3xl text-ink-900">Finish the week</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-700">
           No new lessons today. Lessons to try again, lessons your timetable set this week that you have
@@ -319,12 +318,17 @@ export function CatchUpView({ onNavigate }) {
                     </div>
                   )}
 
+                  {/* Dec 20 2026: this used to be "✓ I finished this", which
+                      finished a project with no steps, write-up or photo. On
+                      Dec 11, 8 projects were finished from here in under a
+                      minute. Finishing now happens only in Academic Center ›
+                      Projects, behind its steps / write-up / photo gate. */}
                   <button
                     type="button"
-                    onClick={() => setProjectDone(p.id, true)}
+                    onClick={() => onNavigate?.('projects')}
                     className="mt-3 rounded-full bg-gold-500 px-5 py-2 text-sm font-700 text-ink-900 hover:bg-gold-700"
                   >
-                    ✓ I finished this
+                    Open this project →
                   </button>
                 </article>
               );

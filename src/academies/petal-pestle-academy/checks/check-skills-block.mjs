@@ -35,8 +35,8 @@ if (process.argv.includes('--self-test')) {
       s.replace('if (streak >= 3) return { tier: Math.min', 'if (streak >= 2) return { tier: Math.min'),
     'tier moves down after three wrong instead of two': (s) =>
       s.replace('if (streak >= 2) return { tier: Math.max', 'if (streak >= 3) return { tier: Math.max'),
-    'Mon/Wed back to the bite-sized plan (Math Fluency part not 25 min)': (s) =>
-      s.replace('parts: { math: 25, reading: 25, review: 30 }', 'parts: { math: 10, reading: 10, review: 10 }'),
+    'Mon/Wed back to the 80-minute plan (Math Fluency part not 10 min)': (s) =>
+      s.replace('parts: { math: 10, reading: 10, review: 10 }', 'parts: { math: 25, reading: 25, review: 30 }'),
     'Friday runs the short plan instead of the check-in': (s) =>
       s.replace('if (dow === 5) return SKILLS_BLOCK_PLAN.checkIn;', ''),
     'a re-run check-in on the same Friday is stored twice': (s) =>
@@ -141,10 +141,11 @@ for (const [name, date] of [['Tuesday', TUESDAY], ['Thursday', THURSDAY]]) {
 if (m.skillsBlockPlanForDay(FRIDAY) !== m.SKILLS_BLOCK_PLAN.checkIn) fails.push('Friday should run the Skills Check-In plan');
 if (m.SKILLS_BLOCK_PLAN.checkIn?.kind !== 'checkIn') fails.push("the check-in plan is not marked kind: 'checkIn' — the screen would not save it as a check-in");
 
-// The 80-minute three-part Mon/Wed version, exactly as approved Dec 4 2026.
+// The 30-minute three-part Mon/Wed version, as decided Dec 20 2026 (it was 80
+// minutes from Dec 4 and was ticked 11 times, really done 5).
 const parts = m.SKILLS_BLOCK_PLAN.full.parts || {};
-if (parts.math !== 25 || parts.reading !== 25 || parts.review !== 30) {
-  fails.push(`Mon/Wed parts should be Math Fluency 25 / Reading & Writing 25 / Review 30 (got ${JSON.stringify(parts)})`);
+if (parts.math !== 10 || parts.reading !== 10 || parts.review !== 10) {
+  fails.push(`Mon/Wed parts should be Math Fluency 10 / Reading & Writing 10 / Review 10 (got ${JSON.stringify(parts)})`);
 }
 // The check-in is SHORT — smaller than the full session in every track.
 for (const track of ['math', 'wordUnscramble', 'sentenceFix', 'review']) {
@@ -360,7 +361,7 @@ console.log(
   'PASS: every math tier generates correct, non-repeating, fill-in-only facts; the adaptive tier never leaves ' +
   `[1, ${m.MATH_TIER_COUNT}]; Word Unscramble never hands back the real word; the Sentence Fix bank is well ` +
   'formed and fill-in-only; Missed-Questions Review honors its exclude list; every track runs on both day ' +
-  'shapes (80-minute three-part Mon/Wed, short Tue/Thu, check-in Friday); check-ins are tallied, one per Friday, ' +
+  'shapes (30-minute three-part Mon/Wed, short Tue/Thu, check-in Friday); check-ins are tallied, one per Friday, ' +
   'capped; and the schedule block, the petal award, the screen route, the store action, and the parent panel ' +
   'are all wired together.'
 );

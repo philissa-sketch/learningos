@@ -132,7 +132,7 @@ export function WordWeekView({ onExit }) {
         </button>
         <p className="label-caps mt-3">
           {open === 'spelling' ? 'Spelling' : 'Vocabulary'} · {task.label}
-          {task.isCatchUp ? ' · catch-up' : ''}
+          {task.isCatchUp ? ' · Finish Up' : ''}
         </p>
         <div className="mt-3">
           <MarigoldMessage text={task.instructions} size="sm" />

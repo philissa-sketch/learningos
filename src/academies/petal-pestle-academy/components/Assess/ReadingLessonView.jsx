@@ -269,7 +269,7 @@ export function ReadingLessonView({ onExit }) {
           ) : after?.next ? (
             <p>
               Next {after.canStart ? 'up' : 'time'}: <span className="font-700">{after.next.title}</span>
-              {after.canStart ? ' (it is Friday catch-up, so you may keep going).' : '.'}
+              {after.canStart ? ' (it is Friday, so you may keep going).' : '.'}
             </p>
           ) : (
             <p>That was the last lesson written so far.</p>
