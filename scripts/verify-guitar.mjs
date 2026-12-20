@@ -268,8 +268,11 @@ const migrated = migrateSavedSchedule(savedBefore);
 ok(migrated !== savedBefore, 'a saved schedule missing block-10 is actually changed');
 const m10 = migrated.find((b) => b.id === 'block-10');
 ok(Boolean(m10), 'block-10 is added to a saved schedule');
-ok(m10?.startTime === '15:30' && m10?.endTime === '15:45',
-  `block-10 lands at 15:30-15:45 when block-9 is untouched (found ${m10?.startTime}-${m10?.endTime})`);
+// DEC 20, 2026: the block-10 step still puts guitar at 15:30-15:45; the
+// cleanup step that runs after it (the parent chose it) then moves guitar to
+// 15:00-15:15 on Mon/Wed/Fri, because the shipped day is now the one it finds.
+ok(m10?.startTime === '15:00' && m10?.endTime === '15:15' && JSON.stringify(m10?.days) === '[1,3,5]',
+  `block-10 lands at 15:00-15:15 Mon/Wed/Fri when block-9 is untouched (found ${m10?.startTime}-${m10?.endTime} ${JSON.stringify(m10?.days)})`);
 ok(migrated.find((b) => b.id === 'block-9')?.label === block9.label,
   'a block-9 still carrying the old shipped label is renamed to the new one');
 // Nothing is deleted and nothing is reordered.

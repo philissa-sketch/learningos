@@ -952,6 +952,16 @@ export async function deleteFieldTripRecord(id) {
   const deletedAt = new Date().toISOString();
   return db.fieldTrips.put({ ...existing, deletedAt, updatedAt: deletedAt, id });
 }
+/**
+ * HARD delete, for one job only: clearing deleted copies of field trips
+ * (Dec 20, 2026, parent-approved; see planTripTombstonePurge). Everything
+ * else goes through the soft delete above.
+ */
+export async function purgeFieldTripRows(ids) {
+  if (!ids || !ids.length) return 0;
+  await db.fieldTrips.bulkDelete(ids);
+  return ids.length;
+}
 export async function bulkPutFieldTrips(rows) {
   if (!rows || !rows.length) return null;
   return db.fieldTrips.bulkPut(rows);

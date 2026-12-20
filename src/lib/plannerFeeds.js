@@ -507,6 +507,11 @@ export function gardenForDate(dateStr = todayDateStr(), { gardenLog = [] } = {})
   // Mon-Thu light-check day. `getDay()` on a parsed local date: 1=Mon..4=Thu.
   const weekday = parseDateStr(dateStr)?.getDay();
   if (weekday === null || weekday === undefined || weekday < 1 || weekday > 4) return null;
+  // A school may pause the Mon-Thu check for a season (Dec 20, 2026: winter,
+  // nothing logged since Oct 23). migrations.GARDEN_CHECK_PAUSE = [from, until),
+  // the same window its timetable block is paused for.
+  const checkPause = optionalContent(academyContent(), 'migrations').GARDEN_CHECK_PAUSE;
+  if (Array.isArray(checkPause) && dateStr >= checkPause[0] && dateStr < checkPause[1]) return null;
 
   return {
     date: dateStr,

@@ -130,6 +130,9 @@ export const BLOCK_FOR_SUBJECT = {
    * was structurally unable to count. See db.js v33.
    */
   morningMeeting: 'block-1',
+  // Review got its own 15 minutes at 08:45 on Dec 20, 2026 (cleanup audit):
+  // booked when a review drill was finished that day.
+  review: 'block-1r',
   math: 'block-2',
   reading: 'block-3',
   science: 'block-5',
@@ -453,6 +456,10 @@ export function coveredBlockIds(dateStr, {
    */
   for (const [lessonId, progress] of Object.entries(lessonProgress || {})) {
     if (!progress || progress.lastCompletedDate !== dateStr) continue;
+    if (/^(curated|struggle)-review-/.test(lessonId)) {
+      ids.add(BLOCK_FOR_SUBJECT.review);
+      continue;
+    }
     const id = blockForLesson(lessonId);
     if (id) ids.add(id);
   }

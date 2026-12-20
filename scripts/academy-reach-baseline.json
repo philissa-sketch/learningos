@@ -1,5 +1,6 @@
 {
  "_why": "The tabs each Academy's nav must still reach. THE LIST MAY GROW AND MUST NEVER SHRINK BY ACCIDENT. A platform change that stops providing a tab fails this check until the Academy declares it back — which is what forces the removal and the replacement into one commit. Shrinking a line is a deliberate edit, reviewed in the diff that shrinks it.",
+ "_shrunk": "2026-12-20: lamar no longer reaches games. The parent chose to take Games off the menu (cleanup audit: never opened).",
  "_baselined": "2026-09-09, from the tab list the nav bar hardcoded before it became a declared slot (commit 43f2878's parent). Every Academy received the same 14. An Academy with no elective content was recorded WITHOUT the two elective tabs, because it never had content behind them — that is a measured fact (its electives slot declares zero names), not a decision about its curriculum.",
  "academies": {
   "lamar": {
@@ -10,7 +11,6 @@
     "pe",
     "journal",
     "typing",
-    "games",
     "rewards",
     "progress",
     "schedule",

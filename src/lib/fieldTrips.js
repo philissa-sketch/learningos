@@ -494,3 +494,46 @@ export function planFieldTripDedupe(trips, renames = {}) {
 
   return { idWrites, dropIds };
 }
+
+/**
+ * ==================================================================
+ * THE TOMBSTONE PILE, CLEARED ONCE. (Dec 20, 2026.)
+ * ==================================================================
+ *
+ * Her database held 2,570 field trip rows for 23 trips on screen: 2,547
+ * deleted copies sharing just 86 syncIds, and 99 more arriving with every
+ * import. The import merged the other machine's rows against `state`, which
+ * never holds deleted rows, so every incoming deleted copy looked new and was
+ * added again. That door is closed in importAllData; this plans the one-time
+ * clean-up of what it already added. The parent approved the delete (cleanup
+ * audit, fix 9); the next auto-backup keeps the file from before it.
+ *
+ * WHAT GOES: a deleted row whose syncId has a live row here, and every
+ * deleted copy of a syncId past one. WHAT STAYS: every live row; one deleted
+ * row per syncId with no live row (the newest), so a deletion still means
+ * what it says on the other machine; and any deleted row holding work
+ * (completed, a portfolio entry, logged hours), which is never touched.
+ */
+export function planTripTombstonePurge(trips) {
+  const rows = (trips || []).filter(Boolean);
+  const holdsWork = (t) =>
+    t.status === 'completed' || Boolean(t.completedAt) || t.portfolioEntryId != null ||
+    (Number.isFinite(Number(t.hours)) && Number(t.hours) > 0);
+  const liveKeys = new Set(rows.filter((t) => !t.deletedAt && t.syncId).map((t) => t.syncId));
+  const keepTomb = new Map(); // syncId -> row kept
+  for (const t of rows) {
+    if (!t.deletedAt || !t.syncId || liveKeys.has(t.syncId)) continue;
+    const cur = keepTomb.get(t.syncId);
+    const newer = !cur ||
+      String(t.updatedAt || '') > String(cur.updatedAt || '') ||
+      (String(t.updatedAt || '') === String(cur.updatedAt || '') && Number(t.id) > Number(cur.id));
+    if (newer) keepTomb.set(t.syncId, t);
+  }
+  const deleteIds = [];
+  for (const t of rows) {
+    if (!t.deletedAt || !t.syncId || holdsWork(t)) continue;
+    if (keepTomb.get(t.syncId) === t) continue;
+    deleteIds.push(t.id);
+  }
+  return { deleteIds };
+}

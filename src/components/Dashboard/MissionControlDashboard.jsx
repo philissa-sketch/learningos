@@ -866,6 +866,14 @@ export function MissionControlDashboard({
 
   const whenFor = (blockId) => blockTimeById.get(blockId) || '';
 
+  // Does this block run today? A block with `days` runs only on those weekdays
+  // (guitar is Mon/Wed/Fri from Dec 20, 2026; a paused block has days: []).
+  const todayWeekday = parseDateStr(today)?.getDay();
+  const blockRunsToday = (blockId) => {
+    const b = (scheduleBlocks || []).find((x) => x && x.id === blockId);
+    return !b || !Array.isArray(b.days) || b.days.includes(todayWeekday);
+  };
+
   /**
    * ---- NOTHING IS EVER OFF-TIMETABLE ANY MORE. (Nov 3, 2026.) ----
    *
@@ -1822,7 +1830,7 @@ export function MissionControlDashboard({
             and §3c Step 2 is where it stops. This keeps the dashboard alive
             until then.
           */}
-          {guitarSkill && (
+          {guitarSkill && blockRunsToday(BLOCK_FOR_SUBJECT.guitar) && (
           <TodayRow
             subject="guitar"
             blockId={BLOCK_FOR_SUBJECT.guitar}
@@ -1854,15 +1862,19 @@ export function MissionControlDashboard({
           )}
 
           {/* REVIEW — only when something is actually due.
-              DELIBERATELY CARRIES NO blockId. TimetableOrder sorts blockless
+              CARRIED NO blockId UNTIL DEC 20, 2026 (see below). TimetableOrder sorts blockless
               rows to the tail (same as the bedtime book), which is right
               twice over: review is catch-up work that fits a gap rather than
               owning a slot, and `BLOCK_FOR_SUBJECT` feeds the Georgia minutes
               count — claiming a block this row does not own would inflate the
               instructional-hours record. */}
+          {/* Dec 20, 2026 (cleanup audit): Review OWNS a block now, block-1r at
+              08:45, so it sorts to the top of the day instead of the tail. */}
           {curatedReviewSet && (
           <TodayRow
             subject="review"
+            blockId={BLOCK_FOR_SUBJECT.review}
+            when={whenFor(BLOCK_FOR_SUBJECT.review)}
             label="Review"
             title={
               curatedReviewCount === 1

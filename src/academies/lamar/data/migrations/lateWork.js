@@ -53,3 +53,23 @@ export const CALENDAR_ADJUSTMENTS = {
     'garden-build::gd7-project-frost-cover'
   ]
 };
+
+/**
+ * Mon-Thu garden check paused for winter (cleanup audit, Dec 20, 2026):
+ * no garden log since Oct 23. [from, until): back on Mar 1 for planting,
+ * the same day its timetable block (block-11b) comes back.
+ */
+export const GARDEN_CHECK_PAUSE = ['2026-12-20', '2027-03-01'];
+
+/**
+ * RETIRED ATTEMPTS. (Dec 20, 2026 cleanup audit, fix 10.)
+ *
+ * One July try at an app math lesson, from before math moved to the online
+ * course, scored 0% and was never taken again. It was pulling the subject
+ * average down. A row listed here is left out of the averages ONLY while it
+ * still holds exactly these values; if the lesson is ever taken again its
+ * date changes and it counts like any other. Nothing is deleted.
+ */
+export const RETIRED_ATTEMPTS = [
+  { lessonId: 'm7-fractions-1', bestAccuracy: 0, lastCompletedDate: '2026-07-23' }
+];

@@ -78,3 +78,16 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - **Slow down a struggling subject:** after 2 tries under 80% on a lesson, his Today row adds "Review first" (about 10 minutes on what he missed plus that subject's due review; practice, not scored) ahead of the retry. No new lesson in that subject opens until he clears it (getTodaysMission already serves the first lesson not cleared).
 - **Struggling now:** a list on the Parent Dashboard › This Week board with subject, lesson, tries, best and last score, and the date.
 - Each attempt now saves `lastAccuracy` and `lastMissed`. Mastery (90%) and move-on (2 tries at 80%+) are unchanged. Check: scripts/verify-adaptivity.mjs.
+
+## 2026-12-20 — Cleanup audit (parent chose "All 10, including the delete")
+- **Timetable** (saved timetables are converted once, only when still on the shipped layout; a day she laid out herself is left alone):
+  - Morning Meeting 08:30–08:45, then a new **Review** block 08:45–09:00. The Review row on Today now sorts into it, and its minutes count only on a day a review set was finished.
+  - **Robotics** block hidden until Q4 starts (Apr 5, 2027), then it comes back by itself and the end of the day moves back behind it.
+  - **Guitar** 15:00–15:15, Mon/Wed/Fri only (the Today row shows on those days only).
+  - **Friday gardening** 15:15–15:45 for the winter. The **Mon–Thu garden check** (block and calendar row) is paused until Mar 1, 2027.
+- **Typing:** no change. The audit read "ticked, no sessions saved" as not done, but he types on EdClub, which the app can't see, so the hand tick is the only signal.
+- **Reward requests** waiting on her now show on the This Week board with Approve / Deny & refund (they were only in Parent Setup › Rewards).
+- **Games** is off the Practice menu (never opened). The screen is still in the app.
+- **Old July math try** (m7-fractions-1, 0%, from before math moved off the app) is left out of the subject average while it still holds exactly those values. Nothing deleted.
+- **Field trip copies:** her database held 2,570 trip rows for 23 trips. Cause: the import compared incoming rows only with trips on screen, so every deleted copy from the other computer was added again (99 per import). Fixed in the import. A one-time startup step then permanently removes the deleted copies (about 2,480), keeping every live trip, one deleted row per trip that has no live row, and anything holding work. The auto-backup keeps a copy of the file from before it.
+- Checks: scripts/verify-cleanup-dec20.mjs (new); verify-schedule-times, verify-aerospace-hour, verify-guitar and verify-timetable-order updated to the new day.
