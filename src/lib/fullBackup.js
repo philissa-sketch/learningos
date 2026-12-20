@@ -35,6 +35,117 @@ function readStore(tx, store) {
   });
 }
 
+/**
+ * ---- SCHOOLS THAT KEEP THEIR OWN DATABASE ----  (Dec 20, 2026)
+ *
+ * Some Academies keep their records in a database of their own, named by the
+ * Academy itself and deliberately NOT with DB_PREFIX (so the platform's
+ * migration import can never pour one school's tables into another). Until
+ * today that meant the automatic backup never saw them: a whole school year of
+ * answers, tests, writing and grades with no copy anywhere.
+ *
+ * They are backed up as their own files (see autoBackup.js), one per database,
+ * in OWN_SCHOOL_KIND format, and restored with restoreOwnSchoolFile() below.
+ * They are NOT added to the migration file, whose restore screen writes a
+ * database's tables into the platform school and would put them in the wrong
+ * place.
+ *
+ * Which databases: every one at this address that is not a platform database
+ * and not one of the platform's own small helpers. No Academy is named here.
+ */
+export const OWN_SCHOOL_KIND = 'learningos-own-school-database';
+export const PLATFORM_HELPER_DBS = Object.freeze(['LearningOS-backup-folder', 'LearningOS-recycle-bin', '__dbnames']);
+
+export async function listOwnSchoolDatabases() {
+  const listed = (await indexedDB.databases?.()) || [];
+  return listed
+    .map((d) => d.name)
+    .filter((n) => n && !n.startsWith(DB_PREFIX) && !PLATFORM_HELPER_DBS.includes(n))
+    .sort();
+}
+
+/** Every store of one existing database, read-only. */
+export async function dumpDatabase(name) {
+  const conn = await openExisting(name);
+  try {
+    const stores = [...conn.objectStoreNames];
+    const tables = {};
+    if (!stores.length) return tables;
+    const tx = conn.transaction(stores, 'readonly');
+    for (const store of stores) tables[store] = await readStore(tx, store);
+    return tables;
+  } finally {
+    conn.close();
+  }
+}
+
+/** One file per own-school database. */
+export async function buildOwnSchoolBackups() {
+  const out = [];
+  for (const database of await listOwnSchoolDatabases()) {
+    try {
+      const tables = await dumpDatabase(database);
+      const counts = Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.length]));
+      const totalRows = Object.values(counts).reduce((a, b) => a + b, 0);
+      out.push({
+        database,
+        file: { kind: OWN_SCHOOL_KIND, format: 1, database, exportedAt: new Date().toISOString(), manifest: { counts, totalRows }, tables }
+      });
+    } catch {
+      /* a database that vanished mid-read is skipped; the next run tries again */
+    }
+  }
+  return out;
+}
+
+/**
+ * Put an own-school backup file back. MERGES: every row in the file is written
+ * over the row with the same key, and nothing already in the browser is
+ * removed. So restoring an older file can bring back what went missing but can
+ * never wipe out newer work.
+ *
+ * The school must have been opened once on this computer (so its database and
+ * tables exist). If it has not, this says so instead of guessing at a schema.
+ *
+ * @returns {Promise<{database, rows, stores, skipped: string[]}>}
+ */
+export async function restoreOwnSchoolFile(parsed) {
+  if (parsed?.kind !== OWN_SCHOOL_KIND || !parsed.database || typeof parsed.tables !== 'object') {
+    throw new Error('This is not a school records file from the automatic backup.');
+  }
+  const names = (await indexedDB.databases?.()) || [];
+  if (!names.some((d) => d.name === parsed.database)) {
+    throw new Error('Open that school once on this computer (sign in to it), then come back and restore.');
+  }
+  const conn = await openExisting(parsed.database);
+  try {
+    const have = new Set(conn.objectStoreNames);
+    const stores = Object.keys(parsed.tables).filter((s) => have.has(s));
+    const skipped = Object.keys(parsed.tables).filter((s) => !have.has(s));
+    let rows = 0;
+    if (stores.length) {
+      await new Promise((resolve, reject) => {
+        const tx = conn.transaction(stores, 'readwrite');
+        for (const s of stores) {
+          const store = tx.objectStore(s);
+          for (const row of parsed.tables[s] || []) {
+            // A store with in-line keys takes the row as is; one without needs no key here
+            // because these rows were read from the same store with getAll().
+            store.put(row);
+            rows += 1;
+          }
+        }
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('The restore was stopped.'));
+      });
+    }
+    return { database: parsed.database, rows, stores: stores.length, skipped };
+  } finally {
+    conn.close();
+  }
+}
+
 /** Names of this platform's databases at this address. */
 export async function listPlatformDatabases() {
   const listed = (await indexedDB.databases?.()) || [];

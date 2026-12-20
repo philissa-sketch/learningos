@@ -33,18 +33,29 @@ if (!existsSync(folder)) {
   process.exit(2);
 }
 
-const files = readdirSync(folder)
-  .filter((n) => /^learningos-migration-.*\.json$/.test(n) && !n.includes('-latest'))
+// Platform files (learningos-migration-…) form one series; each school that keeps
+// its own database (learningos-school-<database>-…) forms its own series.
+const all = readdirSync(folder)
+  .filter((n) => /^learningos-(migration|school)-.*\.json$/.test(n) && !n.includes('-latest'))
   .map((name) => {
     try {
       const d = JSON.parse(readFileSync(join(folder, name), 'utf8'));
-      return { name, at: d.exportedAt || '', d };
+      const group = d.kind === 'learningos-own-school-database' ? d.database : 'platform';
+      const tables = group === 'platform'
+        ? d.tables
+        : Object.fromEntries(Object.entries(d.tables || {}).map(([k, v]) => [`${d.database}::${k}`, v]));
+      return { name, group, at: d.exportedAt || '', d: { tables } };
     } catch {
       return null;
     }
   })
   .filter((f) => f && f.d?.tables)
   .sort((a, b) => a.at.localeCompare(b.at));
+const series = new Map();
+for (const f of all) {
+  if (!series.has(f.group)) series.set(f.group, []);
+  series.get(f.group).push(f);
+}
 
 const out = [];
 const say = (s = '') => out.push(s);
@@ -52,14 +63,16 @@ const nameOf = (r) => r.skillTitle || r.title || r.name || r.promptId || r.slotI
 
 say(`LearningOS backup comparison — ${new Date().toLocaleString()}`);
 say(`Folder: ${folder}`);
-say(`Backups read: ${files.length}${files.length ? ` (${files[0].at.slice(0, 10)} to ${files[files.length - 1].at.slice(0, 10)})` : ''}`);
+for (const [group, list] of series) {
+  say(`${group === 'platform' ? 'Platform backups' : `School "${group}"`}: ${list.length} files (${list[0].at.slice(0, 10)} to ${list[list.length - 1].at.slice(0, 10)})`);
+}
 say('');
 
 let workLost = 0;
 let planned = 0;
-for (let i = 1; i < files.length; i++) {
-  const a = files[i - 1];
-  const b = files[i];
+for (const list of series.values()) for (let i = 1; i < list.length; i++) {
+  const a = list[i - 1];
+  const b = list[i];
   for (const [table, rowsA] of Object.entries(a.d.tables)) {
     const rowsB = b.d.tables[table] || [];
     if (!Array.isArray(rowsA)) continue;

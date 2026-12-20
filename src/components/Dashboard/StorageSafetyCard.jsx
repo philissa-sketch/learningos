@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getStorageStatus, requestPersistentStorage } from '../../lib/storageSafety.js';
-import { downloadFullBackup, lastFullBackup } from '../../lib/fullBackup.js';
+import { downloadFullBackup, lastFullBackup, restoreOwnSchoolFile } from '../../lib/fullBackup.js';
 import { chooseBackupFolder, getAutoBackupState, resumeBackupPermission, FOLDER_NAME, LATEST_NAME } from '../../lib/autoBackup.js';
 
 /**
@@ -33,6 +33,7 @@ export function StorageSafetyCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [auto, setAuto] = useState(null);
+  const [schoolRestore, setSchoolRestore] = useState(null);
 
   useEffect(() => {
     let live = true;
@@ -45,6 +46,29 @@ export function StorageSafetyCard() {
     })();
     return () => { live = false; };
   }, []);
+
+  /**
+   * Restore a school that keeps its own database (Dec 20, 2026), from a
+   * learningos-school-…json file in the backup folder. Merges: nothing in the
+   * browser is removed, so an older file cannot wipe out newer work.
+   */
+  async function restoreSchoolFile(event) {
+    const picked = event.target.files?.[0];
+    event.target.value = '';
+    if (!picked) return;
+    setBusy(true);
+    setError(null);
+    setSchoolRestore(null);
+    try {
+      const parsed = JSON.parse(await picked.text());
+      const r = await restoreOwnSchoolFile(parsed);
+      setSchoolRestore(`Put back ${r.rows.toLocaleString()} records into ${r.stores} tables. Nothing already here was removed. Reload the school to see them.`);
+    } catch (e) {
+      setError(e?.message || String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function backup() {
     if (busy) return;
@@ -151,6 +175,23 @@ export function StorageSafetyCard() {
             {auto.state === 'off' ? 'Turn on automatic backup' : 'Resume automatic backup'}
           </button>
         )}
+      </div>
+
+      <div className="mt-3 rounded-lg border border-space-700 p-3">
+        <p className="text-sm text-ink-100">
+          <strong>Restore a school&rsquo;s own records</strong>
+        </p>
+        <p className="mt-1 text-xs text-ink-500">
+          Some schools keep their records apart. Their backups are the files starting
+          <em> learningos-school-</em> in the same folder. Choose one to put its records back. This
+          only adds or updates records. It never deletes any. Sign in to that school once on this
+          computer first.
+        </p>
+        <label className="mt-2 inline-block cursor-pointer rounded-lg border border-signal-cyan px-4 py-2 font-display text-sm font-700 text-signal-cyan">
+          Choose a school file…
+          <input type="file" accept=".json,application/json" className="hidden" onChange={restoreSchoolFile} disabled={busy} />
+        </label>
+        {schoolRestore && <p className="mt-2 text-sm text-signal-green">{schoolRestore}</p>}
       </div>
 
       {error && <p className="mt-2 text-sm text-signal-red">{error}</p>}
