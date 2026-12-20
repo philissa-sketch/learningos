@@ -54,10 +54,14 @@ export const school = {
   today: {
     minutes: 30,
     focus: {
-      label: 'Do first, for the 1099s due Feb 1',
-      lessonIds: ['l1-paying-subs', 'l1-year-catch-up', 'l1-job-costing-qbo-plus'],
+      label: 'Do first, for the live case',
+      // Owner pay and the first S-corp year come first since Dec 20, 2026:
+      // the client's salary decision and any catch-up payroll must happen
+      // before Dec 31. Then the 1099 lessons, for the Feb 1 deadline.
+      lessonIds: ['l1-s-corp-owner-pay', 'l1-first-s-corp-year', 'l1-paying-subs', 'l1-year-catch-up', 'l1-job-costing-qbo-plus'],
       by: '2027-01-15',
-      why: 'The live case needs 1099-NECs filed by Feb 1, 2027.'
+      lessonBy: { 'l1-s-corp-owner-pay': '2026-12-31', 'l1-first-s-corp-year': '2026-12-31' },
+      why: 'Salary and catch-up payroll by Dec 31; 1099-NECs by Feb 1, 2027.'
     },
     mixed: {
       label: 'EA Part 2 mixed review',

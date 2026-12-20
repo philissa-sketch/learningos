@@ -31,7 +31,7 @@ function TodayCard({ plan, mixedHistory, onOpenLesson, onOpenReview, onOpenMixed
     steps.push({
       key: 'lesson',
       text: plan.lesson.lesson.title,
-      note: plan.lesson.fromFocus ? 'Do-first list' : 'Next on the path',
+      note: plan.lesson.fromFocus ? `Do first${plan.lesson.by ? ` · by ${niceDay(plan.lesson.by)}` : ''}` : 'Next on the path',
       minutes: plan.lesson.minutes,
       action: <Button kind={steps.length ? 'secondary' : 'primary'} onClick={() => onOpenLesson(plan.lesson.lesson.id)}>Open lesson</Button>
     });
@@ -102,6 +102,7 @@ export function PathScreen({ school, settings, progress, dueCount, daysAway, rev
   const totals = pathProgress(pathGroups, lessons, progress, key);
   const stageLabel = (id) => stages.find((s) => s.id === id)?.label;
   const subjectLabel = (id) => (school.subjects || []).find((s) => s.id === id)?.label || id;
+  const focusIds = school.today?.focus?.lessonIds || [];
   const plan = school.today
     ? todayPlan({
         school,
@@ -198,6 +199,11 @@ export function PathScreen({ school, settings, progress, dueCount, daysAway, rev
                             {key === 'part' && stageLabel(l.stage) ? `${stageLabel(l.stage)} · ` : ''}
                             {subjectLabel(l.subject)}
                           </span>
+                          {focusIds.includes(l.id) && !p?.passed && (
+                            <span className="ml-2 rounded bg-signal-amber/20 px-1.5 py-0.5 text-xs font-semibold text-signal-amber">
+                              Do first #{focusIds.filter((id) => !progress[id]?.passed).indexOf(l.id) + 1}
+                            </span>
+                          )}
                         </span>
                         <span className={`text-xs ${p?.passed ? 'text-signal-green' : 'text-ink-500'}`}>
                           {p?.passed ? `passed · best ${Math.round((p.bestScore || 0) * 100)}%` : p ? `best ${Math.round((p.bestScore || 0) * 100)}%` : ''}
