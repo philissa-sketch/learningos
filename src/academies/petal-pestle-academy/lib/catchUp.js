@@ -402,20 +402,20 @@ export function catchUpCard(isoDay, hasCatchUpBlock = false) {
   if (hasCatchUpBlock) return null;
   if (isoDay === 5) {
     return {
-      title: "It's Friday — Friday Finish day",
+      title: "It's Friday — a big Finish Up day",
       text: "No new lessons today. Finish anything from this week you haven't gotten to yet.",
       big: true
     };
   }
   if (isoDay === 6 || isoDay === 7) {
     return {
-      title: 'No school today — Friday Finish is open',
+      title: 'No school today — Finish Up is open',
       text: 'If you want to, you can finish a lesson or re-take a test from the week.',
       big: true
     };
   }
   return {
-    title: 'Friday Finish is open',
+    title: 'Finish Up is open',
     text: 'Anything from earlier you still want to finish or re-take is waiting there.',
     big: false
   };

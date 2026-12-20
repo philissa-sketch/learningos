@@ -11,7 +11,7 @@
 //   true  — today's work for this block is saved
 //   false — it is not, yet
 //   null  — the app cannot see this block's work (Khan math and grammar,
-//           Friday Finish, Singing & Movement, breaks). Those keep the hand
+//           Finish Up, Singing & Movement, breaks). Those keep the hand
 //           tick exactly as before.
 //
 // Pure, so a check can run it.

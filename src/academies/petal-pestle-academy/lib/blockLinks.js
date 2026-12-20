@@ -157,7 +157,7 @@ export const SUBJECT_OPTIONS = [
   // to a block, so it is never mistaken for a course with a grade behind it.
   ['skills', 'Skills Block (not graded)'],
   // Dec 4 2026 — Friday's Catch-Up block opens the Catch-Up screen.
-  ['catchup', 'Friday Finish']
+  ['catchup', 'Finish Up']
 ];
 
 /**
@@ -553,7 +553,7 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
       // v3.31 a course she has FINISHED lands here too. Same answer, two
       // honest reasons — so they are told apart before it is given.
       return isoWeekday(date) >= 5
-        ? { kind: 'view', label: 'Open Friday Finish', view: 'friday', detail: 'Friday Finish' }
+        ? { kind: 'view', label: 'Open Finish Up', view: 'friday', detail: 'Finish Up' }
         : gardenTarget();
     }
     if (key === 'body') return bodyTarget(lessonsRead, progress);
@@ -625,7 +625,7 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
   // Dec 4 2026 — Friday's Catch-Up block. Same destination the rotating
   // block has always given on a Friday.
   if (subject === 'catchup') {
-    return { kind: 'view', label: 'Open Friday Finish', view: 'friday', detail: 'Finish anything from this week' };
+    return { kind: 'view', label: 'Open Finish Up', view: 'friday', detail: 'Finish anything from this week' };
   }
   if (subject === 'body') {
     // v3.42: this used to open the HERB LIBRARY and say the course is "built

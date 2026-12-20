@@ -102,7 +102,7 @@ if (m.PROMISED_INSTRUCTIONAL_MINUTES !== m.PROMISED_MINUTES_BY_DAY?.[2]) {
 // Catch-Up, and no block that teaches new material.
 const friIds = friBlocks.map((b) => b.id);
 if (JSON.stringify(friIds) !== JSON.stringify(['blk-skills-checkin', 'blk-catchup', 'blk-words', 'blk-journal'])) {
-  fails.push(`Friday should be Skills Check-In, Friday Finish, Spelling & Vocabulary, Journal (got ${friIds.join(', ') || 'nothing'})`);
+  fails.push(`Friday should be Skills Check-In, Finish Up, Spelling & Vocabulary, Journal (got ${friIds.join(', ') || 'nothing'})`);
 }
 for (const d of [MONDAY, TUESDAY, WEDNESDAY, THURSDAY]) {
   const ids = m.orderedBlocksForDay(m.DEFAULT_SCHEDULE, d).map((b) => b.id);
@@ -155,7 +155,7 @@ if (fails.length) { console.log('FAIL\n- ' + fails.join('\n- ')); process.exit(1
 console.log(
   'PASS: 2 breaks removed, Science/Social/Body Tue-Thu at 25 min, Skills Block Mon-Thu ' +
   '(30 Mon/Wed, 15 Tue/Thu), Garden & Free Reading gone, Journal Mon/Wed/Fri, ' +
-  'Friday = Skills Check-In + Friday Finish + Spelling & Vocabulary + Journal, no gaps, instructional minutes ' +
+  'Friday = Skills Check-In + Finish Up + Spelling & Vocabulary + Journal, no gaps, instructional minutes ' +
   'Mon/Wed ' + m.PROMISED_MINUTES_BY_DAY[1] + ', Tue/Thu ' + m.PROMISED_MINUTES_BY_DAY[2] +
   ', Fri ' + m.PROMISED_MINUTES_BY_DAY[5] + '.\n' +
   'NOT TESTED HERE: how Today looks, or her bell on the Chromebook.'

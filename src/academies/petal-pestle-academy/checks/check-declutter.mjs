@@ -4,7 +4,7 @@
 //   1. Auto-tick: workDoneToday() sees saved work for each auto subject,
 //      returns null for blocks the app cannot see, and TodayView uses it and
 //      turns the hand tick off for auto blocks.
-//   2. Friday Finish can no longer finish a project (it opens the project).
+//   2. Finish Up can no longer finish a project (it opens the project).
 //   3. Her bar: no Check-In tab; My Learning shows 5 items; hidden screens
 //      still have one home; "Catch-Up" is not a label she reads.
 //   4. Grown-Up Corner: Goals, Annual report, Strand detail, Answer history
@@ -46,8 +46,8 @@ ok(/disabled=\{auto !== null\}/.test(today), 'TodayView switches the hand tick o
 ok(/markScheduleBlocksDone\(/.test(today) && /async markScheduleBlocksDone\(/.test(read('store/useAppStore.js')), 'auto ticks are written to the day record in one write');
 
 const catchUpView = read('components/Schedule/CatchUpView.jsx');
-ok(!/setProjectDone/.test(catchUpView), 'Friday Finish cannot finish a project');
-ok(/onNavigate\?\.\('projects'\)/.test(catchUpView), 'Friday Finish opens the project instead');
+ok(!/setProjectDone/.test(catchUpView), 'Finish Up cannot finish a project');
+ok(/onNavigate\?\.\('projects'\)/.test(catchUpView), 'Finish Up opens the project instead');
 
 const nav = await import(pathToFileURL(join(root, 'config/navigation.js')));
 ok(!nav.NAV.some((t) => t.id === 'checkin'), 'no Check-In tab on her bar');

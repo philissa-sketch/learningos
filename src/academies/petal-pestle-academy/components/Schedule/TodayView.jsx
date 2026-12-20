@@ -219,7 +219,7 @@ export function TodayView({ onNavigate }) {
   const next = ordered.find((b) => b.startMin > now) || null;
   // Dec 20 2026 — AUTO-TICK (lib/autoTick.js). A block whose work the app
   // saves ticks itself from that saved work; its hand tick is off. Blocks the
-  // app cannot see (Khan, Friday Finish, breaks) keep the hand tick.
+  // app cannot see (Khan, Finish Up, breaks) keep the hand tick.
   const autoState = {
     skillsBlockState: useAppStore((s) => s.skillsBlockState),
     journal: useAppStore((s) => s.journal),
@@ -531,7 +531,7 @@ export function TodayView({ onNavigate }) {
               onClick={() => onNavigate?.('friday')}
               className="mt-3 rounded-full bg-blush-500 px-5 py-2 text-sm font-700 text-white hover:bg-blush-700"
             >
-              Open Friday Finish →
+              Open Finish Up →
             </button>
           </div>
         )}
@@ -713,7 +713,7 @@ export function TodayView({ onNavigate }) {
                       )}
                       <span className="text-[0.7rem] text-ink-500">
                         {reading.canStart
-                          ? `About ${READING_MINUTES.lesson} min, then your book${reading.isCatchUp ? ' · Friday Finish: you may do more than one' : ''}`
+                          ? `About ${READING_MINUTES.lesson} min, then your book${reading.isCatchUp ? ' · Friday: you may do more than one' : ''}`
                           : 'Now it is book time'}
                       </span>
                     </div>

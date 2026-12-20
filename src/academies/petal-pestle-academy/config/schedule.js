@@ -383,7 +383,7 @@ export const DEFAULT_SCHEDULE = [
     subject: 'catchup',
     // Dec 20 2026: renamed from "Catch-Up" — the app's own rule is that she
     // never reads "catch up" or "behind". The id stays, so nothing else moves.
-    label: 'Friday Finish',
+    label: 'Finish Up',
     icon: '🧺',
     start: '09:20',
     minutes: 100,
