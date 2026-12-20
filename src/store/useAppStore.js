@@ -14920,6 +14920,54 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     return { ...trip, ...changes };
   },
 
+  /**
+   * ---- MARKED COMPLETE BY MISTAKE. (Dec 20, 2026.) ----
+   *
+   * The parent: "I meant to change the date for this not add it as complete."
+   * A completed trip could only have its hours and date edited, so a trip
+   * ticked off ahead of time had no way back to being a plan.
+   *
+   * This puts back exactly what completeFieldTrip wrote, and nothing else:
+   *   - the portfolio entry it created (by its id) is removed;
+   *   - the instruction minutes it booked come off that day, but only when the
+   *     day still holds the trip's own figure (same rule as the edit above), so
+   *     minutes she typed under Compliance are never touched;
+   *   - the trip goes back to 'planned' with its notes, pack and plan intact,
+   *     and the card's Reschedule box takes the new date.
+   */
+  async reopenFieldTrip(id) {
+    const trip = (get().fieldTrips || []).find((t) => t.id === id);
+    if (!trip || trip.status !== 'completed') return { ok: false, error: 'That trip is not marked complete.' };
+
+    let minutesRemoved = 0;
+    const day = trip.instructionDate || null;
+    const booked = Number(trip.instructionMinutes) || 0;
+    if (day && booked > 0) {
+      const onDay = Math.max(0, Math.round(Number(get().allAttendance[day]?.offlineMinutes) || 0));
+      if (onDay === booked) {
+        const res = await get().setOfflineInstructionMinutes(day, 0);
+        if (res && res.ok) minutesRemoved = booked;
+      }
+    }
+
+    let portfolioRemoved = false;
+    if (trip.portfolioEntryId && (get().portfolio || []).some((p) => p.id === trip.portfolioEntryId)) {
+      await get().removePortfolioEntry(trip.portfolioEntryId);
+      portfolioRemoved = true;
+    }
+
+    await get().updateFieldTrip(id, {
+      status: 'planned',
+      completedAt: null,
+      portfolioEntryId: null,
+      instructionMinutes: null,
+      instructionDate: null,
+      instructionSkipped: null,
+      reopenedAt: new Date().toISOString()
+    });
+    return { ok: true, minutesRemoved, portfolioRemoved };
+  },
+
   async completeFieldTrip(id, hours) {
     const trip = get().fieldTrips.find((t) => t.id === id);
     if (!trip || trip.status === 'completed') return;

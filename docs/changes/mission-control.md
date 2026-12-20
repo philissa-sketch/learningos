@@ -58,3 +58,8 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - Graded rows keep the review, so the reason stays visible.
 - Check: scripts/verify-grading-review.mjs updated.
 - Same day: the review file can also REOPEN late work (parent: "These are late work that needs to be completed"). A reopen puts the assignment back to in progress with no completion date, so it shows as overdue on the make-up card. It never touches a grade she gave. Reopens travel between computers by a `reopenedAt` stamp: a newer reopen beats his older "completed", and his older "completed" can't undo it.
+
+## 2026-12-20 — Undo an accidental "Mark complete" on a field trip
+- Parent Dashboard › Field Trips: a completed trip now has **Undo complete**. It puts the trip back to planned so the Reschedule box can take the real date.
+- It takes back only what completing wrote: the trip's portfolio entry and the school minutes the trip booked on its day (left alone if that day's minutes were changed by hand).
+- Store: `reopenFieldTrip(id)`. Check: scripts/verify-field-trip-reopen.mjs.

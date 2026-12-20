@@ -549,6 +549,7 @@ function TripCard({ trip }) {
   const editCompleted = useAppStore((s) => s.updateCompletedFieldTrip);
   const markMissed = useAppStore((s) => s.markFieldTripMissed);
   const unmarkMissed = useAppStore((s) => s.unmarkFieldTripMissed);
+  const reopenTrip = useAppStore((s) => s.reopenFieldTrip);
   const [openPack, setOpenPack] = useState(false);
   const [hours, setHours] = useState('');
   const [newDate, setNewDate] = useState('');
@@ -690,6 +691,23 @@ function TripCard({ trip }) {
             className="rounded-md border border-space-600 px-3 py-1 text-xs font-display font-700 text-ink-100 transition hover:border-signal-cyan"
           >
             {editing ? 'Cancel' : 'Edit hours or date'}
+          </button>
+        )}
+        {/* Marked complete by mistake (Dec 20, 2026): back to a plan, so the
+            Reschedule box can take the real date. Takes back the portfolio
+            entry and the minutes the trip itself booked, nothing else. */}
+        {done && (
+          <button
+            type="button"
+            onClick={async () => {
+              if (!window.confirm('Undo "complete"? The trip goes back to planned so you can give it a new date. Its portfolio entry and the school time it booked are taken back.')) return;
+              const res = await reopenTrip(trip.id);
+              setEditing(false);
+              setEditMsg(res && res.ok ? 'Back to planned. Pick the new date and press Reschedule.' : (res?.error || 'That did not save.'));
+            }}
+            className="rounded-md border border-space-600 px-3 py-1 text-xs font-display font-700 text-ink-400 transition hover:border-signal-amber hover:text-signal-amber"
+          >
+            Undo complete
           </button>
         )}
         {!done && (
