@@ -194,6 +194,7 @@ import {
 } from '../lib/weeklyWords.js';
 import { nextReviewScheduleEntry } from '../engine/dailyPractice.js';
 import { curatedReviewKey } from '../engine/curatedReview.js';
+import { isLessonCleared } from '../engine/lessonScoring.js';
 import { studyCycleKey, nextTermBlitzSlot } from '../lib/studyCycle.js';
 import { EVIDENCE_FOLDER_KEYS, SEEDED_FOLDER_URLS, isRetiredFolderUrl, normalizeEvidenceUrl, REFERENCE_LINK_TYPES } from '../lib/driveLinks.js';
 import { encodeBlobFields, decodeBlobFields } from '../lib/blobTransfer.js';
@@ -6184,7 +6185,9 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     const next = allLessons.find(
       (lesson) =>
         lesson.subject === subject &&
-        !lessonProgress[lesson.id]?.mastered &&
+        // Dec 20, 2026: mastered OR moved on (2 tries at 80%+, misses sent to
+        // Review) — see isLessonCleared in engine/lessonScoring.js.
+        !isLessonCleared(lessonProgress[lesson.id], lesson) &&
         // The 17 Black STEM & Aerospace Trailblazer biographies are
         // deliberately untagged by quarter and never mastery-gated — a
         // browsable library, per PROJECT_PLAN.md Part 4. They must never be

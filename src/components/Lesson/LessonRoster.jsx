@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
+import { isLessonCleared, isMovedOn } from '../../engine/lessonScoring.js';
 import { hasSchoolStarted, schoolYearStartDate, getCurrentQuarter, quarterOpensOn } from '../../lib/schoolQuarter.js';
 import { isLessonOpen, subjectQuarterStatus } from '../../lib/quarterAvailability.js';
 import { parseDateStr } from '../../lib/scheduler.js';
@@ -196,7 +197,7 @@ export function LessonRoster({
             const isLocked =
               lesson.isQuarterlyExam &&
               Array.isArray(lesson.unlocksAfter) &&
-              !lesson.unlocksAfter.every((id) => lessonProgress[id]?.mastered);
+              !lesson.unlocksAfter.every((id) => isLessonCleared(lessonProgress[id]));
             /**
              * NOT YET THIS QUARTER. (Aug 16, 2026.)
              *
@@ -285,6 +286,14 @@ export function LessonRoster({
                   )}
                 </div>
                 <div className="flex items-center gap-3">
+                  {isMovedOn(progress, lesson) && (
+                    <span
+                      className="rounded-full border border-signal-amber/40 bg-signal-amber/10 px-2 py-1 text-xs font-display text-signal-amber"
+                      title="Two tries at 80% or better. The questions he missed are in his daily Review; retry any time to master it."
+                    >
+                      Moved on · {Math.round((progress.bestAccuracy || 0) * 100)}%
+                    </span>
+                  )}
                   {progress?.mastered && (
                     <span className="rounded-full border border-signal-green/40 bg-signal-green/10 px-2 py-1 text-xs font-display text-signal-green">
                       Mastered
