@@ -4,10 +4,11 @@
 // Dec 20, 2026: the parent wants a grader that also checks the work is right
 // about the subject. She chose: Claude grades weekly from his export and
 // hands back a file. This holds the import's promises:
-//   - it attaches a review; it never writes a grade
+//   - it enters the grade with the review (parent asked, same day), after a backup
 //   - graded work is left alone; unknown rows are counted, not invented
 //   - malformed items are skipped
-//   - her grading screens show the review, and "Use these" only fills scores
+//   - her grading screens show the review, so she can see why and change it
+//   - "In his own words" answers can be graded too
 // ---------------------------------------------------------------------------
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,12 +48,18 @@ ok(plan.notFound === 1, 'a row this computer lacks is counted, not invented');
 ok(plan.skipped === 2, 'a bad letter or an unknown table is skipped');
 const w = plan.attach.find((a) => a.table === 'writingEntries');
 ok(w.review.rubric && w.review.rubric.detail === 2 && w.review.accuracy === 2, 'rubric and subject score come through');
-ok(!('grade' in w.review) && !('gradedAt' in w.review), 'a review carries no grade field');
+ok(w.review.letter === 'C', 'the letter comes through');
 ok(R.planReviewImport({ items: [] }, {}).attach.length === 0 && !R.isReviewFile({ items: [] }), 'other files are refused');
 
 const store = read('src/store/useAppStore.js');
 const action = store.slice(store.indexOf('async importGradingReview('), store.indexOf('async gradeWritingEntryRubric('));
-ok(/\{ review \}/.test(action) && !/grade:/.test(action) && !/gradedAt/.test(action), 'the store import writes only the review');
+ok(/grade: review\.letter/.test(action) && /review,/.test(action), 'the store import enters the grade and keeps the review');
+ok(/gradePercent = review\.percent/.test(action), 'a journal grade gets a percent, so it counts toward ELA');
+ok(/readAt = gradedAt/.test(action), 'a graded explanation clears from the board');
+ok(/backUpFirst\(\)/.test(read('src/components/Dashboard/GradingReviewImport.jsx')), 'a backup is made before grades go in');
+ok(/<GradingReviewImport \/>/.test(read('src/components/Dashboard/MissionControlBoard.jsx')), 'the Sunday board has the import button');
+const se = R.planReviewImport({ kind: R.REVIEW_KIND, items: [{ table: 'selfExplanations', match: { syncId: 's1' }, letter: 'F' }] }, { selfExplanations: [{ id: 5, syncId: 's1', grade: null }] });
+ok(se.attach.length === 1 && se.attach[0].id === 5, 'explanations match on syncId');
 const dash = read('src/components/Dashboard/ParentDashboard.jsx');
 ok(/<GradingReviewImport \/>/.test(dash), 'the journal screen has Import grading review');
 ok(/<ReviewBox/.test(dash) && /setScores\(\{ \.\.\.entry\.review\.rubric \}\)/.test(dash), 'the review shows and Use these only fills scores');

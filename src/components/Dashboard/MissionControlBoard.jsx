@@ -1,3 +1,4 @@
+import { GradingReviewImport } from './GradingReviewImport.jsx';
 import { suggestJournalRubric } from '../../lib/suggestedGrade.js';
 import { requirementsFor as slotRequirementsFor } from '../../content/slots/writing.js';
 import { useMemo, useState } from 'react';
@@ -1163,6 +1164,8 @@ export function MissionControlBoard({ onGoTo, onOpenAcademicCenter = null }) {
             : 'Everything waiting on a score, gradeable right here. Khan units take the percentage; journal entries and reports take a letter.'
         }
       >
+        {/* Sunday: import the weekly grading review right where the queue is (Dec 20, 2026). */}
+        <GradingReviewImport />
         <ReadyToGrade items={gradeQueue} onGoTo={onGoTo} />
       </Panel>
 

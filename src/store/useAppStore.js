@@ -6507,17 +6507,37 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     const state = get();
     const plan = planReviewImport(data, {
       writingEntries: state.writingEntries || [],
-      academicAssignments: state.academicAssignments || []
+      academicAssignments: state.academicAssignments || [],
+      selfExplanations: state.selfExplanations || []
     });
-    const byTable = { writingEntries: new Map(), academicAssignments: new Map() };
-    for (const a of plan.attach) byTable[a.table].set(a.id, a.review);
-    for (const [id, review] of byTable.writingEntries) await updateWritingEntryRecord(id, { review });
-    for (const [id, review] of byTable.academicAssignments) await updateAcademicAssignmentRecord(id, { review });
+    const gradedAt = new Date().toISOString();
+    const maps = { writingEntries: new Map(), academicAssignments: new Map(), selfExplanations: new Map() };
+    for (const { table, id, review } of plan.attach) {
+      // The grade goes in with the review (parent, Dec 20, 2026). A writing
+      // entry also gets the rubric and a percent, so it counts toward ELA the
+      // same way her own rubric grade does.
+      const changes = { review, grade: review.letter, gradedAt };
+      if (table === 'writingEntries') {
+        if (review.rubric) changes.rubric = review.rubric;
+        if (Number.isFinite(review.percent)) changes.gradePercent = review.percent;
+        changes.gradeNote = review.noteForHim || null;
+      } else if (table === 'academicAssignments') {
+        changes.feedback = review.noteForHim || null;
+      } else {
+        changes.gradeNote = review.noteForHim || null;
+        changes.readAt = gradedAt;
+        changes.updatedAt = gradedAt;
+      }
+      maps[table].set(id, changes);
+    }
+    for (const [id, c] of maps.writingEntries) await updateWritingEntryRecord(id, c);
+    for (const [id, c] of maps.academicAssignments) await updateAcademicAssignmentRecord(id, c);
+    for (const [id, c] of maps.selfExplanations) await updateSelfExplanationEntry(id, c);
+    const apply = (rows, m) => (rows || []).map((r) => (m.has(r.id) ? { ...r, ...m.get(r.id) } : r));
     set({
-      writingEntries: (state.writingEntries || []).map((e) =>
-        byTable.writingEntries.has(e.id) ? { ...e, review: byTable.writingEntries.get(e.id) } : e),
-      academicAssignments: (state.academicAssignments || []).map((a) =>
-        byTable.academicAssignments.has(a.id) ? { ...a, review: byTable.academicAssignments.get(a.id) } : a)
+      writingEntries: apply(state.writingEntries, maps.writingEntries),
+      academicAssignments: apply(state.academicAssignments, maps.academicAssignments),
+      selfExplanations: apply(state.selfExplanations, maps.selfExplanations)
     });
     return { ok: true, attached: plan.attach.length, alreadyGraded: plan.alreadyGraded, notFound: plan.notFound, skipped: plan.skipped };
   },
