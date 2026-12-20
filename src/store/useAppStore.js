@@ -12962,6 +12962,34 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     }
   },
 
+  /**
+   * IMPORT KHAN SCORES (Dec 20, 2026). Takes the `fill` list from
+   * planKhanImport (src/lib/khanImport.js) and writes each score through the
+   * SAME path as typing it in by hand, so the letter, the one-time unit XP and
+   * gradedAt all behave exactly as they always have.
+   *
+   * Re-checks every unit at write time: if a grade appeared since the preview
+   * was built (she typed one in another tab), that unit is skipped. The import
+   * only ever fills an empty grade; it never replaces one.
+   */
+  async importKhanScores(fills = []) {
+    let filled = 0;
+    let skipped = 0;
+    for (const item of fills) {
+      const now = (get().khanAcademyAssignments || []).find((a) => a.id === item?.unit?.id);
+      const graded = now && (now.grade || (now.gradePercent !== null && now.gradePercent !== undefined && now.gradePercent !== ''));
+      if (!now || graded) { skipped++; continue; }
+      await get().setKhanAcademyAssignmentPercent(now.id, item.percent, item.raw || null);
+      const marker = { gradeSource: 'khan-csv', gradeSourceTitle: item.khanTitle || null };
+      set({
+        khanAcademyAssignments: get().khanAcademyAssignments.map((a) => (a.id === now.id ? { ...a, ...marker } : a))
+      });
+      await updateKhanAcademyAssignmentRecord(now.id, marker);
+      filled++;
+    }
+    return { filled, skipped };
+  },
+
   // ---- Gamification: coins, cosmetics, rewards (Part 5) ----
 
   /**
