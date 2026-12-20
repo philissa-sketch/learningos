@@ -41,7 +41,7 @@ export function GradingReviewImport() {
         r.alreadyGraded ? `${r.alreadyGraded} already graded (left alone)` : null,
         r.notFound ? `${r.notFound} not on this computer yet (import his progress file first)` : null
       ].filter(Boolean).join(' · ');
-      setMessage({ warn: r.attached === 0, text: `${r.attached} grades entered (a backup was made first). Each one keeps the reason; you can change any grade the usual way.${extra ? ' ' + extra + '.' : ''}` });
+      setMessage({ warn: r.attached === 0, text: `${r.attached} grades entered${r.reopened ? `, ${r.reopened} late assignments reopened for him` : ''} (a backup was made first). Each one keeps the reason; you can change any grade the usual way.${extra ? ' ' + extra + '.' : ''}` });
     } catch {
       setMessage({ warn: true, text: 'That file could not be read.' });
     } finally {
@@ -74,7 +74,7 @@ export function ReviewBox({ review, onUse = null, useLabel = 'Use these' }) {
     <div className="rounded-md border border-signal-green/40 bg-signal-green/5 px-2 py-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] font-display text-signal-green">
-          Weekly review: {review.letter}{Number.isFinite(review.percent) ? ` (${review.percent}%)` : ''}
+          {review.reopen ? 'Weekly review: reopened as late work' : `Weekly review: ${review.letter}`}{Number.isFinite(review.percent) ? ` (${review.percent}%)` : ''}
           {review.accuracy ? ` · Subject: ${ACCURACY[review.accuracy]}` : ''}
         </p>
         {onUse && (

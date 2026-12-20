@@ -6516,6 +6516,12 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       // The grade goes in with the review (parent, Dec 20, 2026). A writing
       // entry also gets the rubric and a percent, so it counts toward ELA the
       // same way her own rubric grade does.
+      if (review.reopen && table === 'academicAssignments') {
+        // Late work, not graded: back on his list, due date unchanged so it
+        // shows as overdue on the make-up card. See the merge note on reopenedAt.
+        maps[table].set(id, { review, status: 'in-progress', completedAt: null, reopenedAt: gradedAt, grade: null, gradedAt: null });
+        continue;
+      }
       const changes = { review, grade: review.letter, gradedAt };
       if (table === 'writingEntries') {
         if (review.rubric) changes.rubric = review.rubric;
@@ -6539,7 +6545,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       academicAssignments: apply(state.academicAssignments, maps.academicAssignments),
       selfExplanations: apply(state.selfExplanations, maps.selfExplanations)
     });
-    return { ok: true, attached: plan.attach.length, alreadyGraded: plan.alreadyGraded, notFound: plan.notFound, skipped: plan.skipped };
+    const reopened = plan.attach.filter((a) => a.review.reopen).length;
+    return { ok: true, reopened, attached: plan.attach.length - reopened, alreadyGraded: plan.alreadyGraded, notFound: plan.notFound, skipped: plan.skipped };
   },
 
   async gradeWritingEntryRubric(id, scores, note = '') {
@@ -8715,9 +8722,24 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         const local = bySlot.get(incoming.slotId);
         if (!local) continue; // a slot she doesn't have — her seed governs
         const changes = {};
+        /**
+         * LATE WORK REOPENED (Dec 20, 2026). The parent: "These are late work
+         * that needs to be completed." Work marked done with nothing turned
+         * in is reopened by the grading review on her computer and stamped
+         * `reopenedAt`. A reopen is the one deliberate rewind, so it travels
+         * like a schedule edit: a newer stamp wins, and his old "completed"
+         * (finished before the reopen) can no longer win it back.
+         */
+        const reopenWins = typeof incoming?.reopenedAt === 'string'
+          && incoming.reopenedAt > (local.reopenedAt || '')
+          && incoming.reopenedAt > (local.completedAt || '');
+        const staleCompletion = typeof local.reopenedAt === 'string'
+          && (incoming?.completedAt || '') <= local.reopenedAt;
+        if (reopenWins) {
+          Object.assign(changes, { status: 'in-progress', completedAt: null, reopenedAt: incoming.reopenedAt });
+        } else if (rankOf(incoming) > rankOf(local) && !(incoming?.status === 'completed' && staleCompletion)) {
         // Status and its timestamps: only when his copy is genuinely further
         // along, so an equal or older status can never rewind hers.
-        if (rankOf(incoming) > rankOf(local)) {
           for (const field of STUDENT_OWNED_STATUS_FIELDS) {
             if (incoming[field] !== undefined) changes[field] = incoming[field];
           }

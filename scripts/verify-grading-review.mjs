@@ -65,5 +65,21 @@ ok(/<GradingReviewImport \/>/.test(dash), 'the journal screen has Import grading
 ok(/<ReviewBox/.test(dash) && /setScores\(\{ \.\.\.entry\.review\.rubric \}\)/.test(dash), 'the review shows and Use these only fills scores');
 ok(/<ReviewBox/.test(read('src/components/Academic/AssignmentFormatPicker.jsx')), 'assignment grading shows the review');
 
+// Late work (parent, Dec 20): reopen instead of grade.
+const ro = R.planReviewImport({ kind: R.REVIEW_KIND, items: [
+  { table: 'academicAssignments', match: { slotId: 'late' }, reopen: true },
+  { table: 'academicAssignments', match: { slotId: 'mine' }, reopen: true },
+  { table: 'writingEntries', match: { promptId: 'w1', completedAt: '2026-12-01T10:00:00Z' }, reopen: true }
+] }, { academicAssignments: [
+  { id: 1, slotId: 'late', grade: 'F', review: { letter: 'F' } },
+  { id: 2, slotId: 'mine', grade: 'B' }
+], writingEntries });
+ok(ro.attach.length === 1 && ro.attach[0].review.reopen === true, 'a reopen undoes our own F but never her grade');
+ok(ro.skipped === 1, 'reopen is for assignments only');
+ok(/reopenedAt: gradedAt, grade: null/.test(store), 'a reopen puts it back in progress with no completion');
+const merge = store.slice(store.indexOf('const reopenWins'), store.indexOf('const reopenWins') + 900);
+ok(/incoming\.reopenedAt > \(local\.completedAt/.test(merge), 'a reopen travels to his computer and beats his old completion');
+ok(/staleCompletion/.test(merge), 'his old "completed" cannot undo the reopen on her computer');
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) process.exit(1);

@@ -39,9 +39,12 @@ export function isReviewFile(data) {
 export function cleanItem(item, reviewedAt) {
   if (!item || !TABLES.has(item.table) || !item.match || typeof item.match !== 'object') return null;
   const letter = typeof item.letter === 'string' && LETTER.test(item.letter.trim()) ? item.letter.trim() : null;
-  if (!letter) return null;
+  // A reopen (late work back on his list, no grade) is assignments only.
+  const reopen = item.reopen === true && item.table === 'academicAssignments';
+  if (!letter && !reopen) return null;
   const review = {
-    letter,
+    letter: reopen ? null : letter,
+    reopen,
     percent: Number.isFinite(item.percent) ? Math.max(0, Math.min(100, Math.round(item.percent))) : null,
     accuracy: score(item.accuracy),
     accuracyNote: text(item.accuracyNote),
@@ -79,7 +82,9 @@ export function planReviewImport(data, { writingEntries = [], academicAssignment
       : item.table === 'selfExplanations' ? selfExplanations : academicAssignments;
     const row = rows.find((r) => !r.deletedAt && matches(r, item.match));
     if (!row) { plan.notFound += 1; continue; }
-    if (row.grade != null) { plan.alreadyGraded += 1; continue; }
+    // A reopen may undo an F that an earlier review file entered (row.review
+    // marks it as ours); a grade she gave herself is never touched.
+    if (row.grade != null && !(item.review.reopen && row.review)) { plan.alreadyGraded += 1; continue; }
     plan.attach.push({ table: item.table, id: row.id, review: item.review });
   }
   return plan;

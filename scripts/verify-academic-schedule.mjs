@@ -430,7 +430,7 @@ console.log('\n--- 8. importing his progress does not undo her schedule ---');
       && /Object\.assign\(changes, writingChanges\(local, incoming\)\);/.test(fn),
     'both copies sat at in-progress, and a strict > read not one student field');
   ok('...while STATUS still needs him to be genuinely further along',
-    /if \(rankOf\(incoming\) > rankOf\(local\)\) \{[\s\S]{0,200}?STUDENT_OWNED_STATUS_FIELDS/.test(fn),
+    /rankOf\(incoming\) > rankOf\(local\)( && [^{]+)?\) \{[\s\S]{0,200}?STUDENT_OWNED_STATUS_FIELDS/.test(fn), // Dec 20: a reopen stamp may also block a stale completion
     'an equal or older status must never rewind hers');
   ok('the whole-row replacement is gone', !/\{ \.\.\.incoming, id: local\.id \}/.test(fn),
     'that single line is what would have carried the old dates back');

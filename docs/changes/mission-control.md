@@ -57,3 +57,4 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - The import button is also on the Sunday board, above Ready to grade.
 - Graded rows keep the review, so the reason stays visible.
 - Check: scripts/verify-grading-review.mjs updated.
+- Same day: the review file can also REOPEN late work (parent: "These are late work that needs to be completed"). A reopen puts the assignment back to in progress with no completion date, so it shows as overdue on the make-up card. It never touches a grade she gave. Reopens travel between computers by a `reopenedAt` stamp: a newer reopen beats his older "completed", and his older "completed" can't undo it.
