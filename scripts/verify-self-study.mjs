@@ -157,6 +157,70 @@ console.log('\n--- 6. a school is checked, problem by problem ---');
   }
 }
 
+console.log('\n--- 6b. today: the fixed daily session ---');
+{
+  const today = await mod('src/kits/self-study/lib/today.js');
+  const q = (id) => ({ id, type: 'single', prompt: id, options: ['a', 'b'], answer: 0 });
+  const mk = (id, part, n) => ({ id, title: id, part, order: 1, check: Array.from({ length: n }, (_, i) => q(`${id}-q${i}`)) });
+  const school = {
+    parts: [{ id: 'p1', label: 'P1' }, { id: 'ex', label: 'Exam' }],
+    lessons: [mk('a', 'p1', 2), mk('b', 'p1', 2), mk('c', 'p1', 2), mk('e1', 'ex', 6), mk('e2', 'ex', 6), mk('e3', 'ex', 6)],
+    today: {
+      minutes: 30,
+      focus: { label: 'First', lessonIds: ['c'], by: '2027-01-15' },
+      mixed: { label: 'Mixed', part: 'ex', count: 10, everyDays: 7, domains: [
+        { label: 'D1', share: 30, lessonIds: ['e1', 'e2'] },
+        { label: 'D2', share: 18, lessonIds: ['e3'] }
+      ] }
+    }
+  };
+  const groups = school.parts;
+  const settings = DEFAULT_SETTINGS;
+  ok('a sound today block has no problems', today.todayProblems(school.today, school).length === 0, today.todayProblems(school.today, school).join('; '));
+  const badT = today.todayProblems({ minutes: 0, focus: { lessonIds: ['ghost'] }, mixed: { part: 'nope', count: 0, everyDays: 7 } }, school);
+  ok('a broken today block is caught, problem by problem', badT.length === 4, badT.join('; '));
+
+  const plan = today.todayPlan({ school, pathGroups: groups, key: 'part', progress: {}, reviewItems: [], dayKey: '2026-12-21', settings, lastMixedOn: null });
+  ok('the focus lesson comes before the path order', today.lessonForToday(school, groups, 'part', {})?.lesson.id === 'c');
+  ok('while the do-first list is open, the lesson comes first', plan.lesson?.lesson.id === 'c' && plan.lesson.fromFocus);
+  ok('...and the mixed review waits for it', plan.mixed.due === false && plan.mixed.heldForFocus === true);
+  const noFocus = { ...school, today: { ...school.today, focus: undefined } };
+  const plain = today.todayPlan({ school: noFocus, pathGroups: groups, key: 'part', progress: {}, reviewItems: [], dayKey: '2026-12-21', settings, lastMixedOn: null });
+  ok('without a do-first list, the first mixed review is due straight away', plain.mixed.due === true);
+  ok('on a mixed-review day the lesson waits instead of running over', !plain.lesson && plain.lessonWaiting?.id === 'a');
+  ok('the focus countdown is counted in days', plan.focus.daysLeft === 25, String(plan.focus.daysLeft));
+
+  const later = today.todayPlan({ school, pathGroups: groups, key: 'part', progress: { c: { passed: true } }, reviewItems: [], dayKey: '2026-12-25', settings, lastMixedOn: '2026-12-21' });
+  ok('once focus is passed, the path takes over', later.lesson?.lesson.id === 'a' && !later.lesson.fromFocus);
+  ok('mixed review waits out its week', later.mixed.due === false && later.mixed.daysUntil === 3, JSON.stringify(later.mixed));
+  ok('...and comes back after it', today.mixedIsDue(school.today.mixed, '2026-12-21', '2026-12-28'));
+
+  const due = Array.from({ length: 40 }, (_, i) => ({ questionId: `x${i}`, dueOn: '2026-12-01', step: 0 }));
+  const heavy = today.todayPlan({ school: noFocus, pathGroups: groups, key: 'part', progress: {}, reviewItems: due, dayKey: '2026-12-21', settings, lastMixedOn: null });
+  const total = heavy.review.minutes + (heavy.mixed.due ? heavy.mixed.minutes : 0) + (heavy.lesson?.minutes || 0);
+  ok('a long gap never makes the session run over', total <= 30, `${total} min`);
+  ok('...review is still capped per session', heavy.review.count === settings.reviewPerSession);
+
+  const bal = { ...school, today: { ...school.today, balance: { part: 'ex' } } };
+  const b1 = today.lessonForToday(bal, groups, 'part', { c: { passed: true } });
+  ok('balance: after the do-first list, the balanced part goes first when level', b1?.lesson.id === 'e1', b1?.lesson.id);
+  const b2 = today.lessonForToday(bal, groups, 'part', { c: { passed: true }, e1: { passed: true } });
+  ok('balance: ...then the rest of the path takes its turn', b2?.lesson.id === 'a', b2?.lesson.id);
+  const b3 = today.lessonForToday(bal, groups, 'part', { c: { passed: true }, e1: { passed: true }, a: { passed: true } });
+  ok('balance: ...and back again', b3?.lesson.id === 'e2', b3?.lesson.id);
+  ok('balance: an unknown part is caught', today.todayProblems({ minutes: 30, balance: { part: 'zz' } }, school).length === 1);
+
+  ok('seats follow the shares and add up', today.seatsByShare([{ share: 30 }, { share: 37 }, { share: 18 }], 10).join(',') === '4,4,2');
+  const picked = today.pickMixed({ school, reviewItems: [{ questionId: 'e3-q5', missed: 2, lastSeen: '2026-12-01' }], dayKey: '2026-12-21' });
+  ok('the mixed set has the asked number of questions', picked.length === 10, String(picked.length));
+  ok('...spread over the domains by share', picked.filter((p) => p.lesson.id === 'e3').length === 4, picked.map((p) => p.lesson.id).join(','));
+  ok('...with the most-missed question included', picked.some((p) => p.q.id === 'e3-q5'));
+  ok('...and no question twice', new Set(picked.map((p) => p.q.id)).size === picked.length);
+  const again = today.pickMixed({ school, reviewItems: [], dayKey: '2026-12-21' });
+  const again2 = today.pickMixed({ school, reviewItems: [], dayKey: '2026-12-21' });
+  ok('the same day gives the same set', again.map((p) => p.q.id).join() === again2.map((p) => p.q.id).join());
+}
+
 console.log('\n--- 7. every school built on the kit ---');
 {
   const academies = path.join(REPO, 'src/academies');

@@ -7,6 +7,7 @@ import { LessonScreen } from './LessonScreen.jsx';
 import { GlossaryScreen } from './GlossaryScreen.jsx';
 import { ReviewScreen } from './ReviewScreen.jsx';
 import { CaseNotebook } from './CaseNotebook.jsx';
+import { MixedScreen } from './MixedScreen.jsx';
 import { Panel } from './ui.jsx';
 
 const TABS = [
@@ -120,12 +121,27 @@ export function SelfStudyApp({ school, records: store, onSignOut }) {
         progress={records.progress}
         dueCount={dueCount}
         daysAway={daysAway}
+        reviewItems={records.review}
+        mixedHistory={records.mixedHistory}
         onOpenLesson={openLesson}
         onOpenReview={() => setTab('review')}
+        onOpenMixed={() => setTab('mixed')}
       />
     );
   } else if (tab === 'review') {
     body = <ReviewScreen records={store} school={school} settings={settings} reviewItems={records.review} onSaved={reload} onDone={() => setTab('path')} />;
+  } else if (tab === 'mixed') {
+    body = (
+      <MixedScreen
+        records={store}
+        school={school}
+        settings={settings}
+        reviewItems={records.review}
+        history={records.mixedHistory}
+        onSaved={reload}
+        onDone={() => setTab('path')}
+      />
+    );
   } else if (tab === 'glossary') {
     body = <GlossaryScreen school={school} focusTermId={termId} onOpenTerm={setTermId} onOpenLesson={openLesson} />;
   } else {

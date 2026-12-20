@@ -57,13 +57,20 @@ export function makeRecords(open, schoolId) {
     /** Everything the screens need, in one read. */
     async loadAll() {
       const conn = open();
-      const [progress, review, caseNotes, lastVisitRow] = await Promise.all([
+      const [progress, review, caseNotes, lastVisitRow, mixedRow] = await Promise.all([
         conn.progress.toArray(),
         conn.review.toArray(),
         conn.caseNotes.orderBy('at').reverse().toArray(),
-        conn.meta.get('lastVisit')
+        conn.meta.get('lastVisit'),
+        conn.meta.get('mixedHistory')
       ]);
-      return { progress: asMap(progress, 'lessonId'), review, caseNotes, lastVisit: lastVisitRow?.value || null };
+      return {
+        progress: asMap(progress, 'lessonId'),
+        review,
+        caseNotes,
+        lastVisit: lastVisitRow?.value || null,
+        mixedHistory: Array.isArray(mixedRow?.value) ? mixedRow.value : []
+      };
     },
 
     async setLastVisit(dayKey) {
@@ -87,6 +94,19 @@ export function makeRecords(open, schoolId) {
         });
         await conn.attempts.add({ lessonId, score, passed, answers, at });
         if (reviewItems?.length) await conn.review.bulkPut(reviewItems);
+      });
+    },
+
+    /**
+     * One finished weekly mixed review, added to the list in `meta`. Never
+     * replaces an earlier result; the list only grows.
+     */
+    async addMixedResult({ on, right, total, at }) {
+      const conn = open();
+      await conn.transaction('rw', conn.meta, async () => {
+        const row = await conn.meta.get('mixedHistory');
+        const list = Array.isArray(row?.value) ? row.value : [];
+        await conn.meta.put({ key: 'mixedHistory', value: [...list, { on, right, total, at }] });
       });
     },
 
