@@ -72,6 +72,7 @@ export const PROMPT_LESSONS = {
   },
 
   'w7-mission-report': {
+    outline: true, // Dec 20 audit: technical forms scored lowest; give him the headings
     form: 'A mission report',
     teach:
       'A report tells someone who was not there what happened, in the order it happened, without decoration. Real ones get read by people making decisions, so clarity beats style every time.',
@@ -86,6 +87,7 @@ export const PROMPT_LESSONS = {
   },
 
   'w7-scientific-observation': {
+    outline: true, // Dec 20 audit: technical forms scored lowest; give him the headings
     form: 'A scientific observation',
     teach:
       'Observation is writing down what you actually see — not what you expected, and not what it means. The interpreting comes later and it comes separately. Mixing them is the most common mistake in science writing.',
@@ -114,6 +116,7 @@ export const PROMPT_LESSONS = {
   },
 
   'w7-lab-report': {
+    outline: true, // Dec 20 audit: technical forms scored lowest; give him the headings
     form: 'A lab report',
     teach:
       'A lab report exists so someone else can repeat exactly what you did and check whether they get the same answer. That is the whole purpose. Write it so a stranger could follow it without asking you a single question.',
@@ -157,6 +160,7 @@ export const PROMPT_LESSONS = {
   },
 
   'w7-research-paper': {
+    outline: true, // Dec 20 audit: technical forms scored lowest; give him the headings
     form: 'A short research report',
     teach:
       'A research report is not a list of facts you found. It answers a question, using facts that came from somewhere you can name. If you cannot say where a fact came from, you cannot use it.',
@@ -172,6 +176,7 @@ export const PROMPT_LESSONS = {
   },
 
   'w7-design-documentation': {
+    outline: true, // Dec 20 audit: technical forms scored lowest; give him the headings
     form: 'Design documentation',
     teach:
       'Design documentation explains a thing you made so that someone else could build it, judge it, or improve it. The hard part is not describing what it looks like — it is explaining WHY it is like that. Every design is a set of choices, and each one had alternatives.',

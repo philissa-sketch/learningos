@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { outlineText, outlineStatus } from '../../lib/writingOutline.js';
 import { guardianWord } from '../../lib/schoolWords.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { WritingCheckerLink } from './WritingCheckerLink.jsx';
@@ -129,6 +130,7 @@ export function WritingPromptEngine({ prompt, onExit }) {
    * learns to scroll past teaching.
    */
   const structure = lessonForPrompt(prompt.id);
+  const useOutline = Boolean(structure?.outline && structure.parts?.length) && !(prompt.teach && prompt.strong);
   const [lessonOpen, setLessonOpen] = useState(null); // null = follow the default
 
   /**
@@ -521,6 +523,33 @@ export function WritingPromptEngine({ prompt, onExit }) {
           placeholder="Start writing here…"
           className="w-full resize-none rounded-lg border border-space-700 bg-space-900 p-3 text-ink-100 placeholder:text-ink-500 focus:border-signal-cyan focus:outline-none"
         />
+        {/* Technical forms only (lesson flag). The button fills an EMPTY box
+            with the part headings and is gone the moment there are words, so
+            it can never replace writing. The checklist is advisory: it never
+            blocks saving. See src/lib/writingOutline.js. */}
+        {useOutline && text.trim() === '' && (
+          <button
+            type="button"
+            onClick={() => setText(outlineText(structure.parts))}
+            className="mt-2 rounded-lg border border-signal-cyan/40 bg-signal-cyan/10 px-3 py-1.5 text-xs font-display text-signal-cyan hover:bg-signal-cyan/20"
+          >
+            Start with the outline ({structure.parts.length} headings)
+          </button>
+        )}
+        {useOutline && text.trim() !== '' && (
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Sections">
+            {outlineStatus(text, structure.parts).map((sec) => (
+              <li
+                key={sec.name}
+                className={sec.done ? 'text-signal-green' : sec.present ? 'text-signal-amber' : 'text-ink-500'}
+              >
+                {sec.done ? '✓' : sec.present ? '…' : '○'} {sec.name}
+                {sec.present && !sec.done ? ' (keep writing)' : ''}
+                {!sec.present ? ' (missing)' : ''}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mt-2 flex items-center justify-between text-xs text-ink-500">
           {/* A drill is measured in SENTENCES. Counting words on a five-sentence
               structure exercise would reward padding, which is the opposite of
