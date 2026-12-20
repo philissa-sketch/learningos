@@ -660,7 +660,7 @@ export function MissionControlBoard({ onGoTo, onOpenAcademicCenter = null }) {
       gardenLog
     });
     const { due, steps } = splitPlannerItems(plannerItems);
-    const overdue = due.filter((i) => !i.done && i.dueDate < today);
+    const overdue = due.filter((i) => !i.done && !i.setAside && i.dueDate < today);
     const dueThisWeek = due.filter((i) => !i.done && i.dueDate >= today && i.dueDate <= weekAhead);
     const stepsThisWeek = steps.filter((s) => !s.done && s.dueDate >= today && s.dueDate <= weekAhead);
 

@@ -38,7 +38,7 @@ if (academyUnderTest === 'lamar') ok(weeks.some((w) => w.start === '2026-12-21' 
 
 const dash = fs.readFileSync(path.join(REPO, 'src/components/Dashboard/MissionControlDashboard.jsx'), 'utf8');
 ok(/\{!makeupWeek && todaysMissions\.map/.test(dash), 'new lessons are hidden only during a make-up week');
-ok(/a\.dueDate < makeupToday && !a\.completedAt/.test(dash), 'overdue list is read live from his assignments');
+ok(/a\.dueDate < makeupToday \|\| a\.dueDate <= makeupWeek\.end\) && !a\.completedAt/.test(dash), 'overdue list is read live from his assignments');
 ok(/onOpenAcademicCenter\(\{ kind: 'placement' \}\)/.test(dash), 'the card opens the Placement tab');
 const app = fs.readFileSync(path.join(REPO, 'src/App.jsx'), 'utf8');
 ok(/focus\.kind === 'placement'/.test(app), 'the shell accepts a placement focus');

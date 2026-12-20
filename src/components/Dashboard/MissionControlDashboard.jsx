@@ -182,7 +182,9 @@ export function MissionControlDashboard({
   const makeupToday = todayDateStr();
   const overdueAssignments = makeupWeek
     ? (academicAssignments || [])
-        .filter((a) => a.dueDate && a.dueDate < makeupToday && !a.completedAt)
+        // Late work AND work re-dated into this make-up week (Dec 20, 2026):
+        // late work moved to Tue/Wed/Thu must still be on Monday's list.
+        .filter((a) => a.dueDate && (a.dueDate < makeupToday || a.dueDate <= makeupWeek.end) && !a.completedAt && a.status !== 'completed')
         .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)))
     : [];
   const openEvaluations = makeupWeek
