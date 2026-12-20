@@ -11,7 +11,7 @@ export const lesson = {
   stage: 'file',
   order: 1,
   summary:
-    'Why an S corporation owner who works in the business needs wages through payroll, how to book a year that has draws for most months and payroll at the end, and what to hand the CPA instead of deciding yourself.',
+    "Why an S corporation owner who works in the business needs wages through payroll, how to book a year that has draws for most months and payroll at the end, and how to decide the owner's salary when you prepare the return.",
   terms: [
     's-corporation',
     'reasonable-compensation',
@@ -40,12 +40,12 @@ export const lesson = {
     {
       heading: 'How to book it',
       text:
-        "1. Rename the old \"Owner's Draw\" equity account to \"Shareholder Distributions\" (or create it), and record every non-payroll payment to the owner there — never to an expense account.\n2. Record payroll exactly as the payroll service reports it: officer wages to their own expense account, the employer's taxes to payroll tax expense, and withholding and unpaid taxes to liabilities.\n3. If estimated tax payments for the owner's personal return were paid from the business account, they are the shareholder's tax, not the company's. They go to distributions too.\n4. Keep a simple schedule by month: what went out as distributions, what went out as wages. That one page is what the CPA needs."
+        "1. Rename the old \"Owner's Draw\" equity account to \"Shareholder Distributions\" (or create it), and record every non-payroll payment to the owner there — never to an expense account.\n2. Record payroll exactly as the payroll service reports it: officer wages to their own expense account, the employer's taxes to payroll tax expense, and withholding and unpaid taxes to liabilities.\n3. If estimated tax payments for the owner's personal return were paid from the business account, they are the shareholder's tax, not the company's. They go to distributions too.\n4. Keep a simple schedule by month: what went out as distributions, what went out as wages. That one page is what the salary decision is built on."
     },
     {
-      heading: "What is not the bookkeeper's call",
+      heading: "Deciding the salary when you prepare the return",
       text:
-        "How much salary is reasonable, and whether anything should be done about the months with no payroll, is a decision for the CPA or tax preparer, with the owner. Some options they may weigh involve additional payroll before year end; that is their decision, not something to set up on your own.\n\nYour part: books that show the two kinds of payment cleanly, a monthly schedule, and a short note raising the question. Raising it early — before year end — gives them the most room."
+        "When you prepare the return, this decision is yours to make with the owner. (If another preparer does the return, send them the monthly schedule and this question before year end instead.)\n\nStep 1 — Confirm the effective date on the CP261 notice. Only the months after it needed wages; months before it were the LLC, and draws were fine.\n\nStep 2 — Pick a reasonable salary. There is no formula. The IRS looks at the owner's training and experience, duties, time spent, what comparable businesses pay for similar work, and what the company pays employees who are not owners. A practical method: start from what the company would pay someone else to do the owner's job — the Bureau of Labor Statistics wage data for the closest job (for example, construction manager) in the metro area — then adjust for the hours the owner actually works and for the company's profit. A company cannot pay wages it does not have, so a thin year supports a lower figure. Never pick a number only because it saves tax.\n\nStep 3 — Decide what to do about the months without payroll. Options, best first:\n• Catch-up payroll before December 31: one extra (off-cycle) payroll run through the payroll service for the shortfall, with full withholding and the employer's taxes. It lands on the fourth-quarter 941 and the W-2. It only works while the year is open, and the company needs the cash for the taxes.\n• Keep the wages already paid and document why they are reasonable for the year: a partial year of S status, low profit, a start-up year. Weaker when profit and distributions were large.\n• Not an option: relabeling past draws as wages, or adding wages after year end without payroll. Wages need payroll returns for the quarter they were paid.\n\nStep 4 — Write it down. A one-page memo in the client file: the salary, the sources you used, the option chosen and the owner's agreement. That memo is your due diligence if the IRS ever asks.\n\nStep 5 — Raise it early. In December the catch-up option is still open; in February it is gone."
     },
     {
       heading: 'Why it matters for bonding and loans',
@@ -56,10 +56,11 @@ export const lesson = {
   resources: [
     { label: 'IRS: S corporation compensation and medical insurance issues', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-compensation-and-medical-insurance-issues' },
     { label: 'IRS: About Form 941', url: 'https://www.irs.gov/forms-pubs/about-form-941' },
-    { label: 'IRS: About Form 7203 (shareholder basis)', url: 'https://www.irs.gov/forms-pubs/about-form-7203' }
+    { label: 'IRS: About Form 7203 (shareholder basis)', url: 'https://www.irs.gov/forms-pubs/about-form-7203' },
+    { label: 'BLS: Occupational Employment and Wage Statistics (wages by job and area)', url: 'https://www.bls.gov/oes/' }
   ],
   caseLink:
-    'In the live case, list by month what went to the owner as draws and when payroll began. Is the distributions account named for an S corporation? Were any estimated tax payments made from the business account? Write the question you will send to the CPA.',
+    'In the live case, list by month what went to the owner as draws and when payroll began. Is the distributions account named for an S corporation? Were any estimated tax payments made from the business account? Then draft the salary memo and the note to the owner.',
   practice: [
     {
       id: 'l1-owner-pay-p1',
@@ -124,13 +125,13 @@ export const lesson = {
     {
       id: 'l1-owner-pay-p4',
       prompt: 'Who decides how much salary is reasonable for the owner?',
-      correct: 'The CPA or tax preparer, with the owner',
+      correct: "The tax preparer, with the owner — you, when you prepare the return",
       explanation:
-        "It is a tax judgment. The bookkeeper supplies clean records and raises the question early; the tax professional and the owner decide.",
+        "It is a tax judgment made with the owner. When you prepare the return, you make it and write it down in a memo. When someone else prepares it, you hand them clean records and raise the question before year end.",
       distractors: [
         {
-          text: 'The bookkeeper, when setting up payroll',
-          feedback: 'Setting up payroll records the amount; it does not decide it. That decision belongs with the tax professional and the owner.'
+          text: 'Whatever amount the payroll service was set up with',
+          feedback: 'Payroll records an amount; it does not make it reasonable. The salary is a tax decision, made with the owner and written down.'
         },
         {
           text: 'The payroll service',
@@ -212,18 +213,19 @@ export const lesson = {
       id: 'l1-owner-pay-c5',
       type: 'written',
       prompt:
-        "Write the short note you would send the client's CPA about an S corporation owner who took draws all year and started payroll only in the fourth quarter.",
+        "As the company's tax preparer, write the short note you would send the owner about salary for a first S-corp year with draws all year and payroll only in the fourth quarter.",
       scenario:
         'First year as an S corporation. One shareholder, who runs the business. Draws every two weeks January–September; payroll from October. Estimated tax payments for the owner began in the fourth quarter, paid from the business account.',
       modelAnswer:
-        "Hi — I'm completing the year's books for [company]. The owner took distributions every two weeks from January through September with no payroll; officer wages began in October through the payroll service. I've booked all non-payroll payments to the owner, including the estimated tax payments made from the business account, to Shareholder Distributions, and officer wages to their own expense account. A monthly schedule of distributions and wages is attached. Before year end, could you advise on reasonable compensation for this year and whether you want anything done about the months without payroll? I haven't made any adjustments for that.",
+        "Hi — before December 31 we need to settle your salary for this year. From January through September you took distributions every two weeks with no payroll; payroll started in October. As an S corporation, you need a reasonable salary through payroll before taking profit out. Based on what the company would pay someone else to run its projects, and on this year's profit, I suggest about $[x] for the S-corp part of the year. Payroll so far covers $[y]. Two choices: (1) run one extra payroll before December 31 for the difference — the payroll service withholds and pays the taxes, and the company needs about $[z] in the account for it; or (2) keep what has been paid, and I document why it is reasonable, which is weaker given the distributions. After December 31 only the second choice is left. The estimated tax payments made from the business account are booked as distributions. Can we talk this week?",
       keyPoints: [
-        'States plainly that there was no payroll for most of the year, and when it began',
-        'Says how the payments were booked: distributions in equity, officer wages separately',
-        'Mentions the estimated tax payments made from the business account',
-        'Offers or attaches a month-by-month schedule',
-        'Asks the CPA to decide reasonable compensation — and asks before year end',
-        'Makes no adjustment on its own'
+        "States when payroll began and that the earlier payments were distributions",
+        "Explains in a sentence why an S corporation owner needs a salary",
+        "Suggests a salary and says what it is based on",
+        "Lays out the catch-up payroll option and the cash it needs",
+        "Lays out documenting the current wages as the other option",
+        "Gives the December 31 deadline",
+        "Mentions the estimated tax payments booked as distributions"
       ]
     }
   ]

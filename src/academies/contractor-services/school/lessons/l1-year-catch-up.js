@@ -38,7 +38,7 @@ export const lesson = {
     {
       heading: 'Personal spending through the business',
       text:
-        "Owners of small companies often pay some personal costs from the business, and business costs from a personal card. In an S corporation each has a proper home:\n\n• Personal spending from a business account is not an expense. Record it to Shareholder Distributions.\n• Business costs the owner paid personally can be reimbursed to the owner under an accountable plan — a written policy requiring a business purpose, receipts, and return of any excess. The reimbursement is booked to the expense it covers.\n• If there is no plan and no receipts, do not guess. List the items and ask the CPA how to treat them.\n\nMixed items (a phone bill, a vehicle) need a stated business share from the owner, not a guess from you."
+        "Owners of small companies often pay some personal costs from the business, and business costs from a personal card. In an S corporation each has a proper home:\n\n• Personal spending from a business account is not an expense. Record it to Shareholder Distributions.\n• Business costs the owner paid personally can be reimbursed to the owner under an accountable plan — a written policy requiring a business purpose, receipts, and return of any excess. The reimbursement is booked to the expense it covers.\n• If there is no plan and no receipts, do not guess. When you prepare the return: items the owner cannot support stay personal — distributions, no deduction. For items with receipts and a business purpose, adopt a written accountable plan now and reimburse what qualifies; the plan's timing rules (receipts within a reasonable period, generally 60 days) make old items harder to reimburse, so apply it strictly from here on.\n\nMixed items (a phone bill, a vehicle) need a stated business share from the owner, not a guess from you."
     },
     {
       heading: 'Deposits, Undeposited Funds and opening balances',
@@ -117,7 +117,7 @@ export const lesson = {
     {
       id: 'l1-year-catch-up-p4',
       prompt: 'After the catch-up, Opening Balance Equity shows a balance. What does that tell you?',
-      correct: 'Something is unexplained — find it, and ask the CPA where it belongs',
+      correct: "Something is unexplained — find it and put it where it belongs",
       explanation:
         'QBO uses Opening Balance Equity when starting balances are entered. Once the books are set up correctly it should be zero.',
       distractors: [
@@ -209,12 +209,12 @@ export const lesson = {
       scenario:
         'Small S corporation, no books kept during the year. Checking, savings, two store cards and two other credit cards. The owner sorted the exports into a spreadsheet at year end. Some personal spending went through the business.',
       modelAnswer:
-        "1. List every account and collect twelve monthly statements for each, including store cards. 2. Set each account's balance on the first day of the year, tied to the prior year-end statements. 3. Upload each account's transactions from the bank's own CSV files (3- or 4-column), month ranges checked so nothing overlaps; set any bank connection to start after the uploads. 4. Record transfers and card payments once, as transfers, matched on both sides. 5. Categorize the rest using the owner's spreadsheet as a guide, with sub and material costs assigned to projects. 6. Record personal spending to Shareholder Distributions; list business costs paid personally for reimbursement under an accountable plan; send unclear items to the CPA. 7. Match deposits to received customer payments so income is not doubled; clear Undeposited Funds. 8. Reconcile every account month by month to statements, save the reports, and confirm Opening Balance Equity is zero.",
+        "1. List every account and collect twelve monthly statements for each, including store cards. 2. Set each account's balance on the first day of the year, tied to the prior year-end statements. 3. Upload each account's transactions from the bank's own CSV files (3- or 4-column), month ranges checked so nothing overlaps; set any bank connection to start after the uploads. 4. Record transfers and card payments once, as transfers, matched on both sides. 5. Categorize the rest using the owner's spreadsheet as a guide, with sub and material costs assigned to projects. 6. Record personal spending to Shareholder Distributions; list business costs paid personally for reimbursement under an accountable plan; items without support stay personal. 7. Match deposits to received customer payments so income is not doubled; clear Undeposited Funds. 8. Reconcile every account month by month to statements, save the reports, and confirm Opening Balance Equity is zero.",
       keyPoints: [
         'Starts from a complete list of accounts and their statements, store cards included',
         'Uses the bank\'s own files and avoids overlap with bank-feed dates',
         'Records transfers and card payments once, not as expenses',
-        'Puts personal spending in distributions and uses an accountable plan or the CPA for the rest',
+        'Puts personal spending in distributions and reimburses supported business costs under an accountable plan',
         'Matches deposits to received payments and clears Undeposited Funds',
         'Reconciles every account month by month and leaves Opening Balance Equity at zero'
       ]

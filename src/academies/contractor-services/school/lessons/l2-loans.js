@@ -49,7 +49,7 @@ export const lesson = {
     {
       heading: 'When the history is missing',
       text:
-        "A lender asking for three years from a company that kept no books will wait while the years are rebuilt. Bank statements, deposit records and invoices are the raw material; the result is reconstructed financial statements that should agree with the tax returns as filed (or explain the differences).\n\nIf a year's return was filed with numbers the rebuilt books do not support, that is a conversation for the CPA and owner — do not quietly change the books to match, and do not promise the lender a date you cannot keep."
+        "A lender asking for three years from a company that kept no books will wait while the years are rebuilt. Bank statements, deposit records and invoices are the raw material; the result is reconstructed financial statements that should agree with the tax returns as filed (or explain the differences).\n\nIf a year's return was filed with numbers the rebuilt books do not support, do not quietly change the books to match, and do not promise the lender a date you cannot keep. When you are the tax preparer, decide with the owner: write down each difference and its cause. If the filed return understated income or overstated deductions, the fix is an amended return (Form 1120-S with the amended box checked, or 1040-X for a Schedule C year) while the year is still open; small differences from timing or classification can be explained in a reconciliation for the lender instead. If another preparer filed that year, raise it with them and the owner."
     },
     {
       heading: 'Why clean books speed everything up',
@@ -137,11 +137,11 @@ export const lesson = {
     {
       id: 'l2-loans-c3',
       prompt: 'The rebuilt books for a prior year show different profit than the tax return already filed. What do you do?',
-      correct: 'Document the differences and raise them with the CPA and owner',
-      explanation: 'Whether to amend or explain is a tax decision. The bookkeeper reports the difference honestly.',
+      correct: "Document each difference and its cause, then decide with the owner whether to amend or explain",
+      explanation: "Whether to amend or explain is a tax decision, made by the preparer with the owner — you, if you prepare the returns. A filed return that understated income is corrected by amending; small timing differences can be explained in a reconciliation.",
       distractors: [
         { text: 'Adjust the books to match the return', feedback: 'Forcing books to match hides the real numbers a lender relies on.' },
-        { text: 'Send the lender both and let them pick', feedback: 'Unexplained conflicting numbers raise serious questions. Resolve with the CPA first.' }
+        { text: 'Send the lender both and let them pick', feedback: 'Unexplained conflicting numbers raise serious questions. Resolve the differences first.' }
       ]
     },
     {
@@ -161,11 +161,11 @@ export const lesson = {
       scenario:
         'S corporation, recently elected; no books kept this year (catch-up under way in QuickBooks Online Plus). Lender wants three years of financial statements and tax returns, interim statements, agings, a debt schedule and a personal financial statement.',
       modelAnswer:
-        "Status on the bank request. Current year: I'm rebuilding the books from bank and card statements; target date for a closed year is [date], then the CPA can prepare year-end statements. Prior years: I need copies of the returns as filed and the bank statements for each year so I can tell you which can be reconstructed and whether they'll agree with the returns — any differences go to the CPA, not changed by me. I'll prepare interim statements, AR and AP agings that tie to them, and a debt schedule from your loan statements. You'll need to complete a personal financial statement. Please ask the lender whether reconstructed or CPA-compiled statements are acceptable for the earlier years and what their deadline is.",
+        "Status on the bank request. Current year: I'm rebuilding the books from bank and card statements; target date for a closed year is [date]; then year-end statements can be prepared. Prior years: I need copies of the returns as filed and the bank statements for each year so I can tell you which can be reconstructed and whether they'll agree with the returns. If they don't, I'll list each difference and we'll decide together whether a return needs amending; I won't change the books to match. I'll prepare interim statements, AR and AP agings that tie to them, and a debt schedule from your loan statements. You'll need to complete a personal financial statement. Please ask the lender whether reconstructed or CPA-compiled statements are acceptable for the earlier years and what their deadline is.",
       keyPoints: [
         'Gives honest status by year, without promising the lender a date the work can\'t meet',
         'Asks for prior returns and bank statements to reconstruct earlier years',
-        'Sends differences between rebuilt books and filed returns to the CPA',
+        'Lists differences between rebuilt books and filed returns, to decide on amending with the owner',
         'Lists what the bookkeeper will prepare: interims, agings that tie, debt schedule',
         'Asks the lender what it will accept for earlier years and by when'
       ]

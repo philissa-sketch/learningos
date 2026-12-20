@@ -26,7 +26,7 @@ export const lesson = {
     {
       heading: 'Start with the date',
       text:
-        "Before anything else, find out exactly when S-corp status began. The election is made on Form 2553, and the IRS answers with a CP261 notice stating the effective date. Ask for both at onboarding.\n\nClients often describe the change by the return they filed — \"we switched when we filed 2025\" — which can mean the 2025 return was the first S-corp return, or that the election was made while filing 2025 to take effect for 2026. Those are different first years. The CP261 settles it. If nobody can find it, the tax preparer can confirm the election with the IRS; don't build the year's books on a guess."
+        "Before anything else, find out exactly when S-corp status began. The election is made on Form 2553, and the IRS answers with a CP261 notice stating the effective date. Ask for both at onboarding.\n\nClients often describe the change by the return they filed — \"we switched when we filed 2025\" — which can mean the 2025 return was the first S-corp return, or that the election was made while filing 2025 to take effect for 2026. Those are different first years. The CP261 settles it. If nobody can find it, confirm it with the IRS yourself: have the owner call the Business & Specialty Tax Line (800-829-4933) with you on the call, or have them sign Form 8821 so the IRS can talk to you. Ask for a verification letter (Letter 385C) that confirms the election and its date. Don't build the year's books, or the return, on a guess."
     },
     {
       heading: 'Same company, different tax treatment',
@@ -34,19 +34,19 @@ export const lesson = {
         "Nothing about the business itself restarts. Same legal entity, same EIN, same bank accounts, same QuickBooks Online company. What changes is how it is taxed:\n\n• The return: Form 1120-S, due March 15 for a calendar year, with a Schedule K-1 for each shareholder — instead of a Schedule C on the owner's personal return.\n• Owner pay: wages through payroll for an owner who works in the business, plus distributions (lesson 1).\n• The balance sheet now matters to the return: the 1120-S usually asks for it (Schedule L; very small companies can be exempt), and the equity section has to make sense from one year to the next.\n• The shareholder's basis now limits tax-free distributions and deductible losses."
     },
     {
-      heading: 'Equity: set it up, then ask',
+      heading: "Equity: setting the opening balances",
       text:
-        "Before the election, the equity section was probably one owner's-equity account and a draws account. For an S corporation it usually becomes something like: capital the owner put in, retained earnings, and shareholder distributions for the current year.\n\nHow the opening balances split at the start of the first S year is a tax question — the CPA may track an accumulated adjustments account and the shareholder's basis from that date. Set up the accounts, carry the balances forward as they are, and ask the CPA for the opening split rather than inventing one."
+        "Before the election, the equity section was probably one owner's-equity account and a draws account. For an S corporation it usually becomes: capital the owner put in (paid-in capital), retained earnings, and shareholder distributions for the current year.\n\nWhen you prepare the return, the opening split is yours to set. For an LLC that was taxed on the owner's Schedule C, the usual approach:\n• The owner's equity before the election — contributions, past profits and draws, all already taxed on the owner's return — closes into paid-in capital on the effective date.\n• Retained earnings and the accumulated adjustments account (AAA) start at zero on the first day of the first S year. AAA then tracks S-year income less distributions.\n• The shareholder's opening stock basis is a tax figure, not the book equity. The election is treated as the owner putting the business into a new corporation, so basis starts at the tax basis of what the LLC held, less its liabilities. On a cash-basis Schedule C, unpaid receivables have no tax basis; equipment carries its remaining tax basis after depreciation.\n• One trap: if the liabilities are more than the tax basis of the assets on the effective date, the owner can have taxable gain. Work this out before you file; it is the one piece of this worth a second opinion.\n\nKeep the starting basis in the client file on a Form 7203 worksheet. The owner's personal return needs it whenever there are distributions or losses. If someone else prepares the return, carry the balances forward and send them this question instead."
     },
     {
       heading: 'Things that quietly break in year one',
       text:
-        "W-9s you gave to customers. The companies that pay the business may still have an old W-9 — a different name, the owner's SSN, or a classification that is no longer right. Give each paying customer a new W-9 with the EIN and the right classification — for an LLC that elected S status, the LLC box with \"S\" written as its tax classification (the separate \"S corporation\" box is for companies formed as corporations; check the current W-9 instructions). Payers generally don't have to send 1099-NECs to corporations, so after the switch some 1099s may stop arriving: match income to deposits, not to 1099s. One exception matters for government work: a federal executive agency paying the company directly for services still reports it on a 1099-NEC, corporation or not.\n\nPersonal costs through the business. Before, the owner could deduct some business costs on their own return. Now, business costs the owner pays personally should be reimbursed under an accountable plan, and personal spending paid by the business is a distribution.\n\nHealth insurance. If the company pays health insurance for an owner who holds more than 2% of the shares, it is usually reported as wages on the owner's W-2. Ask the CPA or payroll provider to handle it before year-end W-2s, rather than finding it afterward.\n\nEstimated taxes. They are the shareholder's own tax. Paid from the business account, they are distributions (lesson 1)."
+        "W-9s you gave to customers. The companies that pay the business may still have an old W-9 — a different name, the owner's SSN, or a classification that is no longer right. Give each paying customer a new W-9 with the EIN and the right classification — for an LLC that elected S status, the LLC box with \"S\" written as its tax classification (the separate \"S corporation\" box is for companies formed as corporations; check the current W-9 instructions). Payers generally don't have to send 1099-NECs to corporations, so after the switch some 1099s may stop arriving: match income to deposits, not to 1099s. One exception matters for government work: a federal executive agency paying the company directly for services still reports it on a 1099-NEC, corporation or not.\n\nPersonal costs through the business. Before, the owner could deduct some business costs on their own return. Now, business costs the owner pays personally should be reimbursed under an accountable plan, and personal spending paid by the business is a distribution.\n\nHealth insurance. If the company pays health insurance for an owner who holds more than 2% of the shares, it is usually reported as wages on the owner's W-2. Before year-end W-2s, tell the payroll provider to add the premiums to the owner's W-2 wages in box 1 (they are generally not subject to Social Security and Medicare). The owner can then usually deduct them on their personal return as self-employed health insurance. If the owner paid the premiums personally and the company never reimbursed them, that deduction is not available — have the company reimburse them before December 31.\n\nEstimated taxes. They are the shareholder's own tax. Paid from the business account, they are distributions (lesson 1)."
     },
     {
-      heading: 'What the CPA needs from you at year end',
+      heading: "Your year-end file for the 1120-S",
       text:
-        "• The election date and the CP261 copy.\n• Profit and loss and balance sheet for the year, on the basis the CPA asks for.\n• Equity detail: contributions, distributions by month, and the opening balances you carried forward.\n• Payroll reports for the owner: wages, withholding, and any health insurance.\n• A short list of open questions — reasonable compensation, opening equity, anything you found and did not change."
+        "• The election date and the CP261 copy.\n• Profit and loss and balance sheet for the year, on the method the return will use.\n• Equity detail: contributions, distributions by month, and the opening balances on the effective date.\n• Opening shareholder basis, worked out on a Form 7203 worksheet.\n• Payroll reports for the owner: wages, withholding, and any health insurance added to the W-2.\n• The salary memo (lesson 1).\n• A short list of anything you found and decided, with why.\n\nIf another preparer does the return, this is the package you send them."
     }
   ],
   resources: [
@@ -56,7 +56,7 @@ export const lesson = {
     { label: 'IRS: About Form W-9', url: 'https://www.irs.gov/forms-pubs/about-form-w-9' }
   ],
   caseLink:
-    'In the live case: when exactly did S-corp status begin — do you have the CP261? Have the companies that pay the business received a new W-9? Are any personal costs or health insurance running through the business? Add the answers, or the questions, to your list for the CPA.',
+    'In the live case: when exactly did S-corp status begin — do you have the CP261? Have the companies that pay the business received a new W-9? Are any personal costs or health insurance running through the business? Add the answers to your 1120-S file.',
   practice: [
     {
       id: 'l1-first-year-p1',
@@ -133,7 +133,7 @@ export const lesson = {
       id: 'l1-first-year-c1',
       prompt:
         'A client says "we became an S corp when we filed 2025." What do you do before setting up the 2026 books?',
-      correct: 'Get the CP261 or have the tax preparer confirm the effective date',
+      correct: "Get the CP261, or confirm the effective date with the IRS",
       explanation:
         'That sentence fits two different first years. The effective date decides which months needed owner payroll and which return comes next.',
       distractors: [
@@ -160,13 +160,13 @@ export const lesson = {
     {
       id: 'l1-first-year-c3',
       prompt: 'How should you set the opening equity balances for the first S-corp year?',
-      correct: 'Carry the balances forward and ask the CPA for the opening split',
+      correct: "Close prior equity into paid-in capital, and start retained earnings and AAA at zero",
       explanation:
-        'How opening equity divides at the start of S status feeds the CPA\'s basis and accumulated-adjustments records. It is their call; your part is accounts that can hold it.',
+        "For an LLC that was taxed on Schedule C, past profits were already taxed to the owner, so they become capital. AAA starts at zero on the first day of the S year. The owner's stock basis is worked out separately, from the tax basis of the assets less liabilities.",
       distractors: [
         {
           text: 'Move everything to retained earnings',
-          feedback: 'That decides the split yourself, and it may not match what the CPA tracks.'
+          feedback: 'In an S corporation, retained earnings starts at zero. Profits from before the election were taxed on Schedule C and belong in capital.'
         },
         {
           text: 'Zero out equity and start fresh',
@@ -196,7 +196,7 @@ export const lesson = {
       id: 'l1-first-year-c5',
       prompt:
         "The S corporation pays the 100% owner's health insurance premiums. What should happen before year-end W-2s?",
-      correct: 'The CPA or payroll provider includes it in the owner\'s W-2 wages',
+      correct: "Tell the payroll provider to add it to the owner's W-2 wages (box 1)",
       explanation:
         'For an owner of more than 2% of the shares, company-paid health insurance is generally reported as wages on the W-2. Catch it before W-2s go out.',
       distractors: [
@@ -206,7 +206,7 @@ export const lesson = {
         },
         {
           text: 'Book it as a shareholder distribution',
-          feedback: 'It is handled through the owner\'s wages, not as a distribution. Ask the CPA or payroll provider to set it up.'
+          feedback: 'It is handled through the owner\'s wages, not as a distribution. Have the payroll provider add it before W-2s go out.'
         }
       ]
     }
