@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { planReviewImport } from '../lib/gradingReview.js';
 import {
   db,
   META_ID,
@@ -6497,6 +6498,30 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    * and a scale change later re-derives every letter without her re-reading a
    * single entry.
    */
+  /**
+   * THE WEEKLY GRADING REVIEW (Dec 20, 2026). Attaches the review from the
+   * file to each matching ungraded row. Never writes a grade: her Save does.
+   * See lib/gradingReview.js. Returns the plan's counts.
+   */
+  async importGradingReview(data) {
+    const state = get();
+    const plan = planReviewImport(data, {
+      writingEntries: state.writingEntries || [],
+      academicAssignments: state.academicAssignments || []
+    });
+    const byTable = { writingEntries: new Map(), academicAssignments: new Map() };
+    for (const a of plan.attach) byTable[a.table].set(a.id, a.review);
+    for (const [id, review] of byTable.writingEntries) await updateWritingEntryRecord(id, { review });
+    for (const [id, review] of byTable.academicAssignments) await updateAcademicAssignmentRecord(id, { review });
+    set({
+      writingEntries: (state.writingEntries || []).map((e) =>
+        byTable.writingEntries.has(e.id) ? { ...e, review: byTable.writingEntries.get(e.id) } : e),
+      academicAssignments: (state.academicAssignments || []).map((a) =>
+        byTable.academicAssignments.has(a.id) ? { ...a, review: byTable.academicAssignments.get(a.id) } : a)
+    });
+    return { ok: true, attached: plan.attach.length, alreadyGraded: plan.alreadyGraded, notFound: plan.notFound, skipped: plan.skipped };
+  },
+
   async gradeWritingEntryRubric(id, scores, note = '') {
     const state = get();
     const entry = (state.writingEntries || []).find((e) => e.id === id);

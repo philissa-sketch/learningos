@@ -1,3 +1,4 @@
+import { GradingReviewImport, ReviewBox } from './GradingReviewImport.jsx';
 import { suggestJournalRubric, aboveSuggestion } from '../../lib/suggestedGrade.js';
 import { requirementsFor as slotRequirementsFor } from '../../content/slots/writing.js';
 import { OwnWordsFacts } from '../Writing/OwnWordsFacts.jsx';
@@ -2358,7 +2359,7 @@ function WritingEntryRow({ entry, allEntries = [], promptTitle, prompt = null })
               onClick={() => setPicking(true)}
               className="shrink-0 rounded-lg bg-signal-cyan px-3 py-1 text-xs font-display font-700 text-space-950 transition hover:brightness-110"
             >
-              Grade Entry
+              {entry.review ? `Grade Entry · reviewed ${entry.review.letter}` : 'Grade Entry'}
             </button>
           )
         )}
@@ -2409,6 +2410,13 @@ function WritingEntryRow({ entry, allEntries = [], promptTitle, prompt = null })
             Score the four, then tell him the one thing to fix. The letter is worked out for you, and it
             counts toward his English Language Arts grade.
           </p>
+          <ReviewBox
+            review={entry.review}
+            onUse={entry.review?.rubric ? () => {
+              setScores({ ...entry.review.rubric });
+              if (!note.trim() && entry.review.noteForHim) setNote(entry.review.noteForHim);
+            } : null}
+          />
           <div className="rounded-md border border-signal-cyan/30 bg-signal-cyan/5 px-2 py-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] font-display text-signal-cyan">
@@ -2527,6 +2535,7 @@ function WritingJournalReviewSection() {
         letter is worked out from those, and a note you leave is what he reads. These grades now count toward his
         English Language Arts average — until Aug 13, 2026 the letter assigned here reached the Portfolio and stopped.
       </p>
+      <GradingReviewImport />
 
       {sorted.length === 0 ? (
         <p className="mt-4 text-sm text-ink-500">No writing journal entries yet.</p>

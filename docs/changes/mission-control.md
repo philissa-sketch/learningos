@@ -45,3 +45,9 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - The Sunday board shows the suggested letter beside each ungraded journal entry.
 - Touches saved work: no. Nothing is stored; the suggestion is worked out on screen.
 - Check: scripts/verify-suggested-grade.mjs.
+
+## 2026-12-20 — Weekly grading review import (parent's choice: Claude grades weekly from his export)
+- New "Import grading review" on the Writing Journal screen. It reads a grading-review-YYYY-MM-DD.json and attaches a review (letter, rubric, subject-accuracy score and note, a comment for her, a suggested note for him) to each matching ungraded journal entry or assignment.
+- The journal grading panel shows the review with "Use these", which fills the rubric and the note. Assignment grading shows the review beside his work. Nothing is graded until she saves. Graded work is never touched.
+- Touches saved work: adds a `review` field only.
+- Check: scripts/verify-grading-review.mjs.

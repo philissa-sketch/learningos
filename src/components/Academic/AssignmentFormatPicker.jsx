@@ -1,3 +1,4 @@
+import { ReviewBox } from '../Dashboard/GradingReviewImport.jsx';
 import { OwnWordsFacts } from '../Writing/OwnWordsFacts.jsx';
 import { useState } from 'react';
 import { AssignmentPhotoThumb, isPhotoBlob } from './BuildPhotoLink.jsx';
@@ -100,6 +101,7 @@ export function AssignmentFormatPicker({ assignment }) {
         hasSavedWork(assignment) && (
           <div className="mt-3">
             <SubmittedWork assignment={assignment} format={chosen} />
+            {!assignment.grade && assignment.review && <ReviewBox review={assignment.review} />}
           </div>
         )
       )}
@@ -258,6 +260,11 @@ function RubricScorer({ assignment, format }) {
   return (
     <div className="mt-3 rounded-lg border border-space-700 bg-space-900 px-3 py-3">
       <SubmittedWork assignment={assignment} format={format} />
+      {/* The weekly review (Dec 20, 2026): a grade and a subject check from
+          his export. Shown beside the rubric; she still picks the grade. */}
+      {!assignment.grade && assignment.review && (
+        <div className="mb-3"><ReviewBox review={assignment.review} /></div>
+      )}
 
       <p className="text-[10px] font-display uppercase tracking-widest text-ink-600">
         Rubric — score each, then take the suggested grade or pick your own
