@@ -4,6 +4,7 @@ import { guardianWord } from '../../lib/schoolWords.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { todayDateStr, formatShortDate, parseDateStr, addDays, toDateStr } from '../../lib/scheduler.js';
 import { buildPlannerItems, splitPlannerItems } from '../../lib/plannerCalendar.js';
+import { withoutPausedPlanner } from '../../lib/plannerFeeds.js';
 import { localDayOf } from '../../lib/academicOrder.js';
 import { drillById } from '../../lib/dailyWriting.js';
 import { resolveBlockLabel } from '../../lib/rotatingBlock.js';
@@ -230,7 +231,7 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
 
   /** What is actually due today or already late. Same feed the planner uses. */
   const { dueToday, overdue } = useMemo(() => {
-    const items = buildPlannerItems({ assignments, academicAssignments, writingEntries, gardenLog });
+    const items = withoutPausedPlanner(buildPlannerItems({ assignments, academicAssignments, writingEntries, gardenLog }), today);
     const { due } = splitPlannerItems(items);
     return {
       dueToday: due.filter((i) => !i.done && i.dueDate === today),
@@ -265,7 +266,7 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
    * repeating it here would read as noise.
    */
   const { soon, later } = useMemo(() => {
-    const items = buildPlannerItems({ assignments, academicAssignments, writingEntries, gardenLog });
+    const items = withoutPausedPlanner(buildPlannerItems({ assignments, academicAssignments, writingEntries, gardenLog }), today);
     const { due } = splitPlannerItems(items);
     const weekEnd = toDateStr(addDays(parseDateStr(today), 7));
     // Last day of the month `today` falls in — day 0 of the next month.

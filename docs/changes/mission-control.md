@@ -97,3 +97,7 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - Pacing panel: Aerospace and Technology (subjects.js SUMMER_CATCH_UP) may spill into summer at 3 lessons a week, less the summer's own lessons. A row whose gap fits there reads "Summer catch-up" with how many finish before May 26 and how many in summer. A gap bigger than the summer room is still shown as a problem.
 - Today: a lesson whose own quarter has ended reads "Catch-up from Q1 · …" (any subject).
 - Check: scripts/verify-summer-catchup.mjs.
+
+## 2026-12-21 — Planner items off his screens for make-up week (parent chose it)
+- Rows from her Planner tab are hidden on his Today page (Academic Center card) and in Morning Meeting from Dec 21 until Jan 4, 2027, when Q3 starts. migrations.PLANNER_PAUSE in lateWork.js; lib/plannerFeeds.js withoutPausedPlanner.
+- Academic Center work, the make-up week list and her own Planner tab are untouched. Nothing deleted. Check: scripts/verify-planner-pause.mjs.
