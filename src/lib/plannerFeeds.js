@@ -524,3 +524,21 @@ export function gardenForDate(dateStr = todayDateStr(), { gardenLog = [] } = {})
 }
 
 export { getSchoolWeekNumber, findItemById as findScheduledItem };
+
+/**
+ * A SCHOOL CAN PAUSE ITS PLANNER ON THE LEARNER'S SCREENS. (Dec 21, 2026.)
+ *
+ * migrations.PLANNER_PAUSE = [from, until). Inside it, rows that came from
+ * the parent's Planner tab (source 'planner') are left off the learner's
+ * Today page and Morning Meeting. Every other row stays, and the parent's
+ * own Planner tab is never filtered.
+ */
+export function plannerPausedOn(dateStr) {
+  const p = optionalContent(academyContent(), 'migrations').PLANNER_PAUSE;
+  return Array.isArray(p) && Boolean(dateStr) && dateStr >= p[0] && dateStr < p[1];
+}
+
+export function withoutPausedPlanner(items, dateStr) {
+  if (!plannerPausedOn(dateStr)) return items;
+  return (items || []).filter((i) => i?.source !== 'planner');
+}

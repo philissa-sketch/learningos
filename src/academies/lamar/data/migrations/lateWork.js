@@ -73,3 +73,13 @@ export const GARDEN_CHECK_PAUSE = ['2026-12-20', '2027-03-01'];
 export const RETIRED_ATTEMPTS = [
   { lessonId: 'm7-fractions-1', bestAccuracy: 0, lastCompletedDate: '2026-07-23' }
 ];
+
+/**
+ * PLANNER ITEMS OFF HIS SCREENS FOR MAKE-UP WEEK. (Dec 21, 2026.)
+ *
+ * The parent: hide the Planner on his Today page and in Morning Meeting until
+ * school starts again on Dec 28, 2026 (her date). [from, until). Only rows from her
+ * Planner tab are hidden; Academic Center work, the make-up list and her own
+ * Planner tab are untouched, and nothing is deleted.
+ */
+export const PLANNER_PAUSE = ['2026-12-21', '2026-12-28'];

@@ -65,6 +65,25 @@ export const WEEKLY_LESSON_TARGETS = {
 };
 
 /**
+ * SUMMER CATCH-UP. (Dec 20, 2026.)
+ *
+ * The parent, asked how to close the lessons he fell behind on before the
+ * Nov 3 move to daily blocks: add them to the summer rather than lengthen
+ * his days now. Nothing has to move for that to happen: the next lesson
+ * served is always the first one not cleared, and Summer Session weekdays
+ * are school days with the same daily blocks. This tells the Pacing panel
+ * that these subjects may spill into the summer (the 3 lessons a week the
+ * summer pace was set to, less the summer's own lessons), and marks a
+ * lesson carried past its own quarter as catch-up on his Today page.
+ */
+export const SUMMER_CATCH_UP = {
+  subjects: ['aerospace', 'technology'],
+  start: '2027-06-07',
+  end: '2027-07-31',
+  perWeek: 3
+};
+
+/**
  * SUBJECTS TAUGHT ON KHAN ACADEMY, NOT SUBJECTS THAT ENDED.
  *
  * This list used to be called ARCHIVED_SUBJECTS, and the Parent Dashboard

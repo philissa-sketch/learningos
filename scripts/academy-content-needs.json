@@ -80,6 +80,7 @@
   "SEEDED_REWARD_LADDER_MAP",
   "STAGING_OPTIONS",
   "SUBJECT_LABELS",
+  "SUMMER_CATCH_UP",
   "TRADE_EVENT",
   "TRAJECTORY_EVENT",
   "WEEKLY_LESSON_TARGETS",
@@ -198,6 +199,7 @@
   "KHAN_TAUGHT_SUBJECTS": "subjects",
   "PARTICIPATION_SUBJECTS": "subjects",
   "WEEKLY_LESSON_TARGETS": "subjects",
+  "SUMMER_CATCH_UP": "subjects",
   "QUIZ_PLATFORMS": "games",
   "SCIENCE_COURSES": "khanSequences",
   "SCIENCE_COURSE_CHALLENGES": "khanSequences",
@@ -537,7 +539,8 @@
     "slot": "subjects",
     "names": [
      "SUBJECT_LABELS",
-     "WEEKLY_LESSON_TARGETS"
+     "WEEKLY_LESSON_TARGETS",
+     "SUMMER_CATCH_UP"
     ]
    },
    {

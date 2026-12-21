@@ -10,7 +10,7 @@ import {
   parseDateStr
 } from '../../lib/scheduler.js';
 import { orderBooks } from '../../lib/academicOrder.js';
-import { derivedPlannerItems } from '../../lib/plannerFeeds.js';
+import { derivedPlannerItems, withoutPausedPlanner } from '../../lib/plannerFeeds.js';
 import { academyContent } from '../../content/academyContent.js';
 
 const { activeMilestone = () => null, hasMilestones = () => null, leadStatus = () => null, milestoneProgress = () => null, startByFor = () => null } = academyContent().academicCenter;
@@ -95,10 +95,11 @@ export function AcademicCenterCard({ onOpenAcademicCenter, onOpenItem = null }) 
    *
    * Same two sources, same order, as ParentDashboard's Coming Up.
    */
-  const items = [
+  // Dec 21, 2026: a school's PLANNER_PAUSE leaves her Planner rows off this card.
+  const items = withoutPausedPlanner([
     ...buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations }),
     ...derivedPlannerItems({ writingEntries, gardenLog })
-  ];
+  ], today);
   const upcoming = getUpcomingCalendarItems(items, today, through).filter((i) => !i.done);
   const overdue = getOverdueCalendarItems(items, today);
 

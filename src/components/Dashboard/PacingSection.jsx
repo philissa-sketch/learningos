@@ -4,7 +4,7 @@ import { coursePacing, courseNote } from '../../lib/coursePacing.js';
 import { academyContent } from '../../content/academyContent.js';
 import { todayDateStr } from '../../lib/scheduler.js';
 
-const { SUBJECT_LABELS = {}, WEEKLY_LESSON_TARGETS = {} } = academyContent().subjects;
+const { SUBJECT_LABELS = {}, WEEKLY_LESSON_TARGETS = {}, SUMMER_CATCH_UP = null } = academyContent().subjects;
 
 /** The last day of school this panel paces toward. */
 const LAST_DAY = '2027-05-26';
@@ -12,6 +12,7 @@ const LAST_DAY = '2027-05-26';
 const STATE_TONE = {
   done: 'text-ink-500',
   fits: 'text-signal-green',
+  summer: 'text-signal-cyan',
   unstarted: 'text-ink-300',
   behind: 'text-signal-amber',
   stretch: 'text-signal-amber',
@@ -20,6 +21,7 @@ const STATE_TONE = {
 const STATE_WORD = {
   done: 'Done',
   fits: 'Fits',
+  summer: 'Summer catch-up',
   unstarted: 'Not started',
   behind: 'Behind target',
   stretch: 'Behind its pace',
@@ -84,7 +86,8 @@ export function PacingSection() {
     subjects: DAILY_SUBJECTS,
     today: todayDateStr(),
     lastDay: LAST_DAY,
-    targets: WEEKLY_LESSON_TARGETS
+    targets: WEEKLY_LESSON_TARGETS,
+    summerCatchUp: SUMMER_CATCH_UP
   });
 
   return (

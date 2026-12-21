@@ -26,6 +26,7 @@ import { todayDateStr } from '../../lib/scheduler.js';
 import { TimetableOrder } from './TimetableOrder.jsx';
 import { pairedBuildFor } from '../../lib/weeklyPlan.js';
 import { BLOCK_FOR_SUBJECT, STRAND_BLOCK, khanReadingStrand, blockForLesson, DAILY_SPECIALIZED_SUBJECTS } from '../../lib/scheduledMinutes.js';
+import { quarterSpan } from '../../lib/yearPlan.js';
 import {
   liveRotatingSubjects,
   liveMorningSubject,
@@ -735,6 +736,17 @@ export function MissionControlDashboard({
   }
   const startHere = todaysMissions[0] || null;
 
+  /**
+   * CATCH-UP. (Dec 20, 2026.) A lesson whose own quarter has already ended is
+   * one he is catching up on; the parent chose to let those run on into the
+   * summer. The row names the quarter it came from, so neither of them reads
+   * a Q1 lesson in March as the March work. Null for a lesson on time.
+   */
+  const catchUpFrom = (lesson) => {
+    const span = lesson?.quarter ? quarterSpan(lesson.quarter) : null;
+    return span && span.end < today ? span.id : null;
+  };
+
 
   /**
    * WHAT HE ALREADY DID IN THIS SUBJECT — the line the rows were missing.
@@ -1308,7 +1320,7 @@ export function MissionControlDashboard({
                 when={whenFor(blockForSubjectToday(subject))}
                 offTimetable={isOffTimetable(subject)}
                 title={mission.title}
-                detail={mission.theme}
+                detail={catchUpFrom(mission) ? `Catch-up from ${catchUpFrom(mission)} · ${mission.theme}` : mission.theme}
                 kind="mission"
                 progressNote={missed ? `Missed ${missed} — the 2:15 block is open for it` : n?.note}
                 progressTone={missed ? 'partial' : n?.tone}

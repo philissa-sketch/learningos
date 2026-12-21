@@ -78,7 +78,7 @@ export function demonstratedRate(dates) {
  * the difference between "this needs a change of pace" and "this cannot fit,
  * whatever he does".
  */
-export function subjectCourse({ subject, lessons, lessonProgress = {}, today, lastDay, blocksPerWeek = 5, target = null }) {
+export function subjectCourse({ subject, lessons, lessonProgress = {}, today, lastDay, blocksPerWeek = 5, target = null, summerCatchUp = null }) {
   const own = lessons.filter((l) => l.subject === subject && !isExam(l));
   const preSummer = own.filter((l) => !isSummer(l));
   const summer = own.filter(isSummer);
@@ -128,6 +128,22 @@ export function subjectCourse({ subject, lessons, lessonProgress = {}, today, la
   else if (required <= demonstrated) state = 'fits';
   else state = 'stretch';
 
+  /**
+   * SUMMER CATCH-UP. (Dec 20, 2026.) A school can let a subject spill into
+   * its summer session. What will not fit before the last day at the
+   * course's own pace goes there, if the summer has room for it after its
+   * own lessons; then the row reads 'summer' instead of a plan that fails.
+   */
+  let toSummer = 0;
+  let summerRoom = 0;
+  const sc = summerCatchUp;
+  if (sc && Array.isArray(sc.subjects) && sc.subjects.includes(subject) && sc.start && sc.end) {
+    summerRoom = Math.max(0, Math.floor(weeksBetween(sc.start, sc.end) * (sc.perWeek || 0)) - summer.length);
+    const pace = target !== null ? target : blocksPerWeek;
+    toSummer = Math.max(0, Math.ceil(remaining - pace * weeksLeft));
+    if ((state === 'stretch' || state === 'overflow') && toSummer > 0 && toSummer <= summerRoom) state = 'summer';
+  }
+
   return {
     subject,
     total: own.length,
@@ -135,6 +151,8 @@ export function subjectCourse({ subject, lessons, lessonProgress = {}, today, la
     started: started.length,
     remaining,
     summerRows: summer.length,
+    toSummer,
+    summerRoom,
     weeksLeft,
     required,
     demonstrated,
@@ -151,12 +169,12 @@ export function subjectCourse({ subject, lessons, lessonProgress = {}, today, la
  * this file exists for was a subject being absent from pacing entirely, and a
  * row that says "done" is how absence stays visible.
  */
-export function coursePacing({ lessons = [], lessonProgress = {}, subjects = [], today, lastDay, blocksPerWeek = 5, targets = {} }) {
+export function coursePacing({ lessons = [], lessonProgress = {}, subjects = [], today, lastDay, blocksPerWeek = 5, targets = {}, summerCatchUp = null }) {
   const rows = subjects
     .filter((subject) => lessons.some((l) => l.subject === subject && !isExam(l)))
     .map((subject) =>
       subjectCourse({
-        subject, lessons, lessonProgress, today, lastDay, blocksPerWeek,
+        subject, lessons, lessonProgress, today, lastDay, blocksPerWeek, summerCatchUp,
         target: Number.isFinite(targets[subject]) ? targets[subject] : null
       })
     );
@@ -181,6 +199,10 @@ export function courseNote(row, label) {
       return `All ${row.total} done. Nothing left before Summer.`;
     case 'overflow':
       return `${row.remaining} left needs ${per(row.required)}, more than the ${row.blocksPerWeek} blocks a week ${name} owns. This cannot fit as it stands — it needs Summer rows or a shorter list, not a faster pace.`;
+    case 'summer': {
+      const pace = row.target !== null ? row.target : row.blocksPerWeek;
+      return `${row.remaining} left. About ${row.remaining - row.toSummer} fit before the last day at ${per(pace)}; the other ${row.toSummer} finish in Summer catch-up, which has room for ${row.summerRoom}.`;
+    }
     case 'unstarted':
       return `${row.remaining} left, none started yet. The year wants ${per(row.required)}; the blocks are there for it.`;
     case 'behind':
