@@ -29,5 +29,9 @@ export const views = {
   },
   guitar: {
     load: () => import('./screens/Guitar/GuitarHome.jsx').then((m) => ({ default: m.GuitarHome }))
+  },
+  // Dec 21, 2026: the daily grammar drill (data/writing/grammarDrill.js).
+  grammar: {
+    load: () => import('./screens/Grammar/GrammarHome.jsx').then((m) => ({ default: m.GrammarHome }))
   }
 };

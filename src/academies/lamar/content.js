@@ -31,6 +31,9 @@ import { LAUNCH_SCORE_LABELS, PROPELLANT_OPTIONS, STAGING_OPTIONS, TRAJECTORY_EV
 import { BUDGET_CATEGORIES, BUDGET_TOTAL_POINTS, ECONOMIC_SYSTEMS, GOVERNMENT_TYPES, NATION_SCORE_LABELS, TRADE_EVENT } from './data/games/nationCommandContent.js';
 import { QUIZ_PLATFORMS, QUIZ_PLATFORM_IDS } from './data/games/quizPlatforms.js';
 import { DAILY_LINE_COUNT, NOVA_LINES, QUOTED, getDailyLine } from './data/mentor/dailyLines.js';
+import { MORNING_QUESTIONS } from './data/mentor/morningQuestions.js';
+import { KHAN_ROW_TIPS } from './data/khan/rowTips.js';
+import { GRAMMAR_DRILL } from './data/writing/grammarDrill.js';
 import { KHAN_FIRST_SEED, KHAN_RETITLES, KHAN_SEED_BATCHES, KHAN_URL_FIXES } from './data/khanSeed/khanSeedBatches.js';
 import { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, LEGACY_GRAMMAR_TITLES, generalGrammarUnitByUrl, grammarRowTitle, grammarUnitUrl, khanGrammarUnitByUrl, khanGrammarUnitForUrl } from './data/khan/grammarCourseOrder.js';
 import { SCIENCE_CANONICAL_KEYS, SCIENCE_CANONICAL_TITLES, SCIENCE_COURSES, SCIENCE_COURSE_CHALLENGES, scienceCanonicalRow, scienceCourseChallengeRows, scienceCourseForUrl, scienceCoverageByCourse, scienceRowsFor } from './data/khan/scienceSequence.js';
@@ -79,11 +82,11 @@ export const fieldTrips = { DEFAULT_FIELD_TRIPS, LIBRARY_TRIP_RENAMES };
 
 export const games = { BUDGET_CATEGORIES, BUDGET_TOTAL_POINTS, ECONOMIC_SYSTEMS, EXTERNAL_GAMES_LIBRARY, GOVERNMENT_TYPES, LAUNCH_SCORE_LABELS, NATION_SCORE_LABELS, PROPELLANT_OPTIONS, QUIZ_PLATFORMS, QUIZ_PLATFORM_IDS, STAGING_OPTIONS, TRADE_EVENT, TRAJECTORY_EVENT, WEIGHT_BUDGET_CATEGORIES, WEIGHT_BUDGET_TOTAL_POINTS };
 
-export const guide = { DAILY_LINE_COUNT, NOVA_LINES, QUOTED, getDailyLine };
+export const guide = { DAILY_LINE_COUNT, MORNING_QUESTIONS, NOVA_LINES, QUOTED, getDailyLine };
 
 export const khanSeed = { KHAN_FIRST_SEED, KHAN_RETITLES, KHAN_SEED_BATCHES, KHAN_URL_FIXES };
 
-export const khanSequences = { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, LEGACY_GRAMMAR_TITLES, SCIENCE_CANONICAL_KEYS, SCIENCE_CANONICAL_TITLES, SCIENCE_COURSES, SCIENCE_COURSE_CHALLENGES, generalGrammarUnitByUrl, grammarRowTitle, grammarUnitUrl, khanGrammarUnitByUrl, khanGrammarUnitForUrl, scienceCanonicalRow, scienceCourseChallengeRows, scienceCourseForUrl, scienceCoverageByCourse, scienceRowsFor };
+export const khanSequences = { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, KHAN_ROW_TIPS, LEGACY_GRAMMAR_TITLES, SCIENCE_CANONICAL_KEYS, SCIENCE_CANONICAL_TITLES, SCIENCE_COURSES, SCIENCE_COURSE_CHALLENGES, generalGrammarUnitByUrl, grammarRowTitle, grammarUnitUrl, khanGrammarUnitByUrl, khanGrammarUnitForUrl, scienceCanonicalRow, scienceCourseChallengeRows, scienceCourseForUrl, scienceCoverageByCourse, scienceRowsFor };
 
 export const lessons = { allLessons };
 
@@ -122,7 +125,7 @@ export const timetable = { HOLIDAY_NOTE, MAKEUP_WEEKS, SCHOOL_HOLIDAYS, WEEK_PAT
 // school is working for him" — so the other three core subjects joined maths.
 export const placement = { available: [MATH_DIAGNOSTIC, ELA_DIAGNOSTIC, SCIENCE_DIAGNOSTIC, SOCIAL_STUDIES_DIAGNOSTIC] };
 
-export const writing = { DRILL_REQUIREMENTS, EDCLUB_PORTAL_URL, ERGONOMICS_CHECKLIST, PROMPT_LESSONS, SCHOOL_YEAR_START, dailyDrills, spellingWordPool, typingLessons, vocabularyWordPool, weeklyWritingSchedule, writingPrompts };
+export const writing = { DRILL_REQUIREMENTS, EDCLUB_PORTAL_URL, ERGONOMICS_CHECKLIST, GRAMMAR_DRILL, PROMPT_LESSONS, SCHOOL_YEAR_START, dailyDrills, spellingWordPool, typingLessons, vocabularyWordPool, weeklyWritingSchedule, writingPrompts };
 
 /**
  * This Academy's palette and print rules.

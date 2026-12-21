@@ -10,9 +10,13 @@ import { drillById } from '../../lib/dailyWriting.js';
 import { resolveBlockLabel } from '../../lib/rotatingBlock.js';
 import { NON_INSTRUCTIONAL_BLOCKS, blockMinutes } from '../../lib/scheduledMinutes.js';
 import { academyContent } from '../../content/academyContent.js';
+import { optionalContent } from '../../content/slots/optional.js';
+import { questionAnswer, questionForDate } from '../../lib/morningQuestion.js';
 
 const { allLessons = [] } = academyContent().lessons;
 const { writingPrompts = [] } = academyContent().writing;
+// Dec 21, 2026: an optional short question on some mornings (lib/morningQuestion.js).
+const { MORNING_QUESTIONS = null } = optionalContent(academyContent(), 'guide');
 
 /**
  * ============================================================================
@@ -199,6 +203,15 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
    * thought of at ten o'clock."
    */
   const [question, setQuestion] = useState(existing?.question || '');
+  /**
+   * THE MAP AND MONEY QUESTION (Dec 21, 2026). Only on the school's question
+   * days. His pick is saved on the meeting row as `quickQuestion`, so it
+   * travels in his file like the rest of the meeting.
+   */
+  const todaysQuickQuestion = questionForDate(MORNING_QUESTIONS, today);
+  const [quickPick, setQuickPick] = useState(
+    existing?.quickQuestion && existing.quickQuestion.id === todaysQuickQuestion?.id ? existing.quickQuestion.picked : null
+  );
   const [syncResult, setSyncResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -411,6 +424,7 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
     // enough. Deleting it from the schema would rewrite history that actually
     // happened on the days he really did check his email.
     await completeMorningMeeting({
+      quickQuestion: questionAnswer(todaysQuickQuestion, quickPick),
       goal, question: text, syncedWork, checkedPlanner, checkedProgress
     });
     setSaved(true);
@@ -432,7 +446,8 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
    * to differ by exactly that one.
    */
   const stepChecks = [
-    syncedWork, checkedProgress, true, checkedPlanner, goal.trim().length > 0
+    syncedWork, checkedProgress, true, checkedPlanner, goal.trim().length > 0,
+    ...(todaysQuickQuestion ? [quickPick !== null] : [])
   ];
   const stepsDone = stepChecks.filter(Boolean).length;
 
@@ -832,8 +847,46 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
           />
         </Step>
 
+        {/* ---- 6b · map and money question (question days only) ---------- */}
+        {todaysQuickQuestion && (
+          <Step n={6} title={`${MORNING_QUESTIONS.title} · ${todaysQuickQuestion.topic}`} done={quickPick !== null}>
+            <p className="text-sm text-ink-100">{todaysQuickQuestion.q}</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {todaysQuickQuestion.choices.map((choice, i) => {
+                const picked = quickPick === i;
+                const answered = quickPick !== null;
+                const right = i === todaysQuickQuestion.answer;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => setQuickPick(i)}
+                    className={
+                      'rounded-lg border px-3 py-2 text-left text-sm transition ' +
+                      (answered && right
+                        ? 'border-signal-green/60 bg-signal-green/10 text-signal-green'
+                        : answered && picked
+                          ? 'border-signal-amber/60 bg-signal-amber/10 text-signal-amber'
+                          : 'border-space-600 text-ink-200 hover:border-signal-cyan/60')
+                    }
+                  >
+                    {choice}
+                  </button>
+                );
+              })}
+            </div>
+            {quickPick !== null && (
+              <p className="mt-2 text-xs text-ink-300">
+                {quickPick === todaysQuickQuestion.answer ? 'Right. ' : 'Not this time. '}
+                {todaysQuickQuestion.why}
+              </p>
+            )}
+          </Step>
+        )}
+
         {/* ---- 7 · ask the grown-up ------------------------------------- */}
-        <Step n={6} title="Anything you are stuck or confused about?" done={questionSent}>
+        <Step n={todaysQuickQuestion ? 7 : 6} title="Anything you are stuck or confused about?" done={questionSent}>
           {unreadFromMom.length > 0 && (
             <p className="mb-2 rounded-lg border border-signal-amber/40 bg-signal-amber/10 px-3 py-2 text-xs text-signal-amber">
               {guardianWord()} has {unreadFromMom.length} message{unreadFromMom.length === 1 ? '' : 's'} you have not

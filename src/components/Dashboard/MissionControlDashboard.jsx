@@ -38,11 +38,15 @@ import { dayPattern as slotDayPattern, subjectsForDay as slotSubjectsForDay, mak
 import { getThisWeeksScheduledIds as slotGetThisWeeksScheduledIds } from '../../content/slots/writing.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 import { optionalContent } from '../../content/slots/optional.js';
+import { currentSkill as grammarCurrentSkill, sittingOn as grammarSittingOn } from '../../lib/grammarDrill.js';
 import { projectPools } from '../../content/slots/projects.js';
 import { workoutForDate } from '../../content/slots/pe.js';
 import { getWeekNumber } from '../../lib/scheduler.js';
 
 const { GUITAR_DAILY_MINUTES = 0, getCurrentGuitarSkill = () => null } = optionalContent(academyContent(), 'electives');
+// Dec 21, 2026: a school's daily grammar drill and its one-line row tips.
+const { GRAMMAR_DRILL = null } = optionalContent(academyContent(), 'writing');
+const { KHAN_ROW_TIPS = {} } = optionalContent(academyContent(), 'khanSequences');
 const { leadStatus = () => null } = academyContent().academicCenter;
 const { allLessons = [] } = academyContent().lessons;
 // Read at call time, not at import: these look the answer up in the school
@@ -155,6 +159,7 @@ export function MissionControlDashboard({
   const peWorkoutLog = useAppStore((s) => s.peWorkoutLog);
   const peDailyLog = useAppStore((s) => s.peDailyLog);
   const guitarLog = useAppStore((s) => s.guitarLog);
+  const grammarLog = useAppStore((s) => s.grammarLog);
   const gardenLog = useAppStore((s) => s.gardenLog);
   const readingLog = useAppStore((s) => s.readingLog);
   const logBookReading = useAppStore((s) => s.logBookReading);
@@ -1336,6 +1341,33 @@ export function MissionControlDashboard({
             );
           })}
 
+          {/**
+            * THE GRAMMAR DRILL (Dec 21, 2026). Ten minutes at the start of the
+            * English block, from the day the school's drill starts. Done once
+            * he has finished a sitting today. See lib/grammarDrill.js.
+            */}
+          {GRAMMAR_DRILL && today >= (GRAMMAR_DRILL.startDate || '') && blockRunsToday(BLOCK_FOR_SUBJECT.ela) && (() => {
+            const sat = grammarSittingOn(grammarLog, today);
+            const skill = grammarCurrentSkill(GRAMMAR_DRILL, grammarLog);
+            return (
+              <TodayRow
+                subject="ela"
+                label="Grammar"
+                blockId={BLOCK_FOR_SUBJECT.ela}
+                when={whenFor(BLOCK_FOR_SUBJECT.ela)}
+                title={`${GRAMMAR_DRILL.title} · ${skill ? skill.title : 'Mixed review'}`}
+                detail={
+                  sat
+                    ? `Done today: ${sat.correct} of ${sat.total}`
+                    : `${GRAMMAR_DRILL.minutes} minutes, before the grammar unit. Fix ${GRAMMAR_DRILL.perDay} sentences.`
+                }
+                kind={sat ? 'done' : 'mission'}
+                onAction={() => onOpenView('grammar')}
+                actionLabel={sat ? 'Open' : 'Start'}
+              />
+            );
+          })()}
+
           {/* One row per Khan SUBJECT, not per unit — the old screen gave every
               subject its own nested card, which is where five "Today's Lesson"
               labels came from. The daily checkbox is the win he gets for
@@ -1411,7 +1443,10 @@ export function MissionControlDashboard({
                 when={whenFor(blockId)}
                 offTimetable={isOffTimetable(subject)}
                 title={next.skillTitle}
-                detail={open.length + ' unit' + (open.length === 1 ? '' : 's') + ' left this quarter'}
+                detail={
+                  (KHAN_ROW_TIPS[subject] ? KHAN_ROW_TIPS[subject] + ' · ' : '') +
+                  open.length + ' unit' + (open.length === 1 ? '' : 's') + ' left this quarter'
+                }
                 kind="khan"
                 dailyDone={dailyDone[subject] === true}
                 onToggleDaily={() => markKhanDailySubject(subject, dailyDone[subject] !== true)}

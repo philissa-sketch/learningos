@@ -49,6 +49,8 @@ export const navGroups = [
     label: 'Practice',
     tabs: [
       { id: 'journal', label: 'Writing Journal' },
+      // Dec 21, 2026: ten minutes a day at the level the placement found.
+      { id: 'grammar', label: 'Grammar' },
       { id: 'typing', label: 'Typing' },
       // Games came off the menu Dec 20, 2026 (cleanup audit: never opened).
       // The screen is still in the app; put this line back to show it again.

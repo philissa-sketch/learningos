@@ -6,6 +6,15 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 | Date | What changed | Why | Touches saved work? |
 |---|---|---|---|
 
+## 2026-12-21 — Daily grammar drill, map & money question, math reminder (parent chose "Build both")
+- New Grammar tab (Practice) and a "Grammar drill" row on Today from Dec 28, in the first 10 minutes of Language Arts. 12 skills at 4th–5th grade level (capitals, agreement, irregular past, perfect tenses, pronouns, sound-alike words, apostrophes, commas, quotation marks, comparing, double negatives, prefix spelling), 12 sentences each. He retypes 6 sentences a day with the mistake fixed; capitals and punctuation count; pasting is off. Missed sentences come back first the next day. A skill passes after 2 days at 5 of 6; after the last skill it keeps going as mixed review. 10 XP for the first sitting of a day.
+- Sittings are saved in a new table (db v39 `grammarLog`) that travels in his file and merges on import like typing.
+- Morning Meeting: on Tuesdays and Thursdays from Dec 29, one map or money question (44 questions, 4 choices, the reason shown after he answers). His answer is saved on the meeting row as `quickQuestion`.
+- His daily math row now says "Before you press Check: reread the question and check your last step."
+- Why: the Dec 21 placement check showed gaps in grammar (online unit scores were not carrying over), economics and geography, and math misses on the last step.
+- Saved work: nothing existing is changed; one new table is added.
+- Check: scripts/verify-grammar-drill.mjs.
+
 ## 2026-12-20 — Full diagnostic check + technical-writing outline
 - Placement tab now holds the full check: Math (existing), Reading & Language Arts (6 strands, with his Jul/Aug IXL bands for reference), Science (4 strands), Social Studies (4 strands). Each strand ladders 4th→8th grade.
 - New "The full check" table on the Placement tab: each strand now vs. last sitting, plus the next skill. Re-sit in ~3 months to answer "is it working?".

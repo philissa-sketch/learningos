@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { planReviewImport } from '../lib/gradingReview.js';
+import { sittingRow } from '../lib/grammarDrill.js';
 import {
   db,
   META_ID,
@@ -77,6 +78,8 @@ import {
   loadAllGardenLog,
   loadAllGuitarLog,
   loadAllTypingLog,
+  loadAllGrammarLog,
+  saveGrammarLogEntry,
   loadTypingScore,
   saveTypingScore,
   saveGardenLogEntry,
@@ -1040,6 +1043,7 @@ const initialState = {
    * fifteen minutes a day — could not be credited toward his the state hours.
    * A personal best is not evidence of a school day.
    */
+  grammarLog: [], // [{ id, date, kind: 'sitting', skillId, results, correct, total, pastesBlocked, createdAt }] — lib/grammarDrill.js (db.js v39)
   typingLog: [], // [{ id, date, kind: 'lesson' | 'speed', passageId, lessonId, wpm, accuracy, createdAt }, ...]
   academicBooks: [], // [{ id, subject, slotId, type, title, author, note, status, startedAt, completedAt, isCustom, createdAt }, ...] — Academic Success Center Family/Subject Library (PROJECT_PLAN.md Part 9)
   diagnostics: [], // [{ id, syncId, subject, diagnosticId, takenAt, responses, placement }] — placement sittings; see db.version(37)
@@ -2193,6 +2197,7 @@ export const useAppStore = create((set, get) => ({
       // back to August. Windowing this would amputate the record it exists for.
       guitarLogRows: loadAllGuitarLog(),
       typingLogRows: loadAllTypingLog(),
+      grammarLogRows: loadAllGrammarLog(),
       // 120-day window, not the full table: covers every current UI need
       // (7-day meal rollups, the recent-meals list). Full history stays in
       // IndexedDB and is always included in exports.
@@ -2245,6 +2250,7 @@ export const useAppStore = create((set, get) => ({
       gardenLogRows,
       guitarLogRows,
       typingLogRows,
+      grammarLogRows,
       academicBookRows,
       academicAssignmentRows,
       adminRecordRows,
@@ -6022,6 +6028,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       gardenLog: [...gardenLogRows].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
       guitarLog: [...guitarLogRows].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
       typingLog: [...typingLogRows].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
+      grammarLog: [...grammarLogRows].sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')),
       academicBooks,
       academicAssignments,
       diagnostics: [...diagnosticRows].sort((a, b) => (b.takenAt || '').localeCompare(a.takenAt || '')),
@@ -7325,6 +7332,32 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    * many rows a date has, so a second passage costs nothing and adds a real
    * record of a real attempt. The day's minutes cannot be double-counted.
    */
+  /**
+   * One finished grammar drill sitting (lib/grammarDrill.js). The row is built
+   * by sittingRow() so the shape a check tests is the shape that is saved.
+   * Pays 10 XP the first sitting of a day only, like the other daily ticks.
+   */
+  async saveGrammarSitting({ skillId, results, pastesBlocked = 0 }) {
+    const date = todayStr();
+    const already = (get().grammarLog || []).some((r) => r.date === date);
+    const row = sittingRow({ date, skillId, results, pastesBlocked });
+    const id = await saveGrammarLogEntry(row);
+    const state = get();
+    const grammarLog = [...(state.grammarLog || []), { id, ...row }].sort((a, b) =>
+      (a.createdAt || '').localeCompare(b.createdAt || '')
+    );
+    if (already) {
+      set({ grammarLog });
+      return { id, ...row, xpEarned: 0 };
+    }
+    const GRAMMAR_DRILL_XP = 10;
+    const xp = state.xp + GRAMMAR_DRILL_XP;
+    const currentRank = getCurrentRank(xp, totalMasteredCount(state));
+    set({ grammarLog, xp, currentRank });
+    await saveMeta({ xp, streak: state.streak, lastActiveDate: state.lastActiveDate });
+    return { id, ...row, xpEarned: GRAMMAR_DRILL_XP };
+  },
+
   async _logTyping({ kind, passageId = null, lessonId = null, wpm = null, accuracy = null }) {
     const row = {
       date: todayStr(),
@@ -7692,6 +7725,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       gardenLog: [],
       guitarLog: [],
       typingLog: [],
+      grammarLog: [],
       currentRank: getCurrentRank(0, 0)
     });
     // Weekly word state was cleared in the DB but the student-facing cards
@@ -7776,6 +7810,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       dbGardenLog,
       dbGuitarLog,
       dbTypingLog,
+      dbGrammarLog,
       dbSelfExplanations,
       dbRewards,
       dbRewardRedemptions,
@@ -7801,6 +7836,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       loadAllGardenLog(),
       loadAllGuitarLog(),
       loadAllTypingLog(),
+      loadAllGrammarLog(),
       loadAllSelfExplanations(),
       loadAllRewards(),
       loadAllRewardRedemptions(),
@@ -7922,6 +7958,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       // block-5b: fifteen minutes a day of typing that no calendar could read
       // until v35 gave it a date.
       typingLog: dbTypingLog,
+      // His grammar drill sittings (db.js v39). His work, so it travels.
+      grammarLog: dbGrammarLog,
       studyCycles: state.studyCycles,
       reviewSchedule: state.reviewSchedule,
 
@@ -9089,9 +9127,17 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       (t) => t?.createdAt || (t?.date ? `${t.date}::${t.kind || ''}::${t.passageId || t.lessonId || ''}` : null)
     );
 
-    const [workoutIds, metricIds, messageIds, gardenIds, guitarIds, typingIds] = await db.transaction(
+    // Grammar drill sittings: dated events, same rule as typing. createdAt is
+    // the identity; he can sit the drill twice in a day.
+    const newGrammarRows = collectNew(
+      state.grammarLog || [],
+      importedData.grammarLog,
+      (g) => g?.createdAt || null
+    );
+
+    const [workoutIds, metricIds, messageIds, gardenIds, guitarIds, typingIds, grammarIds] = await db.transaction(
       'rw',
-      [db.peWorkoutLog, db.peBodyMetrics, db.messages, db.gardenLog, db.guitarLog, db.typingLog],
+      [db.peWorkoutLog, db.peBodyMetrics, db.messages, db.gardenLog, db.guitarLog, db.typingLog, db.grammarLog],
       async () =>
         Promise.all([
           db.peWorkoutLog.bulkAdd(newWorkoutRows, { allKeys: true }),
@@ -9099,7 +9145,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
           db.messages.bulkAdd(newMessageRows, { allKeys: true }),
           db.gardenLog.bulkAdd(newGardenRows, { allKeys: true }),
           db.guitarLog.bulkAdd(newGuitarRows, { allKeys: true }),
-          db.typingLog.bulkAdd(newTypingRows, { allKeys: true })
+          db.typingLog.bulkAdd(newTypingRows, { allKeys: true }),
+          db.grammarLog.bulkAdd(newGrammarRows, { allKeys: true })
         ])
     );
     // peMeals is an upsert now, not an add, so it writes outside that
@@ -9111,6 +9158,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     const newGardenRowsWithIds = newGardenRows.map((r, i) => ({ id: gardenIds[i], ...r }));
     const newGuitarRowsWithIds = newGuitarRows.map((r, i) => ({ id: guitarIds[i], ...r }));
     const newTypingRowsWithIds = newTypingRows.map((r, i) => ({ id: typingIds[i], ...r }));
+    const newGrammarRowsWithIds = newGrammarRows.map((r, i) => ({ id: grammarIds[i], ...r }));
     summary.peEntriesAdded =
       newWorkouts.length + newMetrics.length + mealMerge.changed.length + peDailyWrites.length;
 
@@ -9504,7 +9552,11 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         checkedForUpdate: Boolean(local?.checkedForUpdate || incoming.checkedForUpdate),
         syncedWork: Boolean(local?.syncedWork || incoming.syncedWork),
         checkedPlanner: Boolean(local?.checkedPlanner || incoming.checkedPlanner),
-        checkedProgress: Boolean(local?.checkedProgress || incoming.checkedProgress)
+        checkedProgress: Boolean(local?.checkedProgress || incoming.checkedProgress),
+        // Only when one side has it, so old rows are not rewritten for a null.
+        ...((local?.quickQuestion || incoming.quickQuestion)
+          ? { quickQuestion: local?.quickQuestion || incoming.quickQuestion }
+          : {})
       };
       if (JSON.stringify(merged) === JSON.stringify(local)) continue;
       morningMeetings[date] = merged;
@@ -9580,6 +9632,9 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       ),
       typingLog: [...state.typingLog, ...newTypingRowsWithIds].sort((a, b) =>
         (a.date || '').localeCompare(b.date || '')
+      ),
+      grammarLog: [...(state.grammarLog || []), ...newGrammarRowsWithIds].sort((a, b) =>
+        (a.createdAt || '').localeCompare(b.createdAt || '')
       ),
       peWeeklyGoals,
       studyCycles,
@@ -12896,7 +12951,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    */
   async completeMorningMeeting({
     goal = '', question = '', checkedForUpdate = false, syncedWork = false,
-    checkedPlanner = false, checkedProgress = false
+    checkedPlanner = false, checkedProgress = false, quickQuestion = null
   } = {}) {
     const state = get();
     const date = todayStr();
@@ -12921,6 +12976,12 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
        * today's list, and today's list never says he is getting better.
        */
       checkedProgress: Boolean(checkedProgress),
+      /**
+       * The map and money question on question days (Dec 21, 2026):
+       * { id, picked, correct } from lib/morningQuestion.js, or null. Kept
+       * from an earlier save the same day if this save has none.
+       */
+      quickQuestion: quickQuestion || prior?.quickQuestion || null,
       /**
        * Which build he was on when he ran it. If she ever has to work out why
        * his screen disagreed with hers on a given morning, this is the line

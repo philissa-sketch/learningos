@@ -1478,6 +1478,8 @@ export async function resetAllProgress() {
     // Electric Guitar participation. His work, so it resets with his work —
     // same rule as the PE and gardening tables directly above.
     db.guitarLog.clear(),
+    // Grammar drill sittings. His work, so it resets with his work.
+    db.grammarLog.clear(),
     // Coin-spend history is student game state (coins themselves reset with
     // meta). The parent-authored `rewards` catalog is deliberately NOT
     // cleared — like notes/assignments, it's a parent record, not progress.
@@ -2682,6 +2684,58 @@ db.version(38).stores({
   khanActivity: 'key, date, course'
 });
 
+// v39 (Dec 21, 2026) — grammarLog. One row per daily grammar drill sitting:
+// the sentences he retyped, which were right, and the score. Same shape as
+// typingLog and guitarLog (dated events, appended, never merged field-wise),
+// and it travels in the handoff because it is his work.
+db.version(39).stores({
+  meta: 'id',
+  lessonProgress: 'lessonId',
+  writingEntries: '++id, promptId, completedAt',
+  typingScores: 'passageId',
+  weeklyWordState: 'skill',
+  schedule: 'id',
+  typingLessonProgress: 'lessonId',
+  attendance: 'date',
+  parentNotes: '++id, createdAt',
+  assignments: '++id, dueDate, completed, syncId',
+  readingLog: '++id, date, syncId', // v34: syncId
+  portfolio: '++id, dateCompleted, syncId', // v34: syncId
+  khanAcademyAssignments: '++id, subject, completed',
+  reviewSchedule: 'generatorId',
+  selfExplanations: '++id, lessonId, completedAt, syncId',
+  studyCycle: 'key',
+  peBodyMetrics: '++id, date',
+  peDailyLog: 'date',
+  peWorkoutLog: '++id, date, category',
+  peWeeklyGoals: 'weekKey',
+  peMeals: '++id, date, mealType, syncId', // v34: syncId
+  academicBooks: '++id, subject, slotId, status',
+  academicAssignments: '++id, subject, slotId, quarter, status, dueDate',
+  adminRecords: '++id, kind, date',
+  courseDescriptions: 'subject',
+  complianceChecks: 'key',
+  evidenceLinks: 'key',
+  parentAuth: 'id',
+  missionEvaluations: 'quarter',
+  rewards: '++id, active, createdAt, syncId',
+  rewardRedemptions: '++id, status, createdAt, syncId',
+  readinessAwards: 'skillId',
+  fieldTrips: '++id, date, status, syncId',
+  messages: '++id, createdAt',
+  khanDailyLog: 'date',
+  gardenLog: '++id, date, kind',
+  guitarLog: '++id, date, kind',
+  typingLog: '++id, date, kind',
+  ledger: 'entryId, currency, kind, at',
+  dreamGoals: 'syncId, status, createdAt',
+  morningMeetings: 'date',
+  learnerProfile: 'section',
+  diagnostics: '++id, subject, takenAt, syncId',
+  khanActivity: 'key, date, course',
+  grammarLog: '++id, date, kind'
+});
+
 export async function loadAllKhanActivity() {
   return db.khanActivity.toArray();
 }
@@ -2772,6 +2826,8 @@ export const EXPORT_TABLE_POLICY = {
    * minutes, which is the whole reason it exists.
    */
   typingLog: true,
+  /** His daily grammar drill sittings. His work, so it travels. */
+  grammarLog: true,
   ledger: true,
   dreamGoals: true,
   /**
@@ -2845,6 +2901,15 @@ export async function loadAllGuitarLog() {
 export async function saveGuitarLogEntry(entry) {
   // entry: { date, kind, skillId, theoryId, title, notes, data, createdAt }
   return db.guitarLog.add(entry);
+}
+
+export async function loadAllGrammarLog() {
+  return db.grammarLog.toArray();
+}
+
+export async function saveGrammarLogEntry(entry) {
+  // entry: built by lib/grammarDrill.js sittingRow()
+  return db.grammarLog.add(entry);
 }
 
 export async function loadAllTypingLog() {
