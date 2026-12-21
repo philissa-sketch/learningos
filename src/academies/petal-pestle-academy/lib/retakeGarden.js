@@ -48,12 +48,14 @@ export function retakeGarden({ attemptsByTest = {}, owedTestIds = [], titleOf = 
     const best = Math.max(...list.map((a) => Number(a.percent) || 0));
     const state = list.slice(1).some(passed) ? 'bloom' : list.length >= GARDEN_MAX_TRIES ? 'rested' : 'wilted';
     const latest = list[list.length - 1];
-    plots.push({ testId, title: titleOf(testId, latest), state, tries: list.length, best, at: latest.at });
+    // Dec 21 2026: every try's score, oldest first (Gigi: "I want to see her tries scores").
+    const scores = list.map((a) => Math.round(Number(a.percent) || 0));
+    plots.push({ testId, title: titleOf(testId, latest), state, tries: list.length, best, scores, at: latest.at });
   }
   for (const testId of owedTestIds || []) {
     if (plots.some((p) => p.testId === testId)) continue;
     if ((attemptsByTest?.[testId] || []).some((a) => a && GARDEN_TEST_KINDS.includes(a.kind))) continue;
-    plots.push({ testId, title: titleOf(testId, null), state: 'empty', tries: 0, best: null, at: null });
+    plots.push({ testId, title: titleOf(testId, null), state: 'empty', tries: 0, best: null, scores: [], at: null });
   }
   // Waiting ones first (what she can do something about), flowers last.
   const order = { wilted: 0, empty: 1, rested: 2, bloom: 3 };

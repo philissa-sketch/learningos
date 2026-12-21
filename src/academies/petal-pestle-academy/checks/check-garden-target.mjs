@@ -24,6 +24,7 @@ const root = join(here, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
 const { gardenTarget, courseTestOf } = await import(pathToFileURL(join(root, 'lib/gardenTarget.js')));
+const { retakeGarden } = await import(pathToFileURL(join(root, 'lib/retakeGarden.js')));
 
 function run({ target = gardenTarget, files = {} } = {}) {
   const fails = [];
@@ -70,6 +71,14 @@ function run({ target = gardenTarget, files = {} } = {}) {
   ok(!cu.includes('Tests still to sit'), 'the "Tests still to sit" list stays removed');
   ok(/owedTestIds=\{\(work\.tests \|\| \[\]\)\.map/.test(cu), 'skipped tests still plant bare plots in the garden');
   ok(/onNavigate\?\.\(t\.view, t\.course \|\| null, t\.lesson \|\| null, t\.test \|\| null\)/.test(cu), 'goTo passes lesson and test on');
+
+  // Dec 21: every try's score shows, oldest first, on the plot and in the gradebook.
+  const bed = retakeGarden({ attemptsByTest: { [wk]: [
+    { kind: 'weekly', at: '2026-12-01', percent: 50 }, { kind: 'weekly', at: '2026-12-03', percent: 37.5 },
+    { kind: 'weekly', at: '2026-12-08', percent: 50 }] } });
+  ok(JSON.stringify(bed.plots[0]?.scores) === '[50,38,50]', 'garden plot carries every try score, oldest first');
+  ok(/p\.scores\.map\(\(n\) => `\$\{n\}%`\)\.join\(' → '\)/.test(src('components/Rewards/RetakeGarden.jsx')), 'garden card shows every try score');
+  ok(/data-try-scores/.test(src('components/Parent/GradebookPanel.jsx')) && /scores=\{list\.map\(\(a\) => a\.percent\)\}/.test(src('components/Parent/GradebookPanel.jsx')), 'gradebook week row shows every try score');
 
   const hs = src('screens/HerSchool/HerSchool.jsx');
   ok(/testId=\{viewTest\}/.test(hs) && /setViewTest\(test \|\| null\)/.test(hs), 'HerSchool hands testId to LessonsView');

@@ -90,6 +90,11 @@ export function RetakeGarden({ attemptsByTest, owedTestIds, onOpen }) {
               <span className="text-[0.58rem] text-cream-200">
                 {p.state === 'empty' ? 'not sat yet' : `try ${p.tries}${p.best != null ? ` · best ${p.best}%` : ''}`}
               </span>
+              {p.scores?.length > 0 && (
+                <span data-scores className="tnum text-[0.6rem] font-700 text-cream-100">
+                  {p.scores.map((n) => `${n}%`).join(' → ')}
+                </span>
+              )}
             </button>
           );
         })}
