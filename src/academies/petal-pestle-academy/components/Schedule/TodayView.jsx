@@ -32,6 +32,7 @@ import { catchUpCard } from '../../lib/catchUp.js';
 import { unitUrl } from '../../data/khan/khanUnits.js';
 import { SendWorkCard } from './SendWorkCard.jsx';
 import { workDoneToday } from '../../lib/autoTick.js';
+import { specialDayBlocks, BREAK_DAY_NOTE } from '../../config/winterWeek.js';
 import { projectBoard, projectToday, monitorToday } from '../../lib/academicCenter.js';
 
 // ---------------------------------------------------------------------------
@@ -536,7 +537,12 @@ export function TodayView({ onNavigate }) {
           </div>
         )}
 
-        {ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (
+        {ordered.length === 0 && specialDayBlocks(new Date()) && (
+          <p className="rounded-petal border border-dashed border-cream-300 px-4 py-8 text-center text-sm text-ink-500">
+            {BREAK_DAY_NOTE}
+          </p>
+        )}
+        {ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && !specialDayBlocks(new Date()) && (
           <p className="rounded-petal border border-dashed border-cream-300 px-4 py-8 text-center text-sm text-ink-500">
             There are no blocks in the day yet. A grown-up can add them in the Grown-Up Corner.
           </p>
