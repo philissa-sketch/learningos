@@ -47,10 +47,4 @@ if (resolveBlockTarget) {
 }
 ok(!/autoRead|speakChunks/.test(readFileSync(join(root, 'config/winterWeek.js'), 'utf8')), 'nothing reads aloud automatically');
 
-const ww = await import(pathToFileURL(join(root, 'config/winterWeek.js')));
-ok(ww.todayCardsHidden(new Date(2026, 11, 21, 9)) && ww.todayCardsHidden(new Date(2026, 11, 27, 20)), 'extra Today cards hidden Dec 21-27');
-ok(!ww.todayCardsHidden(new Date(2026, 11, 28, 8)), 'and back on Monday Dec 28');
-const tv = readFileSync(join(root, 'components/Schedule/TodayView.jsx'), 'utf8');
-ok(['cardsOn && bookNow', 'cardsOn && projectNow', 'cardsOn && monitorNow', 'cardsOn && catchUp'].every((x) => tv.includes(x)), 'Today hides the 4 extra cards while hidden');
-
 process.exit(fails.length ? 1 : 0);

@@ -32,7 +32,6 @@ import { catchUpCard } from '../../lib/catchUp.js';
 import { unitUrl } from '../../data/khan/khanUnits.js';
 import { SendWorkCard } from './SendWorkCard.jsx';
 import { workDoneToday } from '../../lib/autoTick.js';
-import { todayCardsHidden } from '../../config/winterWeek.js';
 import { projectBoard, projectToday, monitorToday } from '../../lib/academicCenter.js';
 
 // ---------------------------------------------------------------------------
@@ -133,8 +132,6 @@ export function TodayView({ onNavigate }) {
   const bookNow = bookReportNow(lessonsRead, stepsBySlot);
 
   const day = todayKey();
-  // Dec 21 2026 (owner): extra cards hidden until Dec 28 (config/winterWeek.js).
-  const cardsOn = !todayCardsHidden(new Date());
   const done = useAppStore((s) => s.scheduleDays[day]?.done || {});
   // Sept 24 2026: her Reading block follows HER READING COURSE, by her
   // progress (lib/readingProgress.js). It used to follow Khan's 2nd Grade
@@ -405,7 +402,7 @@ export function TodayView({ onNavigate }) {
       {/* THE BOOK REPORT, every school day until it is finished (Oct 27 2026).
           It used to be a small button inside the writing block that she never
           pressed. This is the knock: one step, today, one tap to start it. */}
-      {cardsOn && bookNow.state === 'open' && !bookNow.allDone && (
+      {bookNow.state === 'open' && !bookNow.allDone && (
         <section className="mt-5 rounded-petal border-2 border-gold-300 bg-gold-300/15 px-4 py-4">
           <p className="font-display text-base text-ink-900">📖 Your book report</p>
           <p className="mt-0.5 text-xs text-ink-700">
@@ -422,7 +419,7 @@ export function TodayView({ onNavigate }) {
       )}
 
       {/* Her project: ONE, with today's step. The next one waits. */}
-      {cardsOn && projectNow && (
+      {projectNow && (
         <section className="mt-5 rounded-petal border-2 border-sage-500 bg-sage-300/15 px-4 py-4">
           <p className="font-display text-base text-ink-900">🌱 Your project: {projectNow.project.title}</p>
           {projectNow.allStepsDone ? (
@@ -461,7 +458,7 @@ export function TodayView({ onNavigate }) {
       )}
 
       {/* Her monitor project: a daily nudge, separate from the project above. */}
-      {cardsOn && monitorNow && (
+      {monitorNow && (
         <section className="mt-5 rounded-petal border-2 border-lavender-500 bg-lavender-300/15 px-4 py-4">
           <p className="font-display text-base text-ink-900">🔎 Keep watching: {monitorNow.project.title}</p>
           <p className="mt-0.5 text-xs text-ink-700">{monitorNow.watch}</p>
@@ -520,7 +517,7 @@ export function TodayView({ onNavigate }) {
 
       {/* The day */}
       <section className="mt-6 space-y-2">
-        {cardsOn && catchUp && (
+        {catchUp && (
           // Dec 5 2026: open every day, weekends too. It used to show only on a
           // Friday with no blocks, so Saturday had no way in from her day.
           <div
