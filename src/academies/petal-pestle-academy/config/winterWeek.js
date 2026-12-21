@@ -21,139 +21,24 @@
 // block list. To cancel one: delete its date.
 // ---------------------------------------------------------------------------
 
-const circle = {
-  id: 'blk-open',
-  subject: 'notes',
-  label: 'Morning Circle',
-  icon: '🌅',
-  start: '09:00',
-  minutes: 10,
-  kind: 'open',
-  note: 'Read your notes and look at today. It is a short winter-week day.'
-};
-
-const stretch = (id, start) => ({
-  id,
-  label: 'Stretch & Reset',
-  icon: '🧘',
-  start,
-  minutes: 5,
-  kind: 'break'
-});
-
-const READ_FIRST = 'Read each question yourself first. Tap 🔊 only if you are still stuck.';
-
+// Dec 21 2026 (owner): "The winter week plan is the book report, projects,
+// finish up are there. Catchup is what she does. The normal week is what is
+// hidden." So Dec 21–27 has NO timetable blocks at all: Today shows only its
+// cards (book report, project, keep-watching, Finish Up). The block lists that
+// were here Dec 20 (Check-In, journal, Khan grammar...) are in git history.
+// Monday's Check-In re-measure is still reachable from Home ("Keep going").
 export const SPECIAL_DAYS = {
-  '2026-12-21': [
-    circle,
-    {
-      id: 'ww-checkin',
-      subject: 'checkin',
-      label: 'Check-In: Grammar, Vocabulary, Reading',
-      icon: '🌱',
-      start: '09:10',
-      minutes: 30,
-      kind: 'signature',
-      note: `About 8 questions each. ${READ_FIRST}`,
-      link: { label: 'Open the Check-In', view: 'diagnostic', detail: 'Grammar, Vocabulary, Reading' }
-    },
-    stretch('ww-break-mon', '09:40'),
-    {
-      id: 'ww-skills-mon',
-      subject: 'skills',
-      label: 'Skills practice',
-      icon: '🔁',
-      start: '09:45',
-      minutes: 10,
-      kind: 'signature',
-      note: '10 minutes, then stop.'
-    }
-  ],
-  '2026-12-22': [
-    circle,
-    {
-      id: 'ww-bookreport-tue',
-      subject: 'writing',
-      label: 'Book report: A Family of Poems',
-      icon: '📚',
-      start: '09:10',
-      minutes: 30,
-      kind: 'signature',
-      note: 'Write your first draft.',
-      link: { label: 'Open my book report', view: 'bookReport', detail: 'First draft' }
-    },
-    {
-      id: 'ww-journal-tue',
-      subject: 'journal',
-      label: 'Journal',
-      icon: '✏️',
-      start: '09:40',
-      minutes: 10,
-      kind: 'signature',
-      note: 'Write 5 sentences about anything you like.'
-    }
-  ],
-  '2026-12-23': [
-    circle,
-    {
-      id: 'ww-khan-grammar',
-      label: 'Khan: Syntax: sentences and clauses',
-      subject: 'writing',
-      icon: '✍️',
-      start: '09:10',
-      minutes: 20,
-      kind: 'core',
-      note: 'Do the unit on Khan Academy.'
-    },
-    stretch('ww-break-wed', '09:30'),
-    {
-      id: 'ww-retakes',
-      subject: 'catchup',
-      label: 'Take 2 tests again',
-      icon: '🌷',
-      start: '09:35',
-      minutes: 30,
-      kind: 'signature',
-      note: `Read the lesson again first, then the test. ${READ_FIRST}`,
-      link: { label: 'Open my test garden', view: 'friday', detail: 'Pick 2 tests' }
-    }
-  ],
-  '2026-12-24': [
-    circle,
-    {
-      id: 'ww-bookreport-thu',
-      subject: 'writing',
-      label: 'Finish the book report',
-      icon: '📚',
-      start: '09:10',
-      minutes: 20,
-      kind: 'signature',
-      note: 'Finish it and read it over once.',
-      link: { label: 'Open my book report', view: 'bookReport', detail: 'Finish' }
-    },
-    {
-      id: 'ww-projects',
-      subject: 'projects',
-      label: 'Show a grown-up 2 projects',
-      icon: '🌿',
-      start: '09:30',
-      minutes: 10,
-      kind: 'signature',
-      note: 'Pick 2 projects you finished on Dec 11 and show what you made.',
-      link: { label: 'Open my projects', view: 'projects', detail: 'Pick 2' }
-    },
-    {
-      id: 'ww-skills-thu',
-      subject: 'skills',
-      label: 'Skills practice',
-      icon: '🔁',
-      start: '09:40',
-      minutes: 10,
-      kind: 'signature',
-      note: '10 minutes, then stop. Then press Send my work.'
-    }
-  ]
+  '2026-12-21': [],
+  '2026-12-22': [],
+  '2026-12-23': [],
+  '2026-12-24': [],
+  '2026-12-25': [],
+  '2026-12-26': [],
+  '2026-12-27': []
 };
+
+/** The line Today shows in place of the day on a break day. */
+export const BREAK_DAY_NOTE = 'Winter week: no timetable. Your work is in the cards above: Finish Up, your book report and your project.';
 
 /** Her local date as YYYY-MM-DD. */
 export function localDayKey(date = new Date()) {
