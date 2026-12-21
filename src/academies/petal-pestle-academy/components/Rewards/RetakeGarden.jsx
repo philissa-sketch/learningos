@@ -3,7 +3,7 @@ import { retakeGarden, gardenView, PLOT_LOOK } from '../../lib/retakeGarden.js';
 import { weekById } from '../../config/assessment.js';
 
 /**
- * Her re-take garden bed (Dec 4 2026) — sits beside "Tests still to sit" on
+ * Her re-take garden bed (Dec 4 2026) — sits on
  * Friday's Catch-Up. Every test she has to come back to is a plot: bare soil
  * for one not sat yet, a wilted flower for one waiting on a re-take, and a
  * flower in bloom for each one she re-took and passed. lib/retakeGarden.js

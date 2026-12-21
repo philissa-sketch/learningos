@@ -229,39 +229,10 @@ export function CatchUpView({ onNavigate }) {
           plot, and each one re-taken and passed blooms. Beside the list. ---- */}
       {garden}
 
-      {/* ---- tests ---- */}
-      {work.tests.length > 0 && (
-        <section className="mt-6 rounded-petal border-2 border-dashed border-lavender-300 bg-lavender-300/10 px-5 py-5">
-          <h2 className="font-display text-xl text-ink-900">
-            📝 Tests still to sit{' '}
-            <span className="text-sm font-400 text-ink-500">({work.tests.length})</span>
-          </h2>
-          <p className="mt-1 text-xs text-ink-700">
-            You have read all the lessons for these weeks. Here is the next test in each course.
-          </p>
-          <div className="mt-3 space-y-2">
-            {work.testsNext.shown.map((t) => (
-              <button
-                key={t.testId}
-                type="button"
-                onClick={() => goTo({ testId: t.testId })}
-                className="flex w-full items-center justify-between gap-3 rounded-petal border border-cream-300 bg-white px-4 py-3 text-left hover:border-lavender-500"
-              >
-                <span>
-                  <span className="block text-sm font-700 text-ink-900">
-                    Quarter {t.quarter} · Week {t.week} test
-                  </span>
-                  <span className="block text-[0.7rem] text-ink-500">
-                    {t.weekTitle} · 8 questions · about 12 minutes
-                  </span>
-                </span>
-                <span className="text-xs text-ink-500">→</span>
-              </button>
-            ))}
-          </div>
-          <MoreAfter n={work.testsNext.more} what="test" />
-        </section>
-      )}
+      {/* ---- tests ----
+          Dec 21 2026: the list of tests to sit is gone. Gigi: "She gets
+          to the tests by completing the lessons." A skipped test still shows
+          as a bare plot in the garden above, and tapping it opens the test. */}
 
       {/* ---- projects ---- */}
       {work.projects.length > 0 && (

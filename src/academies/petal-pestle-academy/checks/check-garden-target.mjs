@@ -8,7 +8,8 @@
 //      the test opens; flowers and rested plots open the course; a quarter
 //      exam is a course test (it used to open the Reading screen); reading
 //      tests open the Reading screen.
-//   2. The wiring: Finish Up's garden and "Tests still to sit" use it,
+//   2. The wiring: Finish Up's garden uses it (the "Tests still to sit" list
+//      was removed Dec 21; skipped tests are bare garden plots),
 //      HerSchool passes `testId`, LessonsView starts the test behind the same
 //      gates and shows the reason when it cannot.
 //
@@ -66,7 +67,8 @@ function run({ target = gardenTarget, files = {} } = {}) {
 
   const cu = src('components/Schedule/CatchUpView.jsx');
   ok(/onOpen=\{\(plot\) => goTo\(plot\)\}/.test(cu), 'Finish Up garden cards use gardenTarget');
-  ok(/goTo\(\{ testId: t\.testId \}\)/.test(cu), '"Tests still to sit" cards open the test');
+  ok(!cu.includes('Tests still to sit'), 'the "Tests still to sit" list stays removed');
+  ok(/owedTestIds=\{\(work\.tests \|\| \[\]\)\.map/.test(cu), 'skipped tests still plant bare plots in the garden');
   ok(/onNavigate\?\.\(t\.view, t\.course \|\| null, t\.lesson \|\| null, t\.test \|\| null\)/.test(cu), 'goTo passes lesson and test on');
 
   const hs = src('screens/HerSchool/HerSchool.jsx');
