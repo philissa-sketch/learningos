@@ -84,10 +84,13 @@ export function HerSchool({ onSignOut }) {
 
   const [viewCourse, setViewCourse] = useState(null);
   const [viewLesson, setViewLesson] = useState(null);
-  const navigate = useCallback((next, course = null, lesson = null) => {
+  // Dec 21 2026: a test card (Finish Up, the re-take garden) opens the test itself.
+  const [viewTest, setViewTest] = useState(null);
+  const navigate = useCallback((next, course = null, lesson = null, test = null) => {
     setView(next);
     setViewCourse(course || null);
     setViewLesson(lesson || null);
+    setViewTest(test || null);
     if (typeof window !== 'undefined') window.scrollTo(0, 0);
   }, []);
 
@@ -169,7 +172,7 @@ export function HerSchool({ onSignOut }) {
           {view === 'academic' && <AcademicCenterView onNavigate={navigate} />}
           {view === 'wordWeek' && <WordWeekView onExit={() => navigate('today')} />}
           {view === 'readingLesson' && <ReadingLessonView onExit={() => navigate('today')} />}
-          {view === 'lessons' && <LessonsView onNavigate={navigate} courseId={viewCourse} lessonId={viewLesson} />}
+          {view === 'lessons' && <LessonsView onNavigate={navigate} courseId={viewCourse} lessonId={viewLesson} testId={viewTest} />}
           {view === 'reading' && <ReadingCheckView unitId={readingUnitId} onExit={() => navigate('today')} />}
           {view === 'words' && <WordStudyView onExit={() => navigate('today')} />}
           {view === 'friday' && <CatchUpView onNavigate={navigate} />}

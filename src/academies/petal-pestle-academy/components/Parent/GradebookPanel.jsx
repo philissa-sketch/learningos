@@ -491,6 +491,7 @@ function QuarterWeeks({ subject, quarter, weeks, attemptsByTest }) {
                 label={`Week ${w.n} · ${w.title}`}
                 off={off}
                 attempts={list.length}
+                scores={list.map((a) => a.percent)}
                 best={bestOf(list)}
                 open={open}
                 onToggle={() => setOpenWeek(open ? null : w.id)}
@@ -501,6 +502,7 @@ function QuarterWeeks({ subject, quarter, weeks, attemptsByTest }) {
             label={`Quarter ${quarter} Exam`}
             off={exam}
             attempts={(attemptsByTest[examId] || []).length}
+            scores={(attemptsByTest[examId] || []).map((a) => a.percent)}
             best={bestOf(attemptsByTest[examId])}
             open={openWeek === examId}
             onToggle={() => setOpenWeek(openWeek === examId ? null : examId)}
@@ -515,7 +517,7 @@ function QuarterWeeks({ subject, quarter, weeks, attemptsByTest }) {
   );
 }
 
-function WeekRow({ label, off, attempts, best, open, onToggle, highlight }) {
+function WeekRow({ label, off, attempts, scores = [], best, open, onToggle, highlight }) {
   const sat = Boolean(off);
   const retake = retakeState(attempts);
   return (
@@ -539,6 +541,12 @@ function WeekRow({ label, off, attempts, best, open, onToggle, highlight }) {
         <td className="py-2 pr-3">{sat ? bandLabel(off.bandId) : 'Not sat'}</td>
         <td className="tnum py-2 pr-3">
           {attempts ? `${retake.used} of ${retake.cap}` : '—'}
+          {/* Dec 21 2026: every try's score, oldest first. */}
+          {scores.length > 1 && (
+            <span data-try-scores className="block text-[0.65rem] text-ink-700">
+              {scores.map((n) => `${Math.round(Number(n) || 0)}%`).join(' → ')}
+            </span>
+          )}
           {retake.atCap && (
             <span className="block text-[0.65rem] font-700 text-clay-500">no re-takes left</span>
           )}

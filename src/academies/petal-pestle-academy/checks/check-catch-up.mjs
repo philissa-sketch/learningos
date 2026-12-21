@@ -80,11 +80,6 @@ if (process.argv.includes('--self-test')) {
       f: (s) => s.replace('{work.redoNext.shown.map((l) => (', '{work.redo.map((l) => (')
     },
     {
-      name: 'Friday lists every test again',
-      file: 'components/Schedule/CatchUpView.jsx',
-      f: (s) => s.replace('{work.testsNext.shown.map((t) => (', '{work.tests.map((t) => (')
-    },
-    {
       name: 'the shown redo is not the one the lock opens',
       file: 'lib/catchUp.js',
       f: (s) => s.replace('const firstRedo = firstOwedByCourse(redo, []);', 'const firstRedo = {}; for (const l of redo) firstRedo[l.course] ||= l.lessonId;')
@@ -260,9 +255,10 @@ const view = readFileSync(join(root, 'components/Schedule/CatchUpView.jsx'), 'ut
 if (!view.includes("onNavigate?.('lessons', l.course, firstDueByCourse[l.course])")) fails.push('a Catch-Up lesson row no longer opens that lesson');
 if (!view.includes('{(work.redo || []).length > 0 && (')) fails.push('Friday shows no list of lessons to redo');
 if (!view.includes('{work.redoNext.shown.map((l) => (')) fails.push('Friday lists every redo, not the next per course');
-if (!view.includes('{work.testsNext.shown.map((t) => (')) fails.push('Friday lists every test, not the next per course');
+// Dec 21 2026: the "Tests still to sit" list was removed at Gigi's request; the garden carries skipped tests.
+if (view.includes('Tests still to sit')) fails.push('the removed "Tests still to sit" list is back');
 if (!view.includes('{work.projectsNext.shown.map((p) => {')) fails.push('Friday lists every project, not the next one');
-for (const m of ['<MoreAfter n={work.redoNext.more} what="lesson" />', '<MoreAfter n={work.testsNext.more} what="test" />', '<MoreAfter n={work.projectsNext.more} what="project" />']) {
+for (const m of ['<MoreAfter n={work.redoNext.more} what="lesson" />', '<MoreAfter n={work.projectsNext.more} what="project" />']) {
   if (!view.includes(m)) fails.push(`the rest are not counted: missing ${m}`);
 }
 if (!view.includes('const firstDueByCourse = work.firstOwed || {};')) fails.push('a row does not open the first owed lesson across both lists');
