@@ -279,7 +279,7 @@ if (/grown-up|blocks/i.test(cu.catchUpCard(6)?.text || '')) fails.push('the week
 const today = readFileSync(join(root, 'components/Schedule/TodayView.jsx'), 'utf8');
 if (!today.includes("const catchUp = catchUpCard(isoWeekdayOf(new Date()), ordered.some((b) => b.subject === 'catchup'));")) fails.push('Today does not work out the Catch-Up card from the day and its blocks');
 if (!today.includes('{catchUp && (') || !today.includes("onClick={() => onNavigate?.('friday')}")) fails.push('Today does not show the Catch-Up card, or it does not open Catch-Up');
-if (!today.includes('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (')) fails.push('the "a grown-up can add blocks" note shows on the weekend, when no blocks is normal');
+if (!today.includes('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (') && !today.includes('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && !specialDayBlocks(new Date()) && (')) fails.push('the "a grown-up can add blocks" note shows on the weekend, when no blocks is normal');
 
 if (fails.length) {
   console.log('FAIL\n- ' + fails.join('\n- '));
