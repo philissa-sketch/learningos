@@ -132,7 +132,7 @@ if (process.argv.includes('--self-test')) {
     {
       name: 'the weekend says a grown-up must add blocks',
       file: 'components/Schedule/TodayView.jsx',
-      f: (s) => s.replace('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (', '{ordered.length === 0 && isoWeekdayOf(new Date()) !== 5 && (')
+      f: (s) => s.replace('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && !specialDayBlocks(new Date()) && (', '{ordered.length === 0 && isoWeekdayOf(new Date()) !== 5 && !specialDayBlocks(new Date()) && (')
     }
   ];
   let ok = true;
