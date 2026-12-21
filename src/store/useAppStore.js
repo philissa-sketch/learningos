@@ -214,6 +214,7 @@ import { academyContent } from '../content/academyContent.js';
 import { catalogRewardRows as slotCatalogRewardRows } from '../content/slots/rewards.js';
 import { canonicalSubject as canonicalSubjectFor, strandsForSubject as strandsForSubjectFor } from '../content/slots/subjects.js';
 import { optionalContent } from '../content/slots/optional.js';
+import { cleanReport } from '../lib/progressReport.js';
 
 /**
  * This school's one-off data repairs — its correction table, its retired
@@ -15265,6 +15266,29 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    * `sender` is set by the surface: the Parent Dashboard sends as 'parent', the
    * student view as 'student'. A message is auto-read by its own author.
    */
+  /**
+   * A progress report file, sent to the learner as a parent message that
+   * carries it (lib/progressReport.js). The same report twice is one message.
+   * Returns 'sent' | 'already' | 'invalid'.
+   */
+  async sendProgressReport(data) {
+    const report = cleanReport(data);
+    if (!report) return 'invalid';
+    if (get().messages.some((m) => m.kind === 'report' && m.report?.id === report.id)) return 'already';
+    const entry = {
+      sender: 'parent',
+      kind: 'report',
+      report,
+      body: `Your progress report is ready: ${report.title}. Open Progress to read it.`,
+      createdAt: new Date().toISOString(),
+      readByParent: true,
+      readByStudent: false
+    };
+    const id = await addMessageRecord(entry);
+    set({ messages: [...get().messages, { id, ...entry }] });
+    return 'sent';
+  },
+
   async sendMessage({ sender, body }) {
     const text = (body || '').trim();
     if (!text) return null;

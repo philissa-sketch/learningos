@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { ProgressReportCard } from './ProgressReportCard.jsx';
 import { useAppStore, totalMasteredCount } from '../../store/useAppStore.js';
 import { StreakCounter } from './StreakCounter.jsx';
 import { XPBar } from './XPBar.jsx';
@@ -116,6 +117,9 @@ export function ProgressView() {
         <p className="text-xs font-display uppercase tracking-widest text-ink-500">Progress</p>
         <h2 className="mt-1 font-display text-2xl font-700 text-ink-100">Rank &amp; Mastery</h2>
       </div>
+
+      {/* Dec 21, 2026: the newest progress report a grown-up sent. Hidden until one is. */}
+      <ProgressReportCard />
 
       {/*
         Nova first, then grades. He opens this screen to find out how he is

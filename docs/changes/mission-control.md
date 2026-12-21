@@ -102,3 +102,8 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 - Rows from her Planner tab are hidden on his Today page (Academic Center card) and in Morning Meeting from Dec 21 until Dec 28, 2026 (her date). migrations.PLANNER_PAUSE in lateWork.js; lib/plannerFeeds.js withoutPausedPlanner.
 - Academic Center work, the make-up week list and her own Planner tab are untouched. Nothing deleted. Check: scripts/verify-planner-pause.mjs.
 - Same day, after her screenshot: she meant the whole daily "Today" list. It is now hidden too while PLANNER_PAUSE runs (through Dec 27), so his screen shows the make-up week list only. It comes back Dec 28.
+
+## 2026-12-21 — Progress report he can read (parent asked)
+- A progress report file (kind `learningos-progress-report`, written from his export, kept in project files, never in the repo) is imported with the same **Import grading review** button. It is saved as a parent message that carries the report, so it travels to his computer in her file like any message.
+- His Progress page shows the newest one at the top: headline, a subject table (score, strong at, next to work on), short sections and the next check date. Hidden until one is sent; the same report twice is one message.
+- Code: lib/progressReport.js, store sendProgressReport, Dashboard/ProgressReportCard.jsx. Check: scripts/verify-progress-report.mjs.

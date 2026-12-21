@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { isReviewFile } from '../../lib/gradingReview.js';
+import { isProgressReportFile } from '../../lib/progressReport.js';
 import { runAutoBackup } from '../../lib/autoBackup.js';
 import { downloadFullBackup } from '../../lib/fullBackup.js';
 
@@ -17,6 +18,7 @@ async function backUpFirst() {
  */
 export function GradingReviewImport() {
   const importGradingReview = useAppStore((s) => s.importGradingReview);
+  const sendProgressReport = useAppStore((s) => s.sendProgressReport);
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,6 +30,17 @@ export function GradingReviewImport() {
     setMessage(null);
     try {
       const data = JSON.parse(await f.text());
+      // Dec 21, 2026: the same button takes a progress report for him.
+      if (isProgressReportFile(data)) {
+        const r = await sendProgressReport(data);
+        setMessage({
+          warn: r !== 'sent',
+          text: r === 'sent'
+            ? 'Report sent. It is on his Progress page and in his messages once his computer has your file.'
+            : r === 'already' ? 'That report was already sent.' : 'That report file could not be read.'
+        });
+        return;
+      }
       if (!isReviewFile(data)) {
         setMessage({ warn: true, text: 'That is not a grading review file. Look for one named grading-review-….json.' });
         return;
@@ -54,7 +67,8 @@ export function GradingReviewImport() {
       <p className="text-xs font-display text-signal-cyan">Weekly grading review</p>
       <p className="mt-0.5 text-[11px] text-ink-400">
         Claude's grades for his ungraded work, including whether it is right about the subject. Importing
-        enters the grades and his notes. Work you already graded is never changed.
+        enters the grades and his notes. Work you already graded is never changed. A progress report file
+        goes here too, and shows on his Progress page.
       </p>
       <label className="mt-1.5 inline-block cursor-pointer rounded-md border border-signal-cyan/50 px-2.5 py-1 text-xs font-display text-signal-cyan hover:bg-signal-cyan/10">
         {busy ? 'Entering grades…' : 'Import grading review'}
