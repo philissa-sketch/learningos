@@ -10,6 +10,7 @@ import {
   courseOfLesson
 } from '../../data/lessons/appCourses.js';
 import { WEEKS, weekForLesson, weekTestReady } from '../../config/assessment.js';
+import { courseTestOf } from '../../lib/gardenTarget.js';
 import {
   lessonIsOpen,
   nextStepFor,
@@ -100,7 +101,8 @@ const BAND_STYLE = {
 export function LessonsView({
   onNavigate,
   courseId: requestedCourseId = null,
-  lessonId: requestedLessonId = null
+  lessonId: requestedLessonId = null,
+  testId: requestedTestId = null
 }) {
   // Subscribe to the RAW state, then derive.
   //
@@ -154,6 +156,53 @@ export function LessonsView({
   useEffect(() => {
     if (requestedLessonId) setOpenLesson(requestedLessonId);
   }, [requestedLessonId]);
+
+  // Dec 21 2026 — A TEST CARD OPENS THE TEST.
+  //
+  // Gigi: "when she selects the card it needs to take her directly to the work
+  // that needs to be done." Finish Up and the re-take garden pass `testId`.
+  // The test starts only if the same gates as the test's own button say yes
+  // (lessons read, two-day wait, three tries, re-read first). If not, the
+  // course opens with the reason at the top, so the card never lands her on a
+  // list with no word about why. Self-contained on purpose: it reads the store
+  // directly rather than leaning on values worked out further down this render.
+  const [testNote, setTestNote] = useState(null);
+  useEffect(() => {
+    setTestNote(null);
+    if (!requestedTestId) return;
+    const which = courseTestOf(requestedTestId);
+    if (!which) return;
+    setCourseId(which.course);
+    setQuarter(which.quarter);
+    const st = useAppStore.getState();
+    const byTest = st.attemptsByTest();
+    const list = byTest[requestedTestId] || [];
+    const quarterKey = `${which.course}-q${which.quarter}`;
+    const ready = which.week
+      ? weekTestReady(which.week, Object.keys(st.lessonReads || {}))
+      : quarterTestReady(quarterKey, byTest);
+    if (!ready.ready) {
+      setTestNote(ready.reason || 'This test is not open yet. The lessons for it come first.');
+      return;
+    }
+    const gate = testGate({
+      attemptsForTest: list,
+      allAttempts: st.attempts,
+      lessonReads: st.lessonReads,
+      todayKey: dayKeyOf(),
+      titleOf: (id) => lessonById(id)?.title || id
+    });
+    if (!gate.allowed) {
+      setTestNote(gate.reason);
+      return;
+    }
+    const opts = {
+      attempt: list.length + 1,
+      alreadyAsked: list.flatMap((a) => (a.rows || []).map((r) => r.questionId)),
+      answeredToday: st.answeredTodayIds()
+    };
+    setActiveForm(which.week ? buildWeeklyTest(which.week.id, opts) : buildQuarterTest(quarterKey, opts));
+  }, [requestedTestId]);
 
   const course = courseById(courseId) || APP_COURSES[0];
   // Only quarters this course actually has modules registered in. A quarter tab
@@ -274,6 +323,13 @@ export function LessonsView({
           {course.lessons.length} lessons read · {course.minutes} minutes a lesson
         </p>
       </header>
+
+      {testNote && (
+        <div className="mt-4 rounded-petal border-2 border-gold-500/60 bg-gold-300/20 px-4 py-3 text-sm text-ink-900">
+          <span className="block font-700">That test is not ready to start yet.</span>
+          <span className="mt-0.5 block text-xs">{testNote}</span>
+        </div>
+      )}
 
       {/* ---- which course ---- */}
       {APP_COURSES.length > 1 && (

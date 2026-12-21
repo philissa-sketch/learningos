@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 import { RetakeGarden } from '../Rewards/RetakeGarden.jsx';
-import { weekById } from '../../config/assessment.js';
+import { gardenTarget } from '../../lib/gardenTarget.js';
 
 // ---------------------------------------------------------------------------
 // FRIDAY.
@@ -59,17 +59,21 @@ export function CatchUpView({ onNavigate }) {
   const firstDueByCourse = work.firstOwed || {};
   const [openProject, setOpenProject] = useState(null);
 
+  // Dec 21 2026: a test card goes straight to the work (lib/gardenTarget.js):
+  // the lesson to re-read first, else the test itself.
+  const goTo = (plot) => {
+    const st = useAppStore.getState();
+    const t = gardenTarget(plot, { attemptsByTest: st.attemptsByTest(), lessonReads: st.lessonReads });
+    onNavigate?.(t.view, t.course || null, t.lesson || null, t.test || null);
+  };
+
   // Dec 4 2026: the re-take garden bed. Shown with open work AND when she is
   // caught up — that is when its flowers are worth seeing.
   const garden = (
     <RetakeGarden
       attemptsByTest={useAppStore.getState().attemptsByTest()}
       owedTestIds={(work.tests || []).map((t) => t.testId)}
-      onOpen={(plot) => {
-        const w = weekById(plot.testId);
-        if (w) onNavigate?.('lessons', w.course);
-        else onNavigate?.('readingLesson');
-      }}
+      onOpen={(plot) => goTo(plot)}
     />
   );
 
@@ -240,7 +244,7 @@ export function CatchUpView({ onNavigate }) {
               <button
                 key={t.testId}
                 type="button"
-                onClick={() => onNavigate?.('lessons', t.course)}
+                onClick={() => goTo({ testId: t.testId })}
                 className="flex w-full items-center justify-between gap-3 rounded-petal border border-cream-300 bg-white px-4 py-3 text-left hover:border-lavender-500"
               >
                 <span>
