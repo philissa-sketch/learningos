@@ -167,3 +167,14 @@ export function localDayKey(date = new Date()) {
 export function specialDayBlocks(date = new Date()) {
   return SPECIAL_DAYS[localDayKey(date)] || null;
 }
+
+// Dec 21 2026 (owner): "hide the planner on her today's page until next
+// monday". Until this date (her local day, exclusive) Today shows only the
+// day's blocks: the book report, project, keep-watching and Finish Up cards
+// above them are hidden. Nothing is deleted; they come back on their own.
+export const HIDE_TODAY_CARDS_UNTIL = '2026-12-28';
+
+/** True while Today's extra cards are hidden. */
+export function todayCardsHidden(date = new Date()) {
+  return localDayKey(date) < HIDE_TODAY_CARDS_UNTIL;
+}

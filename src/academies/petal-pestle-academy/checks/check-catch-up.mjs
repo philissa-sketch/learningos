@@ -122,7 +122,7 @@ if (process.argv.includes('--self-test')) {
     {
       name: 'Today never shows the card',
       file: 'components/Schedule/TodayView.jsx',
-      f: (s) => s.replace('{catchUp && (', '{false && (')
+      f: (s) => s.replace('{cardsOn && catchUp && (', '{false && (')
     },
     {
       name: 'Today does not tell the card about the Catch-Up block',
@@ -278,7 +278,7 @@ if (cu.catchUpCard(2)?.big) fails.push('a school day gets the big card, crowding
 if (/grown-up|blocks/i.test(cu.catchUpCard(6)?.text || '')) fails.push('the weekend card talks about blocks or a grown-up, as if something were broken');
 const today = readFileSync(join(root, 'components/Schedule/TodayView.jsx'), 'utf8');
 if (!today.includes("const catchUp = catchUpCard(isoWeekdayOf(new Date()), ordered.some((b) => b.subject === 'catchup'));")) fails.push('Today does not work out the Catch-Up card from the day and its blocks');
-if (!today.includes('{catchUp && (') || !today.includes("onClick={() => onNavigate?.('friday')}")) fails.push('Today does not show the Catch-Up card, or it does not open Catch-Up');
+if (!today.includes('{cardsOn && catchUp && (') || !today.includes("onClick={() => onNavigate?.('friday')}")) fails.push('Today does not show the Catch-Up card, or it does not open Catch-Up');
 if (!today.includes('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (')) fails.push('the "a grown-up can add blocks" note shows on the weekend, when no blocks is normal');
 
 if (fails.length) {
