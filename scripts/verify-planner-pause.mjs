@@ -2,7 +2,7 @@
 // PLANNER PAUSE. Run: node scripts/verify-planner-pause.mjs
 //
 // The parent (Dec 21, 2026): hide Planner items on his Today page and in
-// Morning Meeting until school restarts Jan 4. Only rows from her Planner
+// Morning Meeting until Dec 28. Only rows from her Planner
 // tab are hidden, only inside the window, and her own tab is untouched.
 // ---------------------------------------------------------------------------
 import './lib/academy-under-test.mjs';
@@ -32,11 +32,11 @@ ok(/withoutPausedPlanner\(\[/.test(read('src/components/Dashboard/AcademicCenter
 ok(!/withoutPausedPlanner/.test(read('src/components/Dashboard/ParentDashboard.jsx')), 'her own Planner tab is never filtered');
 
 if (academyUnderTest === 'lamar') {
-  ok(plannerPausedOn('2026-12-21') && plannerPausedOn('2027-01-03'), 'paused Dec 21 through Jan 3');
-  ok(!plannerPausedOn('2026-12-20') && !plannerPausedOn('2027-01-04'), 'not paused before, and back on Jan 4');
+  ok(plannerPausedOn('2026-12-21') && plannerPausedOn('2026-12-27'), 'paused Dec 21 through Dec 27');
+  ok(!plannerPausedOn('2026-12-20') && !plannerPausedOn('2026-12-28'), 'not paused before, and back on Dec 28');
   const mid = withoutPausedPlanner(items, '2026-12-22');
   ok(mid.length === 2 && !mid.some((i) => i.source === 'planner'), 'inside the window only Planner rows go');
-  ok(withoutPausedPlanner(items, '2027-01-04').length === 3, 'after it, everything shows again');
+  ok(withoutPausedPlanner(items, '2026-12-28').length === 3, 'after it, everything shows again');
 } else {
   ok(withoutPausedPlanner(items, '2026-12-22').length === 3, 'a school with no pause hides nothing');
 }
