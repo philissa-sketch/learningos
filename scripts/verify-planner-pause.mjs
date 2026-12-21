@@ -29,6 +29,7 @@ const items = [{ source: 'planner', title: 'p' }, { source: 'academic', title: '
 const mm = read('src/components/Morning/MorningMeeting.jsx');
 ok((mm.match(/withoutPausedPlanner\(buildPlannerItems\(/g) || []).length === 2, 'Morning Meeting filters both of its planner lists');
 ok(/withoutPausedPlanner\(\[/.test(read('src/components/Dashboard/AcademicCenterCard.jsx')), 'the card on his Today page filters its rows');
+ok(/\{!plannerPausedOn\(today\) && \(\s*<div>\s*<p[^>]*>\s*Today\s*<\/p>/.test(read('src/components/Dashboard/MissionControlDashboard.jsx')), 'the daily Today list is hidden while paused');
 ok(!/withoutPausedPlanner/.test(read('src/components/Dashboard/ParentDashboard.jsx')), 'her own Planner tab is never filtered');
 
 if (academyUnderTest === 'lamar') {

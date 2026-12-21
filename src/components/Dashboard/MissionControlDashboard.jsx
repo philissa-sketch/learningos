@@ -17,7 +17,7 @@ import { TodaysRoutineRail } from './TodaysRoutineRail.jsx';
 import { WeekInReviewCard } from './WeekInReviewCard.jsx';
 import { FeedbackFromMomCard } from './FeedbackFromMomCard.jsx';
 import { drillForDate, drillDoneOn } from '../../lib/dailyWriting.js';
-import { gardenForDate, fridayOfSchoolWeek, getSchoolWeekNumber } from '../../lib/plannerFeeds.js';
+import { gardenForDate, fridayOfSchoolWeek, getSchoolWeekNumber, plannerPausedOn } from '../../lib/plannerFeeds.js';
 import { formatShortDate, parseDateStr, toDateStr, addDays } from '../../lib/scheduler.js';
 import { NovaDashboardGreeting } from '../Mentor/NovaDashboardGreeting.jsx';
 import { DailyMissionCard } from './DailyMissionCard.jsx';
@@ -1228,6 +1228,10 @@ export function MissionControlDashboard({
         </div>
       )}
 
+      {/* Dec 21, 2026: the parent asked for this daily list to be hidden for
+          make-up week (until Dec 28), so only the make-up list above shows.
+          migrations.PLANNER_PAUSE; see lib/plannerFeeds.js. */}
+      {!plannerPausedOn(today) && (
       <div>
         <p className="mb-2 font-display text-[11px] uppercase tracking-widest text-ink-500">
           Today
@@ -1906,6 +1910,7 @@ export function MissionControlDashboard({
           Marking a whole unit finished is separate.
         </p>
       </div>
+      )}
 
       {/**
         * PLANNER ITEMS AND BIG ASSIGNMENTS, ON HIS SCREEN (Aug 9, 2026).
