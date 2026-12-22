@@ -23,7 +23,9 @@ const TABS = [
  *
  *   <SelfStudyApp school={school} onSignOut={onSignOut} />
  */
-export function SelfStudyApp({ school, records: store, onSignOut }) {
+// `onEditCourse` (Dec 21, 2026): a school whose course is built in the app
+// passes it, and the header gets an "Edit course" link back to the builder.
+export function SelfStudyApp({ school, records: store, onSignOut, onEditCourse = null }) {
   const { settings } = useMemo(() => settingsFor(school?.settings), [school]);
   const problems = useMemo(() => schoolProblems(school), [school]);
   const [tab, setTab] = useState('path');
@@ -176,6 +178,11 @@ export function SelfStudyApp({ school, records: store, onSignOut }) {
             ))}
           </nav>
           <div className="flex gap-3 text-xs">
+            {onEditCourse && (
+              <button type="button" onClick={onEditCourse} className="text-ink-500 hover:text-ink-100">
+                Edit course
+              </button>
+            )}
             <button type="button" onClick={backup} className="text-ink-500 hover:text-ink-100">
               Back up my records
             </button>
