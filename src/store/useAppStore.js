@@ -137,6 +137,7 @@ import {
   bulkPutReadinessAwards,
   bulkPutFieldTrips,
   purgeFieldTripRows,
+  purgeRewardRows,
   // v34 — the three tables that were missed on v31. See the v34 note in db.js.
   bulkPutReadingLog,
   loadAllDiagnostics,
@@ -170,6 +171,7 @@ import { todayDateStr, toDateStr } from '../lib/scheduler.js';
 import { scheduledMinutesByDate } from '../lib/scheduledMinutes.js';
 import { DEFAULT_REWARDS } from '../lib/rewards.js';
 import { applyTheme } from '../lib/themes.js';
+import { planRewardTombstonePurge, importableRewards } from '../lib/rewardCleanup.js';
 import { generateLearningPack, fieldTripSyncId, planFieldTripDedupe, planUndatedTripRestore, planDeletedTripRecovery, planTripTombstonePurge } from '../lib/fieldTrips.js';
 import { planBookSwap } from '../lib/bookSwap.js';
 import { normalizeBookTitle } from '../lib/academicPortfolio.js';
@@ -5574,6 +5576,23 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       await saveMeta({ rewardsLadderVersion: LADDER_MIGRATION_VERSION, rewardsLadderMigratedAt: now });
     }
 
+    /**
+     * DELETED REWARD COPIES, CLEARED ONCE. (Dec 22, 2026; the parent approved
+     * it.) See lib/rewardCleanup.js for why they piled up. Stamped, so it never
+     * runs again. Like the field-trip clear-out, these are hidden copies with
+     * no work in them, so they skip the recycle bin (it would push out every
+     * real entry); the auto-backup keeps the file from before this ran.
+     */
+    if (!meta?.rewardTombstonesPurged) {
+      const { deleteIds } = planRewardTombstonePurge(rewardsList, rewardRedemptionRows);
+      if (deleteIds.length > 0) {
+        await purgeRewardRows(deleteIds);
+        const gone = new Set(deleteIds);
+        rewardsList = rewardsList.filter((r) => !gone.has(r.id));
+      }
+      await saveMeta({ rewardTombstonesPurged: new Date().toISOString(), rewardTombstonesPurgedCount: deleteIds.length });
+    }
+
     // Seed this school's own field trips (Part 5). The LIST is the school's and
     // lives in its own folder behind the `fieldTrips` slot, read just below —
     // it moved out of src/lib/fieldTrips.js on Sept 20, 2026
@@ -9349,7 +9368,15 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
 
     // --- rewards: her catalog, in both directions. Fallback key is the
     // reward's name, which is what the seeding code has always deduped on.
-    const rewardMerge = mergeBySyncId(state.rewards, importedData.rewards, (r) => (r?.name ? `name:${r.name}` : null));
+    // Only live rows and real deletions come in; a deleted copy of a row this
+    // computer doesn't have would be added again on every import (see
+    // lib/rewardCleanup.js).
+    const rewardKey = (r) => r?.syncId || (r?.name ? `name:${r.name}` : null);
+    const rewardMerge = mergeBySyncId(
+      state.rewards,
+      importableRewards(state.rewards, importedData.rewards, rewardKey),
+      (r) => (r?.name ? `name:${r.name}` : null)
+    );
 
     // --- rewardRedemptions: his requests and her decisions.
     //
