@@ -540,8 +540,12 @@ console.log('\n--- 9. the week and the month, so nothing arrives as a surprise -
     'every hard-coded total in this file has eventually been wrong');
   const checkCount = (code.match(/const stepChecks = \[([\s\S]*?)\];/) || [, ''])[1]
     .split(',').filter((x) => x.trim()).length;
-  ok(`...counting ${checkCount} of the ${stepNumbers.length} steps, all but the optional one`,
-    checkCount === stepNumbers.length - 1,
+  // Dec 21, 2026: a school's question day adds one step (the map and money
+  // question), so the last step's number is conditional and the literal list
+  // above stops one short. Count every rendered <Step> on the fullest day.
+  const renderedSteps = (src.match(/<Step n=/g) || []).length;
+  ok(`...counting ${checkCount} of the ${renderedSteps} steps, all but the optional one`,
+    checkCount === renderedSteps - 1,
     'the question step is optional; every other step must be counted');
 
   ok('the next 7 days are listed', /Next 7 days/.test(src) && /soon\.map/.test(code));
