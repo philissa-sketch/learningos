@@ -42,6 +42,7 @@ import { currentSkill as grammarCurrentSkill, sittingOn as grammarSittingOn } fr
 import { projectPools } from '../../content/slots/projects.js';
 import { workoutForDate } from '../../content/slots/pe.js';
 import { getWeekNumber } from '../../lib/scheduler.js';
+import { passMarkLabel } from '../../engine/learnerPacing.js';
 
 const { GUITAR_DAILY_MINUTES = 0, getCurrentGuitarSkill = () => null } = optionalContent(academyContent(), 'electives');
 // Dec 21, 2026: a school's daily grammar drill and its one-line row tips.
@@ -785,7 +786,7 @@ export function MissionControlDashboard({
       const best = Math.round((own.bestAccuracy || 0) * 100);
       const tries = own.attempts || 1;
       return {
-        note: `Tried ${tries === 1 ? 'once' : tries + ' times'} · best ${best}% · 90% masters it`,
+        note: `Tried ${tries === 1 ? 'once' : tries + ' times'} · best ${best}% · ${passMarkLabel()} masters it`,
         tone: 'partial',
         action: 'Try again'
       };

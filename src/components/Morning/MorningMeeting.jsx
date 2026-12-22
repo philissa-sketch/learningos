@@ -12,6 +12,7 @@ import { NON_INSTRUCTIONAL_BLOCKS, blockMinutes } from '../../lib/scheduledMinut
 import { academyContent } from '../../content/academyContent.js';
 import { optionalContent } from '../../content/slots/optional.js';
 import { questionAnswer, questionForDate } from '../../lib/morningQuestion.js';
+import { passMarkLabel } from '../../engine/learnerPacing.js';
 
 const { allLessons = [] } = academyContent().lessons;
 const { writingPrompts = [] } = academyContent().writing;
@@ -640,7 +641,7 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
                   </li>
                 ))}
               </ul>
-              <p className="mt-1.5 text-xs text-ink-500">90% masters a lesson.</p>
+              <p className="mt-1.5 text-xs text-ink-500">{passMarkLabel()} masters a lesson.</p>
             </div>
           )}
 

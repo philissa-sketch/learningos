@@ -4,6 +4,10 @@
 // without touching rendering code.
 // ---------------------------------------------------------------------------
 
+import { activePacing } from './learnerPacing.js';
+
+// The DEFAULT pass mark. The running school's own is activePacing() — set
+// from the learner profile's Pacing section (engine/learnerPacing.js).
 export const MASTERY_THRESHOLD = 0.9; // 90%+ correct on a lesson = mastered
 
 /**
@@ -27,7 +31,8 @@ export const MOVE_ON_ACCURACY = 0.8;
 export function isMovedOn(progress, lesson = null) {
   if (!progress || progress.mastered) return false;
   if (lesson?.isQuarterlyExam) return false;
-  return (progress.attempts || 0) >= MOVE_ON_ATTEMPTS && (progress.bestAccuracy || 0) >= MOVE_ON_ACCURACY;
+  const pacing = activePacing();
+  return (progress.attempts || 0) >= pacing.moveOnAttempts && (progress.bestAccuracy || 0) >= pacing.moveOnAccuracy;
 }
 
 /** Mastered, or moved on: either way the next lesson is open. */
@@ -156,7 +161,7 @@ export function scoreLessonAttempt(lesson, answersById) {
   const gradedTotal = lesson.questions.filter(isAutoGradable).length;
   const awaitingParentGrade = lesson.questions.length - gradedTotal;
   const accuracy = gradedTotal > 0 ? correctCount / gradedTotal : 0;
-  const mastered = accuracy >= MASTERY_THRESHOLD;
+  const mastered = accuracy >= activePacing().masteryThreshold;
   /**
    * THE MASTERY BONUS IS PAID ONCE PER LESSON. (Fixed Aug 13, 2026.)
    *

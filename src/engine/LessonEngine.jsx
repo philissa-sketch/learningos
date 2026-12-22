@@ -3,6 +3,7 @@ import { guardianWord } from '../lib/schoolWords.js';
 import { useAppStore } from '../store/useAppStore.js';
 import { useOwnWords } from '../components/Writing/useOwnWords.js';
 import { checkReflection, REFLECTION_MIN_WORDS } from '../lib/reflectionStandard.js';
+import { activePacing } from './learnerPacing.js';
 import { isAnswerCorrect, scoreLessonAttempt, getWrongAnswerFeedback, isAutoGradable, needsReteach } from './lessonScoring.js';
 import { ReteachPanel } from '../components/Lesson/ReteachPanel.jsx';
 import { hashSeed, shuffleQuestionChoices, shuffleQuestionSet } from './shuffleChoices.js';
@@ -243,7 +244,7 @@ export function LessonEngine({ lesson, onExit, onOpenView }) {
   );
   const isLastQuestion = questionIndex === testQuestions.length - 1;
   const activePracticeTarget = hasBeats ? beatPracticeTarget : legacyPracticeTarget;
-  const PRACTICE_MASTERY_THRESHOLD = 0.8;
+  const PRACTICE_MASTERY_THRESHOLD = activePacing().practiceThreshold; // 0.8 unless the profile's Pacing says otherwise
   const PRACTICE_MAX_ROUNDS = activePracticeTarget * 2; // humane cap — never traps the student indefinitely
 
   // ---- Practice submit (shared by beat-practice and legacy practice) ----

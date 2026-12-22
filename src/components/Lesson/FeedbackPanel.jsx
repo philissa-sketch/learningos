@@ -4,6 +4,7 @@ import { getMasteryMessage, getReviewMessage, getEnrichmentSuggestion } from '..
 import { playMastery } from '../../lib/sfx.js';
 import { academyContent } from '../../content/academyContent.js';
 import { allProjects } from '../../content/slots/projects.js';
+import { passMarkLabel } from '../../engine/learnerPacing.js';
 
 
 /**
@@ -82,7 +83,7 @@ export function FeedbackPanel({ attemptResult, lesson, onDone, onExitCheck, onOp
             : 'border-signal-amber/40 bg-signal-amber/10 text-signal-amber')
         }
       >
-        {attemptResult.mastered ? 'Mission Mastered' : 'Try again to master this mission (90%+ needed)'}
+        {attemptResult.mastered ? 'Mission Mastered' : `Try again to master this mission (${passMarkLabel()}+ needed)`}
       </div>
 
       {onExitCheck ? (

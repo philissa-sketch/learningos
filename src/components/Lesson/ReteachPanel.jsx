@@ -1,6 +1,7 @@
 import { NovaMessage } from '../Mentor/NovaMessage.jsx';
 import { GlossaryText } from '../Mentor/GlossaryText.jsx';
 import { STRUGGLE_ACCURACY } from '../../engine/lessonScoring.js';
+import { activePacing, passMarkLabel } from '../../engine/learnerPacing.js';
 
 /**
  * RETEACH BEFORE A RETRY. (Dec 20, 2026.)
@@ -43,8 +44,11 @@ export function ReteachPanel({ lesson, progress, onReady, onExit }) {
       <NovaMessage label="Before you try again" tone="brief">
         <p className="font-display text-sm font-700 text-signal-amber">Let's go over it again first</p>
         <p className="mt-2">
-          Last time you scored {last}% (best {best}%). Read this once before you try again. {bar}% or better on two
-          tries moves you on, and 90% masters it.
+          Last time you scored {last}% (best {best}%). Read this once before you try again.{' '}
+          {Number.isFinite(activePacing().moveOnAttempts)
+            ? `${bar}% or better on ${activePacing().moveOnAttempts === 2 ? 'two' : 'three'} tries moves you on, and `
+            : ''}
+          {passMarkLabel()} masters it.
         </p>
       </NovaMessage>
 

@@ -172,6 +172,7 @@ import { scheduledMinutesByDate } from '../lib/scheduledMinutes.js';
 import { DEFAULT_REWARDS } from '../lib/rewards.js';
 import { applyTheme } from '../lib/themes.js';
 import { planRewardTombstonePurge, importableRewards } from '../lib/rewardCleanup.js';
+import { pacingFromProfile, setActivePacing } from '../engine/learnerPacing.js';
 import { generateLearningPack, fieldTripSyncId, planFieldTripDedupe, planUndatedTripRestore, planDeletedTripRecovery, planTripTombstonePurge } from '../lib/fieldTrips.js';
 import { planBookSwap } from '../lib/bookSwap.js';
 import { normalizeBookTitle } from '../lib/academicPortfolio.js';
@@ -15567,6 +15568,17 @@ export function khanStrandFor(subject, row) {
   if (subject !== 'reading') return null;
   return khanGrammarUnitByUrl(row?.khanAcademyUrl) ? 'language-arts' : 'reading';
 }
+
+/**
+ * The running school's pacing follows its learner profile (Pacing section):
+ * on load, on a save, and when an import brings the other computer's answers.
+ * engine/learnerPacing.js holds the rules; an unanswered section keeps the
+ * defaults, so nothing changes until a parent chooses otherwise.
+ */
+setActivePacing(pacingFromProfile(useAppStore.getState().learnerProfile));
+useAppStore.subscribe((state, prev) => {
+  if (state.learnerProfile !== prev.learnerProfile) setActivePacing(pacingFromProfile(state.learnerProfile));
+});
 
 /**
  * A SUBJECT AVERAGE, AS A LETTER — ON THE SAME SCALE AS EVERYTHING ELSE.
