@@ -46,6 +46,7 @@ import { CATEGORY_LABELS, exerciseLibrary } from './data/pe/exerciseLibrary.js';
 import { nutritionChallenges, nutritionTopics, recipeLibrary, shoppingListCategories } from './data/pe/nutritionContent.js';
 import { WEEKLY_PLAN, WORKOUT_NOTES } from './data/pe/weeklyWorkoutPlan.js';
 import { templates } from './data/practice/problemTemplates.js';
+import { WEEKLY_PRACTICE } from './data/practice/weeklyPractice.js';
 import { aerospaceProjects } from './data/aerospace/aerospaceProjects.js';
 import { roboticsProjects } from './data/robotics/roboticsProjects.js';
 import { scienceExperiments } from './data/science/scienceExperiments.js';
@@ -96,7 +97,7 @@ export const nav = { navGroups, navParentTab, navSchoolName, navSchoolTagline };
 
 export const pe = { CATEGORY_LABELS, EXERCISE_DEMO_VIDEOS, WEEKLY_PLAN, WORKOUT_NOTES, exerciseLibrary, nutritionChallenges, nutritionTopics, recipeLibrary, shoppingListCategories };
 
-export const practice = { templates };
+export const practice = { WEEKLY_PRACTICE, templates };
 
 export const projects = { aerospaceProjects, roboticsProjects, scienceExperiments, technologyProjects };
 

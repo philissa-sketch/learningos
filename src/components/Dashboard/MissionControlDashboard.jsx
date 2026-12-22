@@ -47,6 +47,8 @@ const { GUITAR_DAILY_MINUTES = 0, getCurrentGuitarSkill = () => null } = optiona
 // Dec 21, 2026: a school's daily grammar drill and its one-line row tips.
 const { GRAMMAR_DRILL = null } = optionalContent(academyContent(), 'writing');
 const { KHAN_ROW_TIPS = {} } = optionalContent(academyContent(), 'khanSequences');
+// Dec 22, 2026: a school's short practice sets on set weekdays (e.g. line plots).
+const { WEEKLY_PRACTICE = [] } = optionalContent(academyContent(), 'practice');
 const { leadStatus = () => null } = academyContent().academicCenter;
 const { allLessons = [] } = academyContent().lessons;
 // Read at call time, not at import: these look the answer up in the school
@@ -1367,6 +1369,33 @@ export function MissionControlDashboard({
               />
             );
           })()}
+
+          {/**
+            * WEEKLY PRACTICE SETS (Dec 22, 2026). A school's short set on its
+            * weekdays, at the subject's block, until it has been passed
+            * `passTimes` times. Sets are saved in grammarLog by kind.
+            */}
+          {WEEKLY_PRACTICE.map((p) => {
+            const day = new Date(today + 'T12:00:00').getDay();
+            if (!(p.days || []).includes(day) || today < (p.startDate || '')) return null;
+            const sets = (grammarLog || []).filter((r) => r.kind === p.kind);
+            if (sets.filter((r) => r.correct >= p.passScore).length >= (p.passTimes || 1)) return null;
+            const doneToday = sets.some((r) => r.date === today);
+            const blockId = BLOCK_FOR_SUBJECT[p.subject];
+            return (
+              <TodayRow
+                key={'practice-' + p.id}
+                subject={p.subject}
+                blockId={blockId}
+                when={whenFor(blockId)}
+                title={p.title}
+                detail={doneToday ? 'Done today' : p.detail}
+                kind={doneToday ? 'done' : 'mission'}
+                onAction={() => onOpenView(p.view)}
+                actionLabel={doneToday ? 'Open' : 'Start'}
+              />
+            );
+          })}
 
           {/* One row per Khan SUBJECT, not per unit — the old screen gave every
               subject its own nested card, which is where five "Today's Lesson"

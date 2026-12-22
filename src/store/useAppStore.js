@@ -7339,7 +7339,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    */
   async saveGrammarSitting({ skillId, results, pastesBlocked = 0 }) {
     const date = todayStr();
-    const already = (get().grammarLog || []).some((r) => r.date === date);
+    const already = (get().grammarLog || []).some((r) => r.date === date && r.kind === 'sitting');
     const row = sittingRow({ date, skillId, results, pastesBlocked });
     const id = await saveGrammarLogEntry(row);
     const state = get();
@@ -7356,6 +7356,42 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     set({ grammarLog, xp, currentRank });
     await saveMeta({ xp, streak: state.streak, lastActiveDate: state.lastActiveDate });
     return { id, ...row, xpEarned: GRAMMAR_DRILL_XP };
+  },
+
+  /**
+   * One line-plot practice set (lib/linePlot.js, Dec 22, 2026). Kept in the
+   * grammarLog table under kind 'line-plot': same dated, append-only shape,
+   * so it travels in his file with no new table. Grammar reads only kind
+   * 'sitting'. 10 XP the first set of a day.
+   */
+  async saveLinePlotSet({ dataset, values, results }) {
+    const date = todayStr();
+    const state = get();
+    const already = (state.grammarLog || []).some((r) => r.date === date && r.kind === 'line-plot');
+    const clean = (results || []).map((r) => ({ itemId: r.itemId, typed: String(r.typed ?? ''), correct: Boolean(r.correct) }));
+    const row = {
+      date,
+      kind: 'line-plot',
+      skillId: dataset,
+      values: [...(values || [])],
+      results: clean,
+      correct: clean.filter((r) => r.correct).length,
+      total: clean.length,
+      createdAt: new Date().toISOString()
+    };
+    const id = await saveGrammarLogEntry(row);
+    const grammarLog = [...(state.grammarLog || []), { id, ...row }].sort((a, b) =>
+      (a.createdAt || '').localeCompare(b.createdAt || '')
+    );
+    if (already) {
+      set({ grammarLog });
+      return { id, ...row, xpEarned: 0 };
+    }
+    const xp = state.xp + 10;
+    const currentRank = getCurrentRank(xp, totalMasteredCount(state));
+    set({ grammarLog, xp, currentRank });
+    await saveMeta({ xp, streak: state.streak, lastActiveDate: state.lastActiveDate });
+    return { id, ...row, xpEarned: 10 };
   },
 
   async _logTyping({ kind, passageId = null, lessonId = null, wpm = null, accuracy = null }) {
