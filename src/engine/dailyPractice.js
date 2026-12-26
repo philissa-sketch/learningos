@@ -1,5 +1,6 @@
 import { getTemplatesUpToTier } from './problemTemplates.js';
 import { choice } from './mathHelpers.js';
+import { activePacing } from './learnerPacing.js';
 import { todayDateStr, toDateStr, parseDateStr } from '../lib/scheduler.js';
 
 export function todayStr() {
@@ -31,7 +32,7 @@ const REVIEW_MAX_INTERVAL_DAYS = 60;
  * Zustand, and reusable by any future subject's practice content without
  * new per-subject code — it works off `template.id` alone.
  */
-export function nextReviewScheduleEntry(prior, correct, today = todayStr()) {
+export function nextReviewScheduleEntry(prior, correct, today = todayStr(), spacing = activePacing().reviewSpacing) {
   if (!correct) {
     return { intervalDays: 1, nextDueDate: addDays(today, 1), lastResult: 'miss', lastReviewedDate: today };
   }
@@ -42,10 +43,16 @@ export function nextReviewScheduleEntry(prior, correct, today = todayStr()) {
   else if (priorInterval < 3) nextInterval = 3;
   else if (priorInterval < 7) nextInterval = 7;
   else nextInterval = Math.min(priorInterval * 2, REVIEW_MAX_INTERVAL_DAYS);
+  // The profile's Pacing can bring review closer or push it further apart.
+  // intervalDays stays the ladder step (so the ladder still climbs); only the
+  // wait until it is due is stretched. A miss is always back tomorrow.
+  const waitDays = spacing === 1
+    ? nextInterval
+    : Math.max(1, Math.min(REVIEW_MAX_INTERVAL_DAYS, Math.round(nextInterval * spacing)));
 
   return {
     intervalDays: nextInterval,
-    nextDueDate: addDays(today, nextInterval),
+    nextDueDate: addDays(today, waitDays),
     lastResult: 'correct',
     lastReviewedDate: today
   };

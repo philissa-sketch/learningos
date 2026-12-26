@@ -137,6 +137,7 @@ import {
   bulkPutReadinessAwards,
   bulkPutFieldTrips,
   purgeFieldTripRows,
+  purgeRewardRows,
   // v34 — the three tables that were missed on v31. See the v34 note in db.js.
   bulkPutReadingLog,
   loadAllDiagnostics,
@@ -170,6 +171,8 @@ import { todayDateStr, toDateStr } from '../lib/scheduler.js';
 import { scheduledMinutesByDate } from '../lib/scheduledMinutes.js';
 import { DEFAULT_REWARDS } from '../lib/rewards.js';
 import { applyTheme } from '../lib/themes.js';
+import { planRewardTombstonePurge, importableRewards } from '../lib/rewardCleanup.js';
+import { pacingFromProfile, setActivePacing } from '../engine/learnerPacing.js';
 import { generateLearningPack, fieldTripSyncId, planFieldTripDedupe, planUndatedTripRestore, planDeletedTripRecovery, planTripTombstonePurge } from '../lib/fieldTrips.js';
 import { planBookSwap } from '../lib/bookSwap.js';
 import { normalizeBookTitle } from '../lib/academicPortfolio.js';
@@ -5574,6 +5577,23 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       await saveMeta({ rewardsLadderVersion: LADDER_MIGRATION_VERSION, rewardsLadderMigratedAt: now });
     }
 
+    /**
+     * DELETED REWARD COPIES, CLEARED ONCE. (Dec 22, 2026; the parent approved
+     * it.) See lib/rewardCleanup.js for why they piled up. Stamped, so it never
+     * runs again. Like the field-trip clear-out, these are hidden copies with
+     * no work in them, so they skip the recycle bin (it would push out every
+     * real entry); the auto-backup keeps the file from before this ran.
+     */
+    if (!meta?.rewardTombstonesPurged) {
+      const { deleteIds } = planRewardTombstonePurge(rewardsList, rewardRedemptionRows);
+      if (deleteIds.length > 0) {
+        await purgeRewardRows(deleteIds);
+        const gone = new Set(deleteIds);
+        rewardsList = rewardsList.filter((r) => !gone.has(r.id));
+      }
+      await saveMeta({ rewardTombstonesPurged: new Date().toISOString(), rewardTombstonesPurgedCount: deleteIds.length });
+    }
+
     // Seed this school's own field trips (Part 5). The LIST is the school's and
     // lives in its own folder behind the `fieldTrips` slot, read just below —
     // it moved out of src/lib/fieldTrips.js on Sept 20, 2026
@@ -7339,7 +7359,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
    */
   async saveGrammarSitting({ skillId, results, pastesBlocked = 0 }) {
     const date = todayStr();
-    const already = (get().grammarLog || []).some((r) => r.date === date);
+    const already = (get().grammarLog || []).some((r) => r.date === date && r.kind === 'sitting');
     const row = sittingRow({ date, skillId, results, pastesBlocked });
     const id = await saveGrammarLogEntry(row);
     const state = get();
@@ -7356,6 +7376,42 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     set({ grammarLog, xp, currentRank });
     await saveMeta({ xp, streak: state.streak, lastActiveDate: state.lastActiveDate });
     return { id, ...row, xpEarned: GRAMMAR_DRILL_XP };
+  },
+
+  /**
+   * One line-plot practice set (lib/linePlot.js, Dec 22, 2026). Kept in the
+   * grammarLog table under kind 'line-plot': same dated, append-only shape,
+   * so it travels in his file with no new table. Grammar reads only kind
+   * 'sitting'. 10 XP the first set of a day.
+   */
+  async saveLinePlotSet({ dataset, values, results }) {
+    const date = todayStr();
+    const state = get();
+    const already = (state.grammarLog || []).some((r) => r.date === date && r.kind === 'line-plot');
+    const clean = (results || []).map((r) => ({ itemId: r.itemId, typed: String(r.typed ?? ''), correct: Boolean(r.correct) }));
+    const row = {
+      date,
+      kind: 'line-plot',
+      skillId: dataset,
+      values: [...(values || [])],
+      results: clean,
+      correct: clean.filter((r) => r.correct).length,
+      total: clean.length,
+      createdAt: new Date().toISOString()
+    };
+    const id = await saveGrammarLogEntry(row);
+    const grammarLog = [...(state.grammarLog || []), { id, ...row }].sort((a, b) =>
+      (a.createdAt || '').localeCompare(b.createdAt || '')
+    );
+    if (already) {
+      set({ grammarLog });
+      return { id, ...row, xpEarned: 0 };
+    }
+    const xp = state.xp + 10;
+    const currentRank = getCurrentRank(xp, totalMasteredCount(state));
+    set({ grammarLog, xp, currentRank });
+    await saveMeta({ xp, streak: state.streak, lastActiveDate: state.lastActiveDate });
+    return { id, ...row, xpEarned: 10 };
   },
 
   async _logTyping({ kind, passageId = null, lessonId = null, wpm = null, accuracy = null }) {
@@ -9313,7 +9369,15 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
 
     // --- rewards: her catalog, in both directions. Fallback key is the
     // reward's name, which is what the seeding code has always deduped on.
-    const rewardMerge = mergeBySyncId(state.rewards, importedData.rewards, (r) => (r?.name ? `name:${r.name}` : null));
+    // Only live rows and real deletions come in; a deleted copy of a row this
+    // computer doesn't have would be added again on every import (see
+    // lib/rewardCleanup.js).
+    const rewardKey = (r) => r?.syncId || (r?.name ? `name:${r.name}` : null);
+    const rewardMerge = mergeBySyncId(
+      state.rewards,
+      importableRewards(state.rewards, importedData.rewards, rewardKey),
+      (r) => (r?.name ? `name:${r.name}` : null)
+    );
 
     // --- rewardRedemptions: his requests and her decisions.
     //
@@ -15504,6 +15568,17 @@ export function khanStrandFor(subject, row) {
   if (subject !== 'reading') return null;
   return khanGrammarUnitByUrl(row?.khanAcademyUrl) ? 'language-arts' : 'reading';
 }
+
+/**
+ * The running school's pacing follows its learner profile (Pacing section):
+ * on load, on a save, and when an import brings the other computer's answers.
+ * engine/learnerPacing.js holds the rules; an unanswered section keeps the
+ * defaults, so nothing changes until a parent chooses otherwise.
+ */
+setActivePacing(pacingFromProfile(useAppStore.getState().learnerProfile));
+useAppStore.subscribe((state, prev) => {
+  if (state.learnerProfile !== prev.learnerProfile) setActivePacing(pacingFromProfile(state.learnerProfile));
+});
 
 /**
  * A SUBJECT AVERAGE, AS A LETTER — ON THE SAME SCALE AS EVERYTHING ELSE.

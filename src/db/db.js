@@ -856,6 +856,12 @@ export async function deleteRewardRecord(id) {
   const deletedAt = new Date().toISOString();
   return db.rewards.put({ ...existing, deletedAt, updatedAt: deletedAt, active: false, id });
 }
+/** Hard delete, used once: the approved clear-out of deleted copies (lib/rewardCleanup.js). */
+export async function purgeRewardRows(ids) {
+  if (!ids || !ids.length) return 0;
+  await db.rewards.bulkDelete(ids);
+  return ids.length;
+}
 /** Merge-time writer: upsert whole rows that arrived from the other computer. */
 export async function bulkPutRewards(rows) {
   if (!rows || !rows.length) return null;

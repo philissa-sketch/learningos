@@ -657,7 +657,7 @@ console.log('\n--- 10. he can see that he is getting better, not just what he ow
   ok('lessons he attempted and did not clear are named, with the number',
     /!p\.mastered && \(p\.attempts \|\| 0\) > 0/.test(code)
       && /Math\.round\(\(p\.bestAccuracy \|\| 0\) \* 100\)/.test(code)
-      && /90% masters a lesson/.test(src),
+      && /\{passMarkLabel\(\)\} masters a lesson/.test(src),
     '"you got 80%" is a reason to go back; "try again" is not');
 
   ok('the button opens the real progress screen',

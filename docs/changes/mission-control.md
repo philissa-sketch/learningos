@@ -6,6 +6,13 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 | Date | What changed | Why | Touches saved work? |
 |---|---|---|---|
 
+## 2026-12-22 — Line Plot Lab (audit fix 6)
+- New "Line Plots" tab (Practice). It draws a line plot of his own last 12 weeks (workouts per week, or garden entries per week) and asks 5 number questions (how many weeks, most common, range, at least N, total), checked against the drawn counts.
+- A Today row at the math block on Fridays from Jan 8 until he has scored 4 of 5 or better twice. 10 XP for the first set of a day.
+- Saved in the grammarLog table as kind 'line-plot', so it travels in his file; the grammar drill ignores those rows.
+- Saved work: nothing existing changed.
+- Check: scripts/verify-line-plot.mjs.
+
 ## 2026-12-21 — Daily grammar drill, map & money question, math reminder (parent chose "Build both")
 - New Grammar tab (Practice) and a "Grammar drill" row on Today from Dec 28, in the first 10 minutes of Language Arts. 12 skills at 4th–5th grade level (capitals, agreement, irregular past, perfect tenses, pronouns, sound-alike words, apostrophes, commas, quotation marks, comparing, double negatives, prefix spelling), 12 sentences each. He retypes 6 sentences a day with the mistake fixed; capitals and punctuation count; pasting is off. Missed sentences come back first the next day. A skill passes after 2 days at 5 of 6; after the last skill it keeps going as mixed review. 10 XP for the first sitting of a day.
 - Sittings are saved in a new table (db v39 `grammarLog`) that travels in his file and merges on import like typing.

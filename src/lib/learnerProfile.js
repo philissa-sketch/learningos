@@ -187,6 +187,46 @@ export const PROFILE_SECTIONS = Object.freeze([
     ])
   }),
   Object.freeze({
+    id: 'pacing',
+    label: 'Pacing',
+    blurb: 'How strict passing is and how often old work comes back. Leave any of these unanswered to keep the default.',
+    questions: Object.freeze([
+      Object.freeze({
+        id: 'passMark',
+        type: 'choice',
+        label: 'What score masters a lesson?',
+        options: Object.freeze(['80%', '85%', '90% (default)', '95%'])
+      }),
+      Object.freeze({
+        id: 'practiceBar',
+        type: 'choice',
+        label: 'What score on practice inside a lesson opens the next step?',
+        options: Object.freeze(['70%', '80% (default)', '90%'])
+      }),
+      Object.freeze({
+        id: 'moveOn',
+        type: 'choice',
+        label: 'When may they move on from a lesson they have not mastered yet?',
+        hint: 'Missed questions go into daily Review either way.',
+        options: Object.freeze([
+          'After 2 tries at 80% or better (default)',
+          'After 3 tries at 80% or better',
+          'Never: they must reach the pass mark'
+        ])
+      }),
+      Object.freeze({
+        id: 'reviewSpacing',
+        type: 'choice',
+        label: 'How often should review bring back what they got right?',
+        options: Object.freeze([
+          'Closer together (more review)',
+          'Standard (default)',
+          'Further apart (less review)'
+        ])
+      })
+    ])
+  }),
+  Object.freeze({
     id: 'priorities',
     label: 'What matters most to you',
     blurb: 'Yours, not theirs. This is the one that settles trade-offs.',

@@ -33,5 +33,9 @@ export const views = {
   // Dec 21, 2026: the daily grammar drill (data/writing/grammarDrill.js).
   grammar: {
     load: () => import('./screens/Grammar/GrammarHome.jsx').then((m) => ({ default: m.GrammarHome }))
+  },
+  // Dec 22, 2026: line plots from his own workout and garden weeks (audit fix 6).
+  lineplots: {
+    load: () => import('./screens/Practice/LinePlotLab.jsx').then((m) => ({ default: m.LinePlotLab }))
   }
 };

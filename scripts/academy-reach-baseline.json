@@ -17,7 +17,9 @@
     "academic",
     "parent",
     "garden",
-    "guitar"
+    "guitar",
+    "grammar",
+    "lineplots"
    ]
   },
   "petal-pestle-academy": {
@@ -32,6 +34,12 @@
     "study"
    ],
    "_changed": "2026-12-16: added. A school built on the self-study kit (src/kits/self-study/). Its one screen, study, is the kit; it shows none of the shared tabs and none of the shared Parent Dashboard."
+  },
+  "build-a-course": {
+   "tabs": [
+    "study"
+   ],
+   "_changed": "2026-12-21: added. A self-study kit school whose course is written in the app with the course builder. Its one screen, study, is the builder and then the kit."
   }
  }
 }

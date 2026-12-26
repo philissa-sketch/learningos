@@ -51,6 +51,8 @@ export const navGroups = [
       { id: 'journal', label: 'Writing Journal' },
       // Dec 21, 2026: ten minutes a day at the level the placement found.
       { id: 'grammar', label: 'Grammar' },
+      // Dec 22, 2026: audit fix 6, line plots from his own records.
+      { id: 'lineplots', label: 'Line Plots' },
       { id: 'typing', label: 'Typing' },
       // Games came off the menu Dec 20, 2026 (cleanup audit: never opened).
       // The screen is still in the app; put this line back to show it again.

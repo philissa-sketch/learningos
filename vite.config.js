@@ -34,6 +34,11 @@ const BUILD_STAMP = new Intl.DateTimeFormat('en-CA', {
 // Mission Control Homeschool Academy — Vite config
 // Kept intentionally plain. No aliasing tricks, no env-specific branches,
 // so this behaves identically on any machine that runs `npm install`.
+// Data folders big enough (hundreds of KB and up) to be worth a file each.
+const BIG_DATA_FOLDERS = new Set(['lessons', 'practice', 'assessments', 'reading', 'exams', 'writing']);
+
+const SHARED_BY_DATA = ['/src/content/', '/src/engine/mathHelpers.js', '/src/engine/problemTemplates.js', '/src/lib/gradeScale.js'];
+
 export default defineConfig({
   plugins: [react()],
 
@@ -108,5 +113,41 @@ export default defineConfig({
   // are never imported.
   optimizeDeps: {
     entries: ['index.html', 'src/**/*.{js,jsx}']
+  },
+
+  /**
+   * ---- SCHOOL CONTENT IS CUT INTO STEADY PIECES (Dec 22, 2026) ----
+   *
+   * Each school's content used to arrive as ONE file of several megabytes.
+   * Its name carries a hash of everything inside it, so changing one date in
+   * one migration renamed the whole file and every computer downloaded all of
+   * it again on the next visit, lessons and question banks included.
+   *
+   * The lessons and question banks are the bulk of it and change rarely. So
+   * each big data folder of a school gets its own file: a deploy that touches
+   * a migration or a schedule now re-downloads only the small piece that
+   * changed, and the browser keeps the lessons from last time. Small folders
+   * stay in the school's main content file: grouping them pulled shared app
+   * code in with them and made every school download that group at start.
+   *
+   * The rule is by path only, so it covers any school added later.
+   */
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const path = id.replace(/\\/g, '/');
+          // Shared code that a data folder reads (the content helpers, the
+          // practice generators) gets a file of its own. Left alone, the
+          // bundler folds it into the first data file that imports it, and
+          // then every school has to download that data file at start.
+          if (SHARED_BY_DATA.some((p) => path.includes(p))) return 'school-shared';
+          const m = path.match(/\/src\/academies\/([^/]+)\/data\/([^/]+)\//);
+          if (!m) return undefined;
+          const [, school, folder] = m;
+          return BIG_DATA_FOLDERS.has(folder) ? `${school}-${folder}` : undefined;
+        }
+      }
+    }
   }
 });
