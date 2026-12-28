@@ -50,7 +50,8 @@ export const lesson = {
     { label: 'Instructions for Form 3115', url: 'https://www.irs.gov/instructions/i3115' },
     { label: 'Pub 15-A, Employer\'s Supplemental Tax Guide', url: 'https://www.irs.gov/publications/p15a' },
     { label: 'Form 8300 and reporting cash payments over $10,000', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/form-8300-and-reporting-cash-payments-of-over-10000' },
-    { label: 'Instructions for Form 5472', url: 'https://www.irs.gov/instructions/i5472' }
+    { label: 'Instructions for Form 5472', url: 'https://www.irs.gov/instructions/i5472' },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 2: accounting periods and methods", url: "https://www.youtube.com/watch?v=zBQt85hosGo" }
   ],
   practice: [
     {
@@ -95,6 +96,19 @@ export const lesson = {
         { text: 'Hours worked, pay rate, and whether a 1099 was issued', feedback: 'Issuing a 1099 does not decide status; control does.' },
         { text: 'The written contract alone', feedback: 'A contract label is only one relationship factor.' },
         { text: 'Whether the worker has an EIN', feedback: 'Having an EIN does not make someone a contractor.' }
+      ]
+    },
+    {
+      type: 'written',
+      id: "ea2-records-advising-hands-on",
+      prompt: "Hands-on: prepare one quarter of payroll filings for a small employer.",
+      scenario: "Made-up client: a small remodeling company, monthly depositor. Q2 2026 (April to June): gross wages $45,000; federal income tax withheld $5,400; all wages subject to Social Security and Medicare. Two employees, each past $7,000 of wages by May. Find: (1) Form 941 lines 2, 3, 5a, 5c and total tax (line 12). (2) when each month's deposit is due. (3) the FUTA for the year on these two employees (no credit-reduction state, state tax paid on time). (4) when Form 941 for Q2 is due.",
+      modelAnswer: "(1) Line 2: $45,000 wages. Line 3: $5,400 withheld. Line 5a: $45,000 x 12.4% = $5,580. Line 5c: $45,000 x 2.9% = $1,305. Line 12: $5,400 + $5,580 + $1,305 = $12,285.\n(2) Monthly: April tax by May 15, May tax by June 15, June tax by July 15 (next business day if on a weekend).\n(3) FUTA: 0.6% x $7,000 x 2 = $84 for the year (Form 940).\n(4) Form 941 for Q2 is due July 31, 2026 (Aug 10 if all deposits were on time).",
+      keyPoints: [
+        "Social Security 12.4% and Medicare 2.9% on $45,000",
+        "Total tax $12,285",
+        "Monthly deposits due the 15th of the next month",
+        "FUTA $84; Form 941 due July 31"
       ]
     }
   ],
@@ -207,6 +221,133 @@ export const lesson = {
         { text: 'No penalties, because the extension was timely', feedback: 'The extension does not cover payment.' },
         { text: 'A failure-to-file penalty of 5% per month', feedback: 'The return was filed within the extension, so there is no failure-to-file penalty.' },
         { text: 'Interest only, no penalty', feedback: 'Unless at least 90% was paid by the due date, the failure-to-pay penalty applies too.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-records-advising-b1",
+      prompt: "How long must an employer keep employment tax records?",
+      correct: "At least 4 years after the tax is due or paid, whichever is later",
+      explanation: "Pub 15: employment tax records must be kept at least 4 years.",
+      distractors: [
+        { text: "3 years from the date filed", feedback: "That is the general rule for income tax returns." },
+        { text: "7 years", feedback: "7 years applies to bad debt and worthless securities claims." },
+        { text: "Until the business closes", feedback: "4 years is the rule." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b2",
+      prompt: "When is Form 941 for the April to June quarter due?",
+      correct: "July 31",
+      explanation: "Form 941 is due the last day of the month after the quarter ends (April 30, July 31, October 31, January 31). Employers who deposited everything on time get 10 more days.",
+      distractors: [
+        { text: "July 15", feedback: "941 is due at the end of the month." },
+        { text: "June 30", feedback: "That is the last day of the quarter itself." },
+        { text: "August 15", feedback: "Without timely deposits, the date is July 31." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b3",
+      prompt: "An employer's lookback period showed $42,000 of total employment taxes. What deposit schedule applies for the current year?",
+      correct: "Monthly, by the 15th of the next month",
+      explanation: "Pub 15: $50,000 or less in the lookback period means monthly depositor. More than $50,000 means semiweekly.",
+      distractors: [
+        { text: "Semiweekly", feedback: "That applies above $50,000." },
+        { text: "Quarterly with Form 941", feedback: "Only employers with less than $2,500 of tax for the quarter may pay with the return." },
+        { text: "Annually with Form 944", feedback: "Form 944 needs IRS notice and very small payrolls." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b4",
+      prompt: "A monthly depositor builds up $105,000 of employment tax liability on one payday. What happens?",
+      correct: "It must deposit by the next business day and becomes a semiweekly depositor",
+      explanation: "Pub 15: the $100,000 next-day deposit rule applies to all depositors. A monthly depositor that hits it becomes semiweekly for the rest of that year and the next.",
+      distractors: [
+        { text: "Nothing changes; deposit by the 15th of next month", feedback: "The $100,000 rule overrides the monthly schedule." },
+        { text: "It must deposit within 3 business days", feedback: "The deadline is the next business day." },
+        { text: "It may pay with Form 941 at quarter-end", feedback: "Paying with the return is only for small amounts." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b5",
+      prompt: "The owner of a small company signs checks and decides which bills get paid. He chose to pay suppliers instead of depositing withheld payroll taxes. What may apply to him personally?",
+      correct: "The trust fund recovery penalty, equal to 100% of the unpaid withheld taxes",
+      explanation: "\u00a76672: a responsible person who willfully fails to pay over trust fund taxes (income tax withheld and the employee share of FICA) is personally liable.",
+      distractors: [
+        { text: "Nothing; only the corporation owes the tax", feedback: "Responsible persons can be personally liable." },
+        { text: "A 5% failure-to-deposit penalty only", feedback: "Failure-to-deposit penalties hit the employer; \u00a76672 reaches the person." },
+        { text: "The employer share of FICA only", feedback: "The penalty covers trust fund taxes: withheld income tax and the employee share of FICA." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b6",
+      prompt: "An employer in a state with no credit reduction has 3 employees who each earned $30,000. It paid its state unemployment tax on time. What is its FUTA tax?",
+      correct: "$126",
+      explanation: "FUTA is 6.0% on the first $7,000 per employee, less up to a 5.4% credit for state tax = 0.6% x $7,000 = $42 per employee x 3.",
+      distractors: [
+        { text: "$1,260", feedback: "This uses 6.0% on $7,000 for 3 employees without the state credit." },
+        { text: "$540", feedback: "This uses 0.6% of all wages; FUTA applies only to the first $7,000 per employee." },
+        { text: "$42", feedback: "$42 is per employee; there are 3 employees." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b7",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "For 2026, when must a payment app or card processor (a third-party settlement organization) file Form 1099-K for a payee?",
+      correct: "When payments are more than $20,000 and there are more than 200 transactions",
+      explanation: "The 2025 tax law put back the $20,000 and 200-transaction thresholds for third-party networks, reversing the planned $600 rule. Payment card transactions are reported at any amount.",
+      distractors: [
+        { text: "When payments are more than $600, at any number of transactions", feedback: "The $600 rule was repealed." },
+        { text: "When payments are more than $2,500", feedback: "That was a phase-in amount that was repealed." },
+        { text: "When payments are more than $5,000", feedback: "That was a phase-in amount that was repealed." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b8",
+      prompt: "A contractor won't give a W-9 with a taxpayer identification number. What must the business do when it pays him?",
+      correct: "Withhold backup withholding at 24% and deposit it",
+      explanation: "\u00a73406: backup withholding is 24%. It is reported on Form 945 and on the 1099.",
+      distractors: [
+        { text: "Withhold 10%", feedback: "The rate is 24%." },
+        { text: "Withhold 30%", feedback: "30% is for certain payments to foreign persons." },
+        { text: "Nothing, as long as a 1099 is filed", feedback: "Backup withholding is required when no TIN is given." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b9",
+      prompt: "A partnership under the centralized audit rules finds an error on a return it already filed. How does it correct it?",
+      correct: "File an administrative adjustment request (AAR), not amended K-1s",
+      explanation: "Form 1065 instructions: BBA partnerships that did not elect out correct filed returns with an AAR (Form 8082, or an electronic AAR).",
+      distractors: [
+        { text: "File an amended Form 1065 and amended K-1s", feedback: "That is for partnerships that elected out of the BBA rules." },
+        { text: "Each partner files Form 1040-X", feedback: "Partners don't fix partnership items directly." },
+        { text: "Nothing can be done until the IRS audits", feedback: "AARs exist so the partnership can fix the error itself." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b10",
+      prompt: "Which partnership can elect out of the centralized audit rules?",
+      correct: "One with 5 individual partners and an S corporation partner",
+      explanation: "\u00a76221(b): a partnership with 100 or fewer partners, all eligible (individuals, C and S corporations, foreign entities that would be corporations, estates of deceased partners), may elect out on Schedule B-2.",
+      distractors: [
+        { text: "One with an LLC partner taxed as a partnership", feedback: "Partnerships are not eligible partners." },
+        { text: "One with a trust as a partner", feedback: "Trusts (other than a deceased partner's estate) are not eligible." },
+        { text: "One with 150 individual partners", feedback: "The limit is 100 partners." }
+      ]
+    },
+    {
+      id: "ea2-records-advising-b11",
+      prompt: "A client failed to depreciate a business asset for 3 years and finds out in the 4th year. What is the usual fix?",
+      correct: "File Form 3115 to change accounting method and take the missed depreciation as a \u00a7481(a) adjustment",
+      explanation: "Rev. Proc. 2015-13 and the automatic change list: using an impermissible method for 2 or more years is a method of accounting. A \u00a7481(a) catch-up lets the taxpayer claim it without amending. (Amending is possible if only one return is involved.)",
+      distractors: [
+        { text: "Amend all 3 years only", feedback: "After 2 or more years, it is a method change, so Form 3115 is used." },
+        { text: "The depreciation is lost forever", feedback: "It can be recovered." },
+        { text: "Deduct all of it this year without any filing", feedback: "The change needs Form 3115." }
       ]
     }
   ]

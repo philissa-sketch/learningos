@@ -51,7 +51,8 @@ export const lesson = {
     { label: 'Instructions for Form 6765', url: 'https://www.irs.gov/instructions/i6765' },
     { label: 'Instructions for Form 8941', url: 'https://www.irs.gov/instructions/i8941' },
     { label: 'Instructions for Form 172 (NOLs)', url: 'https://www.irs.gov/instructions/i172' },
-    { label: 'Pub 15, Employer\'s Tax Guide', url: 'https://www.irs.gov/publications/p15' }
+    { label: 'Pub 15, Employer\'s Tax Guide', url: 'https://www.irs.gov/publications/p15' },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 4: at-risk and passive losses, business credits", url: "https://www.youtube.com/watch?v=NNQ-9AvclU4" }
   ],
   practice: [
     {
@@ -98,6 +99,19 @@ export const lesson = {
         { text: 'Semiweekly', feedback: 'Semiweekly applies when the lookback total is more than $50,000.' },
         { text: 'Quarterly with Form 941', feedback: 'Paying with the return is allowed only if the quarter\'s liability is under $2,500.' },
         { text: 'Annually with Form 944', feedback: 'Form 944 is only for employers the IRS has notified to file it.' }
+      ]
+    },
+    {
+      type: 'written',
+      id: "ea2-qbi-credits-nol-hands-on",
+      prompt: "Hands-on: complete Form 8995-A (QBI) for this married couple.",
+      scenario: "Made-up clients, married filing jointly, 2026. Taxable income before the QBI deduction: $480,000, with no net capital gain. One business: a general contractor (not a specified service), QBI $300,000, W-2 wages paid $80,000, qualified property (UBIA) $200,000. Threshold $403,500; phase-in range $150,000. Find: (1) 20% of QBI. (2) the wage and property limit. (3) the phase-in reduction and the final deduction. (4) the overall 20% of taxable income cap.",
+      modelAnswer: "(1) 20% x $300,000 = $60,000.\n(2) Greater of 50% x $80,000 = $40,000, or 25% x $80,000 + 2.5% x $200,000 = $20,000 + $5,000 = $25,000. Limit = $40,000.\n(3) Taxable income is $76,500 over the threshold. $76,500 / $150,000 = 51% of the way. The difference ($60,000 - $40,000 = $20,000) x 51% = $10,200 reduction. Deduction = $60,000 - $10,200 = $49,800.\n(4) Cap = 20% x $480,000 = $96,000. The deduction is $49,800.",
+      keyPoints: [
+        "20% of QBI is $60,000",
+        "Wage limit is $40,000 (50% of wages beats wages plus property)",
+        "51% phase-in gives a $10,200 reduction and a $49,800 deduction",
+        "Checks the 20% of taxable income cap ($96,000)"
       ]
     }
   ],
@@ -211,6 +225,137 @@ export const lesson = {
         { text: '$420', feedback: 'The 5.4% credit for state unemployment tax paid reduces it.' },
         { text: '$180', feedback: 'FUTA applies only to the first $7,000 of wages.' },
         { text: '$0', feedback: 'The credit is at most 5.4%, leaving 0.6%.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-qbi-credits-nol-b1",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "For 2026, a single filer (not married filing jointly) avoids the wage, property and specified-service limits on the QBI deduction if taxable income before the deduction is at or below what amount?",
+      correct: "$201,750",
+      explanation: "Rev. Proc. 2025-32: the 2026 threshold is $201,750 ($403,500 married filing jointly). Above the threshold, the limits phase in.",
+      distractors: [
+        { text: "$197,300", feedback: "That was the 2025 threshold." },
+        { text: "$191,950", feedback: "That was the 2024 threshold." },
+        { text: "$403,500", feedback: "That is the married filing jointly threshold." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b2",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "Starting in 2026, over what range above the threshold do the QBI wage limit and specified-service limit phase in?",
+      correct: "$75,000 for most filers; $150,000 for married filing jointly",
+      explanation: "The 2025 tax law widened the phase-in range from $50,000/$100,000 to $75,000/$150,000 for tax years beginning after 2025.",
+      distractors: [
+        { text: "$50,000 for most filers; $100,000 for married filing jointly", feedback: "That was the range through 2025." },
+        { text: "$100,000 for every filing status", feedback: "The range depends on filing status." },
+        { text: "There is no phase-in; the limits apply in full right above the threshold", feedback: "There is a phase-in range." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b3",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "In 2026, a taxpayer who materially participates in a business has $1,500 of QBI from it. Taxable income is well above $1,500, and there are no other QBI items. What is the QBI deduction?",
+      correct: "$400",
+      explanation: "The 2025 tax law added a minimum deduction for tax years beginning after 2025: $400 for a taxpayer with at least $1,000 of QBI from active businesses they materially participate in (indexed after 2026). 20% x $1,500 = $300, so the $400 minimum applies. Confirm the 2026 Form 8995 instructions.",
+      distractors: [
+        { text: "$300", feedback: "20% of QBI is lower than the new $400 minimum." },
+        { text: "$0", feedback: "The deduction is allowed." },
+        { text: "$1,000", feedback: "$1,000 is the QBI amount needed for the minimum to apply, not the deduction." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b4",
+      prompt: "A married couple filing jointly has taxable income above the phase-in range. Their non-service business has $400,000 of QBI and pays $100,000 of W-2 wages, with no qualified property. What is the QBI deduction?",
+      correct: "$50,000",
+      explanation: "\u00a7199A(b)(2): above the range, the deduction is the lesser of 20% of QBI ($80,000) or the greater of 50% of W-2 wages ($50,000) or 25% of wages plus 2.5% of property ($25,000).",
+      distractors: [
+        { text: "$80,000", feedback: "Above the range, the wage limit applies." },
+        { text: "$25,000", feedback: "Use the greater of the two wage tests." },
+        { text: "$0", feedback: "A non-service business still gets the deduction, subject to the wage limit." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b5",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "In 2026, a single consultant (a specified service business) has $300,000 of taxable income, all from the business. What is the QBI deduction?",
+      correct: "$0, because income is above the top of the phase-in range ($276,750)",
+      explanation: "\u00a7199A(d)(3): a specified service business gets no QBI deduction once taxable income is past the threshold plus the phase-in range. $201,750 + $75,000 = $276,750 for 2026.",
+      distractors: [
+        { text: "$60,000", feedback: "A specified service business above the range gets nothing." },
+        { text: "$40,350", feedback: "That would be 20% of the threshold, which is not a rule." },
+        { text: "A partial deduction, because 2026 widened the range", feedback: "Even with the wider range, $300,000 is above the top." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b6",
+      prompt: "Which of these counts as qualified business income?",
+      correct: "An S corporation's ordinary business income on the owner's K-1",
+      explanation: "\u00a7199A(c): QBI leaves out reasonable pay from an S corporation, guaranteed payments, investment items like capital gains, and most interest income.",
+      distractors: [
+        { text: "W-2 wages the S corporation pays the owner", feedback: "Reasonable pay is not QBI." },
+        { text: "A partner's guaranteed payments for services", feedback: "Guaranteed payments are not QBI." },
+        { text: "Long-term capital gain from selling stock", feedback: "Capital gains are not QBI." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b7",
+      prompt: "A client has a $100,000 NOL carryforward from 2023. 2026 taxable income before the NOL deduction is $90,000. How much NOL can be used in 2026?",
+      correct: "$72,000, with $28,000 carried forward",
+      explanation: "\u00a7172(a)(2): NOLs from years after 2020 can offset only 80% of taxable income (figured without the NOL deduction). 80% x $90,000 = $72,000. The rest carries forward with no time limit.",
+      distractors: [
+        { text: "$90,000", feedback: "The 80% limit applies to NOLs arising after 2017." },
+        { text: "$100,000", feedback: "The deduction can't be more than 80% of taxable income." },
+        { text: "$72,000, and the rest expires", feedback: "Post-2017 NOLs carry forward with no time limit." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b8",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "In 2026, a single taxpayer has a $300,000 net loss from businesses and $400,000 of wages and interest. How much of the business loss can offset other income this year?",
+      correct: "$256,000; the extra $44,000 becomes an NOL carryforward",
+      explanation: "\u00a7461(l), made permanent in 2025: for 2026, the excess business loss limit is $256,000 ($512,000 married filing jointly). The disallowed amount is treated as an NOL carryforward.",
+      distractors: [
+        { text: "$300,000", feedback: "Losses over the excess business loss limit are not allowed this year." },
+        { text: "$313,000, so all of it", feedback: "$313,000 was the 2025 limit; the 2026 amount is $256,000." },
+        { text: "$3,000", feedback: "$3,000 is the limit for net capital losses, not business losses." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b9",
+      prompt: "How long may unused general business credits be carried?",
+      correct: "Back 1 year and forward 20 years",
+      explanation: "\u00a739(a): unused general business credits carry back 1 year and forward 20 years (Form 3800).",
+      distractors: [
+        { text: "Back 2 years and forward 5 years", feedback: "Those are not the credit carryover periods." },
+        { text: "Forward with no time limit only", feedback: "There is a 1-year carryback and a 20-year carryforward." },
+        { text: "Back 3 years and forward 15 years", feedback: "Those are not the credit carryover periods." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b10",
+      prompt: "To claim the work opportunity credit for a new hire, what must the employer do?",
+      correct: "File Form 8850 with the state workforce agency within 28 days after the employee starts work",
+      explanation: "Form 8850 instructions: certification must be requested within 28 days of the start date. The credit is then claimed on Form 5884.",
+      distractors: [
+        { text: "Attach Form 8850 to the employer's income tax return", feedback: "Form 8850 goes to the state agency, not the IRS." },
+        { text: "File Form 8850 within one year after hiring", feedback: "The deadline is 28 days." },
+        { text: "Nothing; the credit is automatic for qualifying hires", feedback: "Certification is required." }
+      ]
+    },
+    {
+      id: "ea2-qbi-credits-nol-b11",
+      prompt: "Which is a requirement for the small employer health insurance credit (Form 8941)?",
+      correct: "The employer pays at least 50% of the premium for employee-only coverage, and the coverage is bought through the SHOP Marketplace",
+      explanation: "\u00a745R: also fewer than 25 full-time equivalent employees and average annual wages under an inflation-adjusted limit. The credit is available for 2 consecutive years.",
+      distractors: [
+        { text: "The employer has fewer than 50 full-time employees", feedback: "The limit is fewer than 25 full-time equivalents." },
+        { text: "The employer pays 100% of premiums", feedback: "At least 50% is required." },
+        { text: "Coverage can be any group plan", feedback: "Coverage generally must be bought through SHOP." }
       ]
     }
   ]

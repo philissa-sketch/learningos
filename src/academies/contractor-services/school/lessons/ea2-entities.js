@@ -48,7 +48,8 @@ export const lesson = {
     { label: 'Pub 538, Accounting Periods and Methods', url: 'https://www.irs.gov/publications/p538' },
     { label: 'Pub 1635, Understanding Your EIN', url: 'https://www.irs.gov/pub/irs-pdf/p1635.pdf' },
     { label: 'General Instructions for Certain Information Returns', url: 'https://www.irs.gov/instructions/i1099gi' },
-    { label: 'Instructions for Forms 1099-MISC and 1099-NEC', url: 'https://www.irs.gov/instructions/i1099mec' }
+    { label: 'Instructions for Forms 1099-MISC and 1099-NEC', url: 'https://www.irs.gov/instructions/i1099mec' },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 1: entities, start-up, W-2/1099, employee or contractor", url: "https://www.youtube.com/watch?v=n13KQOFqfT8" }
   ],
   practice: [
     {
@@ -97,6 +98,20 @@ export const lesson = {
         { text: '2 or more of 5 consecutive tax years', feedback: 'Two years is part of the horse rule (2 of 7), not the general rule.' },
         { text: '2 or more of 7 consecutive tax years', feedback: 'That presumption applies only to horse activities.' },
         { text: 'The first year of the activity', feedback: 'No single year creates the presumption; it looks at a 5-year window.' }
+      ]
+    },
+    {
+      type: 'written',
+      id: "ea2-entities-hands-on",
+      prompt: "Hands-on: fill in Schedule SE for this client, line by line, before reading the model answer.",
+      scenario: "Made-up client: Dana runs a one-person painting business as a single-member LLC (no elections). 2026 Schedule C: gross receipts $96,000; supplies $14,000; truck (actual expenses, 90% business) $6,000; insurance $2,400; contract labor $3,600 paid to one unincorporated helper. Dana also has a W-2 job: $20,000 of Social Security wages. Questions: (1) Schedule C net profit. (2) Schedule SE line 4a (92.35%). (3) SE tax (Social Security wage base $184,500). (4) The deduction for half of SE tax and where it goes. (5) Does Dana file a 1099-NEC for the helper, and by when?",
+      modelAnswer: "(1) Net profit = $96,000 - $14,000 - $6,000 - $2,400 - $3,600 = $70,000.\n(2) Line 4a = $70,000 x 0.9235 = $64,645.\n(3) Wages plus SE earnings ($84,645) are under $184,500, so the full 12.4% applies: $64,645 x 15.3% = $9,890.69, about $9,891.\n(4) Half, $4,945, is an adjustment on Schedule 1 (Form 1040). It does not reduce Schedule C profit.\n(5) Yes. $3,600 is at least the $2,000 threshold for 2026 payments, so a 1099-NEC is due to the IRS and the helper by Jan 31, 2027. Get a W-9 before the first payment.",
+      keyPoints: [
+        "Net profit $70,000",
+        "Multiplied by 92.35% to get $64,645",
+        "SE tax about $9,891 at 15.3%, since total earnings are under the wage base",
+        "Half of SE tax goes on Schedule 1 as an adjustment",
+        "1099-NEC is required ($3,600 is at least $2,000), due Jan 31"
       ]
     }
   ],
@@ -218,6 +233,123 @@ export const lesson = {
         { text: 'Withhold Social Security and Medicare as if he were an employee', feedback: 'A missing TIN does not change worker status; backup withholding applies, not FICA.' },
         { text: 'Stop filing Form 1099-NEC for him', feedback: 'The 1099-NEC is still required, showing the backup withholding.' },
         { text: 'Withhold 10%', feedback: 'The backup withholding rate is 24%.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-entities-b1",
+      prompt: "A sole proprietor's Schedule C shows a $60,000 net profit and no other earnings. On what amount is self-employment tax figured?",
+      correct: "$55,410 (92.35% of the net profit)",
+      explanation: "Schedule SE: net earnings from self-employment are 92.35% of net profit, which stands in for the employer half of the tax. $60,000 x 0.9235 = $55,410.",
+      distractors: [
+        { text: "$60,000", feedback: "SE tax is not figured on the full profit; the 92.35% factor applies first." },
+        { text: "$60,000 minus the deduction for half of SE tax", feedback: "Half of SE tax is an adjustment on Form 1040, not a reduction in net earnings on Schedule SE." },
+        { text: "Only the amount above $400", feedback: "$400 is the filing floor: below it no SE tax is owed. Above it, all net earnings count." }
+      ]
+    },
+    {
+      id: "ea2-entities-b2",
+      prompt: "An LLC owned by one individual has never filed Form 8832 or Form 2553. How is it taxed by default?",
+      correct: "As a disregarded entity: its income goes on the owner's Schedule C (or E or F)",
+      explanation: "Reg. 301.7701-3: a domestic eligible entity with one owner is disregarded by default.",
+      distractors: [
+        { text: "As a partnership", feedback: "A partnership needs two or more owners." },
+        { text: "As a C corporation", feedback: "An LLC is a corporation only if it elects to be." },
+        { text: "As an S corporation", feedback: "S status needs a Form 2553 election." }
+      ]
+    },
+    {
+      id: "ea2-entities-b3",
+      prompt: "A two-member LLC elected on Form 8832 to be taxed as a corporation. Without IRS permission, how long must it generally wait before changing its classification again?",
+      correct: "60 months",
+      explanation: "Form 8832 instructions: after a change of classification by election, another election generally cannot be made for 60 months, unless the IRS allows it (or it is a newly formed entity's first election).",
+      distractors: [
+        { text: "12 months", feedback: "The waiting period is longer: 60 months." },
+        { text: "36 months", feedback: "The waiting period is 60 months." },
+        { text: "There is no waiting period", feedback: "A 60-month limit applies to elective changes." }
+      ]
+    },
+    {
+      id: "ea2-entities-b4",
+      prompt: "A newly formed LLC wants to be taxed as an S corporation from its first day. Which filing does it need?",
+      correct: "Form 2553 alone; a timely S election also treats it as electing to be a corporation",
+      explanation: "Reg. 301.7701-3(c)(1)(v)(C): an eligible entity that makes a timely S election is deemed to have elected corporate classification, so Form 8832 is not also required.",
+      distractors: [
+        { text: "Form 8832 first, then Form 2553 the next year", feedback: "No separate Form 8832 is needed, and waiting would miss the first year." },
+        { text: "It must reincorporate under state law as a corporation", feedback: "An LLC can be taxed as an S corporation without changing its state-law form." },
+        { text: "It cannot; only state-law corporations can be S corporations", feedback: "Eligible entities that elect corporate status can also elect S status." }
+      ]
+    },
+    {
+      id: "ea2-entities-b5",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "In 2026, a business pays an unincorporated contractor $1,800 for services, in cash and by check. Must it file Form 1099-NEC?",
+      correct: "No. For payments made after 2025, the 1099-NEC threshold is $2,000",
+      explanation: "The 2025 tax law raised the Form 1099-NEC and 1099-MISC reporting threshold from $600 to $2,000 for payments made after Dec 31, 2025 (indexed for inflation after 2026). Check the 2026 Form 1099-NEC instructions before you sit.",
+      distractors: [
+        { text: "Yes, because it is $600 or more", feedback: "$600 was the threshold through 2025." },
+        { text: "Yes, because part was paid by check", feedback: "The method of payment does not change the threshold (card and app payments go on 1099-K instead)." },
+        { text: "Only if the contractor asks for one", feedback: "Filing is required at the threshold whether or not the payee asks." }
+      ]
+    },
+    {
+      id: "ea2-entities-b6",
+      prompt: "When are Form 1099-NEC copies due to the IRS and to the contractor?",
+      correct: "January 31 for both, whether filed on paper or electronically",
+      explanation: "Form 1099-NEC instructions: copies A and B are both due January 31 (next business day if it falls on a weekend). There is no later electronic date for this form.",
+      distractors: [
+        { text: "February 28 to the IRS on paper", feedback: "That is the paper date for most other information returns, not 1099-NEC." },
+        { text: "March 31 if filed electronically", feedback: "That is the e-file date for most other information returns, not 1099-NEC." },
+        { text: "April 15 with the payer's own return", feedback: "Information returns have their own due dates." }
+      ]
+    },
+    {
+      id: "ea2-entities-b7",
+      prompt: "Under the common-law rules, which fact points most strongly to a worker being an employee?",
+      correct: "The business tells the worker how, when and where to do the work and trains them in its methods",
+      explanation: "Pub 15-A: behavioral control (instructions and training) is the strongest sign of an employee relationship.",
+      distractors: [
+        { text: "The worker has a business license and their own tools", feedback: "These point toward an independent contractor." },
+        { text: "The worker sends an invoice for each project", feedback: "Invoicing by the project points toward a contractor." },
+        { text: "The worker can make a profit or suffer a loss on the job", feedback: "Opportunity for profit or loss is a sign of a contractor." }
+      ]
+    },
+    {
+      id: "ea2-entities-b8",
+      prompt: "What is Form SS-8 used for?",
+      correct: "To ask the IRS to determine whether a worker is an employee or an independent contractor",
+      explanation: "Form SS-8 lets a business or worker request a determination of worker status for federal employment tax and withholding.",
+      distractors: [
+        { text: "To report backup withholding", feedback: "Backup withholding is reported on Form 945." },
+        { text: "To apply for an employer identification number", feedback: "That is Form SS-4." },
+        { text: "To elect S corporation status", feedback: "That is Form 2553." }
+      ]
+    },
+    {
+      id: "ea2-entities-b9",
+      prompt: "Two owners want a pass-through business. One owner is a nonresident alien. Which tax status is NOT available to them?",
+      correct: "S corporation",
+      explanation: "\u00a71361(b)(1)(C): a nonresident alien cannot be an S corporation shareholder. A partnership or LLC taxed as a partnership can have foreign partners (with withholding rules).",
+      distractors: [
+        { text: "An LLC taxed as a partnership", feedback: "Partnerships can have nonresident alien partners." },
+        { text: "A general partnership", feedback: "Partnerships can have nonresident alien partners." },
+        { text: "A limited liability partnership", feedback: "Partnerships can have nonresident alien partners." }
+      ]
+    },
+    {
+      id: "ea2-entities-b10",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "For 2026, the Social Security part of self-employment tax (12.4%) applies to net earnings up to what amount?",
+      correct: "$184,500",
+      explanation: "The 2026 Social Security wage base is $184,500 (SSA, Oct 2025). Wages subject to Social Security reduce the room left for self-employment earnings. The Medicare part (2.9%) has no cap.",
+      distractors: [
+        { text: "$176,100", feedback: "That was the 2025 wage base." },
+        { text: "$168,600", feedback: "That was the 2024 wage base." },
+        { text: "There is no cap", feedback: "Only the Medicare part is uncapped." }
       ]
     }
   ]

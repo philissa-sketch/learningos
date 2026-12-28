@@ -57,19 +57,21 @@ export function makeRecords(open, schoolId) {
     /** Everything the screens need, in one read. */
     async loadAll() {
       const conn = open();
-      const [progress, review, caseNotes, lastVisitRow, mixedRow] = await Promise.all([
+      const [progress, review, caseNotes, lastVisitRow, mixedRow, mockRow] = await Promise.all([
         conn.progress.toArray(),
         conn.review.toArray(),
         conn.caseNotes.orderBy('at').reverse().toArray(),
         conn.meta.get('lastVisit'),
-        conn.meta.get('mixedHistory')
+        conn.meta.get('mixedHistory'),
+        conn.meta.get('mockHistory')
       ]);
       return {
         progress: asMap(progress, 'lessonId'),
         review,
         caseNotes,
         lastVisit: lastVisitRow?.value || null,
-        mixedHistory: Array.isArray(mixedRow?.value) ? mixedRow.value : []
+        mixedHistory: Array.isArray(mixedRow?.value) ? mixedRow.value : [],
+        mockHistory: Array.isArray(mockRow?.value) ? mockRow.value : []
       };
     },
 
@@ -107,6 +109,32 @@ export function makeRecords(open, schoolId) {
         const row = await conn.meta.get('mixedHistory');
         const list = Array.isArray(row?.value) ? row.value : [];
         await conn.meta.put({ key: 'mixedHistory', value: [...list, { on, right, total, at }] });
+      });
+    },
+
+    /** The practice exam in progress, or null. Saved after every answer. */
+    async mockInProgress() {
+      const row = await open().meta.get('mockInProgress');
+      return row?.value || null;
+    },
+
+    async saveMockInProgress(state) {
+      await open().meta.put({ key: 'mockInProgress', value: state });
+    },
+
+    /**
+     * A finished practice exam: its result is added to the history (which
+     * only grows), its answers move each question on the review schedule, and
+     * the in-progress copy is cleared — all in one step, so nothing is half-saved.
+     */
+    async finishMock(result, reviewItems) {
+      const conn = open();
+      await conn.transaction('rw', conn.meta, conn.review, async () => {
+        const row = await conn.meta.get('mockHistory');
+        const list = Array.isArray(row?.value) ? row.value : [];
+        await conn.meta.put({ key: 'mockHistory', value: [...list, result] });
+        if (reviewItems?.length) await conn.review.bulkPut(reviewItems);
+        await conn.meta.put({ key: 'mockInProgress', value: null });
       });
     },
 

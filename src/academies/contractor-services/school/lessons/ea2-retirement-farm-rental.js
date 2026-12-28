@@ -47,7 +47,9 @@ export const lesson = {
     { label: 'Retirement topics — prohibited transactions', url: 'https://www.irs.gov/retirement-plans/retirement-topics-prohibited-transactions' },
     { label: 'Pub 225, Farmer\'s Tax Guide', url: 'https://www.irs.gov/publications/p225' },
     { label: 'Pub 527, Residential Rental Property', url: 'https://www.irs.gov/publications/p527' },
-    { label: 'Pub 925, Passive Activity and At-Risk Rules', url: 'https://www.irs.gov/publications/p925' }
+    { label: 'Pub 925, Passive Activity and At-Risk Rules', url: 'https://www.irs.gov/publications/p925' },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 8: rental real estate, farmers, exempt organizations", url: "https://www.youtube.com/watch?v=GKHSV8wlR5E" },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 9: retirement plans, estates and trusts", url: "https://www.youtube.com/watch?v=G5UWx41cSPQ" }
   ],
   practice: [
     {
@@ -93,6 +95,19 @@ export const lesson = {
         { text: 'Reported on Schedule E with expenses allocated by days', feedback: 'The fewer-than-15-days rule excludes it entirely.' },
         { text: 'Reported as other income with no expenses', feedback: 'The rent is not reported at all.' },
         { text: 'Reported on Schedule C as a business', feedback: 'Short-term rental of a home for under 15 days is excluded.' }
+      ]
+    },
+    {
+      type: 'written',
+      id: "ea2-retirement-farm-rental-hands-on",
+      prompt: "Hands-on: fill in Schedule E and the passive loss limit for this landlord.",
+      scenario: "Made-up client, single, 2026. One rental house, actively managed. Rent received $18,000 (includes $1,500 last month's rent paid in advance). Security deposit held $1,500 (refundable). Mortgage interest $7,000; property tax $2,400; insurance $1,200; repairs $1,000; new water heater $1,800 (de minimis election made); depreciation $9,000. Modified AGI $130,000. Find: (1) Schedule E rental income. (2) total expenses. (3) the net loss. (4) how much is allowed this year (Form 8582) and what is suspended.",
+      modelAnswer: "(1) Rent $18,000 (advance rent counts; the deposit does not).\n(2) Expenses: $7,000 + $2,400 + $1,200 + $1,000 + $1,800 + $9,000 = $22,400.\n(3) Net loss: $18,000 - $22,400 = $(4,400).\n(4) Allowance: $25,000 - 50% x ($130,000 - $100,000) = $10,000. The $4,400 loss is under $10,000, so all of it is allowed. Nothing is suspended.",
+      keyPoints: [
+        "Includes advance rent and leaves out the security deposit",
+        "Water heater deducted under the de minimis election",
+        "Net loss $4,400",
+        "Allowance $10,000 at $130,000 of MAGI, so the whole loss is allowed"
       ]
     }
   ],
@@ -206,6 +221,133 @@ export const lesson = {
         { text: '$4,000', feedback: 'A refundable deposit is not income when received.' },
         { text: '$0', feedback: 'Advance rent is income in the year received, regardless of the period it covers.' },
         { text: '$2,000 in 2025 and $2,000 deposit in 2026', feedback: 'The deposit is income only if the landlord keeps it or applies it as rent.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-retirement-farm-rental-b1",
+      prompt: "A sole proprietor's net earnings from self-employment, after the deduction for half of SE tax, are $100,000. What is the most she can put into her SEP-IRA?",
+      correct: "$20,000",
+      explanation: "Pub 560: the 25% rate becomes 20% of net earnings after the half-SE-tax deduction for a self-employed person (25%/125%). $100,000 x 20% = $20,000.",
+      distractors: [
+        { text: "$25,000", feedback: "The self-employed rate works out to 20%, not 25%." },
+        { text: "$24,500", feedback: "That is the 2026 401(k) deferral limit, not the SEP limit." },
+        { text: "$72,000", feedback: "That is the overall dollar cap, not the amount her earnings allow." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b2",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "In 2026, a 55-year-old employee wants to put as much as possible into her 401(k) as elective deferrals. What is the most she can defer?",
+      correct: "$32,500",
+      explanation: "IR-2025-111: the 2026 deferral limit is $24,500, plus an $8,000 catch-up for age 50 and over. (Ages 60 to 63 get $11,250 instead of $8,000.)",
+      distractors: [
+        { text: "$31,000", feedback: "That was the 2025 total ($23,500 + $7,500)." },
+        { text: "$24,500", feedback: "She is old enough for the catch-up." },
+        { text: "$35,750", feedback: "The $11,250 catch-up is for ages 60 to 63." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b3",
+      prompt: "What contribution must an employer make to a SIMPLE IRA plan?",
+      correct: "Either a dollar-for-dollar match up to 3% of pay, or a 2% nonelective contribution for every eligible employee",
+      explanation: "Pub 560: the employer picks one of these two each year (the match may be lowered to as little as 1% in 2 of any 5 years).",
+      distractors: [
+        { text: "A 25% profit-sharing contribution", feedback: "That is a SEP or profit-sharing limit." },
+        { text: "None; only employees contribute", feedback: "The employer must contribute." },
+        { text: "A 6% match", feedback: "The match is up to 3%." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b4",
+      prompt: "By when can a self-employed person set up and fund a SEP-IRA for 2026?",
+      correct: "By the due date of the 2026 return, including extensions",
+      explanation: "Pub 560: a SEP can be set up and funded as late as the business's return due date, with extensions.",
+      distractors: [
+        { text: "December 31, 2026", feedback: "That deadline applies to some other plans, not a SEP." },
+        { text: "April 15, 2027, with no extension allowed", feedback: "Extensions count for a SEP." },
+        { text: "Before any contribution, in 2025", feedback: "A SEP can be set up after the year ends." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b5",
+      prompt: "A farmer gets at least two-thirds of gross income from farming. How can he avoid an estimated tax penalty for 2026?",
+      correct: "Make one estimated payment by January 15, 2027, or file and pay all tax by March 1, 2027",
+      explanation: "Pub 225: qualified farmers have one estimated payment, and the required amount is 66 2/3% of the current year's tax (or 100% of the prior year's).",
+      distractors: [
+        { text: "Pay four quarterly installments like everyone else", feedback: "Farmers have a special rule." },
+        { text: "File by April 15, 2027, with no estimates", feedback: "The no-estimate option needs filing and paying by March 1." },
+        { text: "Farmers are exempt from estimated tax", feedback: "They have a special rule but are not exempt." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b6",
+      prompt: "How may a farming loss (NOL) arising in 2026 be carried?",
+      correct: "Back 2 years (unless waived) and then forward with no time limit",
+      explanation: "\u00a7172(b)(1)(B): farming losses may be carried back 2 years. Other NOLs arising after 2020 generally can't be carried back.",
+      distractors: [
+        { text: "Forward only, like other NOLs", feedback: "Farming losses keep a 2-year carryback." },
+        { text: "Back 5 years", feedback: "The 5-year carryback was a temporary rule for 2018 to 2020 losses." },
+        { text: "Back 3 years and forward 5 years", feedback: "That is the corporate capital loss rule." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b7",
+      prompt: "A homeowner rents out her house for 12 days during a big local event and lives there the rest of the year. How is the $6,000 rent treated?",
+      correct: "It is not reported, and no rental expenses are deductible",
+      explanation: "\u00a7280A(g): rent from a home rented fewer than 15 days in the year is excluded. Mortgage interest and taxes remain deductible as itemized deductions.",
+      distractors: [
+        { text: "Reported on Schedule E with expenses spread by days", feedback: "Under 15 days, nothing goes on Schedule E." },
+        { text: "Reported as other income with no expenses", feedback: "The rent is excluded entirely." },
+        { text: "Reported on Schedule C", feedback: "It is not a business and the rent is excluded." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b8",
+      prompt: "A single taxpayer actively manages a rental and has a $30,000 rental loss. Modified AGI is $120,000. He is not a real estate professional. How much loss is allowed?",
+      correct: "$15,000, with $15,000 suspended",
+      explanation: "\u00a7469(i): the $25,000 allowance drops by 50% of MAGI over $100,000. $25,000 - (50% x $20,000) = $15,000.",
+      distractors: [
+        { text: "$25,000", feedback: "The allowance phases down above $100,000 of MAGI." },
+        { text: "$30,000", feedback: "The loss is limited by the passive activity rules." },
+        { text: "$0", feedback: "The allowance is fully gone only at $150,000 of MAGI." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b9",
+      prompt: "What must a taxpayer meet to be a real estate professional, so rentals are not automatically passive?",
+      correct: "More than 750 hours, and more than half of all personal services, in real property businesses they materially participate in",
+      explanation: "\u00a7469(c)(7): both tests must be met each year. The rentals must still be materially participated in.",
+      distractors: [
+        { text: "500 hours in any rental activity", feedback: "500 hours is a material participation test, not the real estate professional test." },
+        { text: "A real estate license", feedback: "A license is not required and is not enough." },
+        { text: "Owning at least 10% of the property", feedback: "10% is the active participation ownership test." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b10",
+      prompt: "In December, a new tenant pays first month's rent of $1,500, last month's rent of $1,500, and a $1,500 security deposit to be returned at the end of the lease. How much is December income?",
+      correct: "$3,000",
+      explanation: "Pub 527: advance rent is income when received. A deposit the landlord plans to return is not income unless it is kept.",
+      distractors: [
+        { text: "$1,500", feedback: "Last month's rent paid in advance is income when received." },
+        { text: "$4,500", feedback: "A refundable security deposit is not income." },
+        { text: "$0, until the months are earned", feedback: "A cash-basis landlord includes advance rent when received." }
+      ]
+    },
+    {
+      id: "ea2-retirement-farm-rental-b11",
+      prompt: "A landlord replaces a broken water heater in a rental for $1,800 (one invoice). It has no audited financial statement. How may it treat the cost?",
+      correct: "Deduct it under the de minimis safe harbor election, up to $2,500 per invoice or item",
+      explanation: "Reg. 1.263(a)-1(f): without an applicable financial statement, items costing $2,500 or less may be deducted if the annual election is attached to the return.",
+      distractors: [
+        { text: "It must be depreciated over 27.5 years", feedback: "The de minimis election allows a deduction." },
+        { text: "It must be depreciated over 5 years", feedback: "Appliances in rentals are 5-year property, but the safe harbor lets it be deducted." },
+        { text: "It is never deductible", feedback: "It can be deducted or depreciated." }
       ]
     }
   ]

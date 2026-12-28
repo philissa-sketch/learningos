@@ -47,7 +47,8 @@ export const lesson = {
     { label: 'Instructions for Form 2553', url: 'https://www.irs.gov/instructions/i2553' },
     { label: 'Instructions for Form 7203', url: 'https://www.irs.gov/instructions/i7203' },
     { label: "Shareholder's Instructions for Schedule K-1 (Form 1120-S)", url: 'https://www.irs.gov/instructions/i1120ssk' },
-    { label: 'Pub 4681, Canceled Debts, Foreclosures, Repossessions, and Abandonments', url: 'https://www.irs.gov/publications/p4681' }
+    { label: 'Pub 4681, Canceled Debts, Foreclosures, Repossessions, and Abandonments', url: 'https://www.irs.gov/publications/p4681' },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 7: S corporations, basis, distributions", url: "https://www.youtube.com/watch?v=jdQlJYZaJ0c" }
   ],
   practice: [
     {
@@ -93,6 +94,19 @@ export const lesson = {
         { text: 'The $90,000 K-1 income', feedback: 'S corporation pass-through income is not SE income — unlike a general partner\'s share.' },
         { text: 'Both', feedback: 'The wages carry FICA, not SE tax, and the K-1 income carries neither.' },
         { text: 'The $70,000 wages', feedback: 'Wages are subject to FICA withholding and the employer match, not SE tax.' }
+      ]
+    },
+    {
+      type: 'written',
+      id: "ea2-s-corps-hands-on",
+      prompt: "Hands-on: fill in Form 7203 (stock and debt basis) for the shareholder.",
+      scenario: "Made-up S corporation, one shareholder. Start of 2026: stock basis $8,000; the shareholder's own loan to the corporation $10,000 (debt basis $10,000). 2026 K-1: ordinary business loss $(14,000); \u00a7179 deduction $2,000; nondeductible expenses (50% of meals) $500; distributions $3,000. The shareholder also personally guaranteed a $25,000 bank loan to the corporation. Find: (1) stock basis after distributions and nondeductible items. (2) how much of the $16,000 of losses and deductions can be used, and from which basis. (3) what carries forward.",
+      modelAnswer: "(1) $8,000 - $3,000 distribution = $5,000; - $500 nondeductible = $4,500.\n(2) Losses can use $4,500 of stock basis and then $10,000 of debt basis = $14,500. The $16,000 total ($14,000 + $2,000) is split in proportion: allowed share 14,500/16,000 = 90.625%. Allowed: ordinary loss $12,688, \u00a7179 $1,812.\n(3) $1,500 is suspended ($1,312 ordinary, $188 \u00a7179) and carries forward. The bank guarantee adds no debt basis. Next year's income restores debt basis first.",
+      keyPoints: [
+        "Distributions and nondeductible items reduce stock basis before losses",
+        "Losses use stock basis ($4,500) and then debt basis ($10,000)",
+        "Losses are split in proportion when not all can be used",
+        "The guarantee gives no basis; $1,500 is suspended and carries forward"
       ]
     }
   ],
@@ -207,6 +221,99 @@ export const lesson = {
         { text: 'Nothing can be done; it must wait 5 years', feedback: 'The 5-year wait follows a termination or revocation, not a missed election.' },
         { text: 'File Form 8832 retroactively', feedback: 'Form 8832 does not make an S election.' },
         { text: 'File Form 1120-S and the election is automatic', feedback: 'Filing 1120-S without an election does not make the corporation an S corporation.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-s-corps-b1",
+      prompt: "An S corporation shareholder starts the year with $10,000 of stock basis. The K-1 shows $6,000 of ordinary income, $1,000 of nondeductible expenses, and a $12,000 cash distribution. No E&P. What is the ending basis, and is any of the distribution taxable?",
+      correct: "$3,000 ending basis; none of the distribution is taxable",
+      explanation: "Reg. 1.1367-1(f) order: +$6,000 income = $16,000; -$12,000 distribution = $4,000; -$1,000 nondeductible = $3,000. The distribution never went over basis.",
+      distractors: [
+        { text: "$0 ending basis and $2,000 capital gain", feedback: "Income is added before distributions are tested, so basis covers the distribution." },
+        { text: "$4,000 ending basis; none taxable", feedback: "Nondeductible expenses also reduce basis." },
+        { text: "$5,000 ending basis; none taxable", feedback: "This skips part of the ordering." }
+      ]
+    },
+    {
+      id: "ea2-s-corps-b2",
+      prompt: "An S corporation shareholder has $5,000 of stock basis and personally lent the corporation $8,000. The K-1 shows a $15,000 ordinary loss. How much can the shareholder deduct this year (ignoring at-risk and passive rules)?",
+      correct: "$13,000; $2,000 carries forward until basis is restored",
+      explanation: "\u00a71366(d): losses are allowed up to stock basis plus debt basis ($5,000 + $8,000). The rest is suspended with no time limit.",
+      distractors: [
+        { text: "$5,000", feedback: "Debt basis from the shareholder's own loan also counts." },
+        { text: "$15,000", feedback: "The loss can't be more than stock plus debt basis." },
+        { text: "$13,000, and the other $2,000 is lost for good", feedback: "Suspended losses carry forward with no time limit." }
+      ]
+    },
+    {
+      id: "ea2-s-corps-b3",
+      prompt: "Last year, losses reduced a shareholder's debt basis below the loan's face amount. This year the S corporation has net income. How is basis restored?",
+      correct: "Net income restores debt basis first, up to the loan's face, then stock basis",
+      explanation: "Reg. 1.1367-2(c): a net increase restores debt basis before stock basis.",
+      distractors: [
+        { text: "Stock basis first, then debt basis", feedback: "Debt basis is restored first." },
+        { text: "Debt basis can never be restored", feedback: "Net income does restore it." },
+        { text: "Only by the shareholder lending more money", feedback: "Income restores it; a new loan adds separate basis." }
+      ]
+    },
+    {
+      id: "ea2-s-corps-b4",
+      prompt: "An S corporation's ordinary income for a 365-day year is $365,000. The sole shareholder sells all shares after day 90, and no election is made to close the books. How much income goes on the seller's K-1?",
+      correct: "$90,000",
+      explanation: "\u00a71377(a)(1): items are spread per share, per day. $365,000 / 365 x 90 days = $90,000. Electing to close the books on the sale date (with the affected shareholders' consent) would change this.",
+      distractors: [
+        { text: "$365,000, because the seller owned it at the start", feedback: "Income is spread by days of ownership." },
+        { text: "$182,500, half to each", feedback: "The split follows days owned, not an even split." },
+        { text: "$0, because the buyer owns the shares at year-end", feedback: "The seller reports income for the days they owned the shares." }
+      ]
+    },
+    {
+      id: "ea2-s-corps-b5",
+      prompt: "An S corporation has $20,000 in AAA and $15,000 of accumulated E&P from C corporation years. It distributes $30,000 to its sole shareholder, whose stock basis is $50,000. How is the distribution taxed?",
+      correct: "$20,000 tax-free from AAA and $10,000 dividend from E&P",
+      explanation: "\u00a71368(c): with E&P, distributions come first from AAA (tax-free up to basis), then from E&P as a dividend, then as a return of the rest of basis.",
+      distractors: [
+        { text: "All $30,000 tax-free because basis is $50,000", feedback: "With E&P, amounts past AAA are dividends." },
+        { text: "$15,000 dividend and $15,000 tax-free", feedback: "AAA comes out first, before E&P." },
+        { text: "$30,000 dividend", feedback: "AAA amounts are tax-free up to basis." }
+      ]
+    },
+    {
+      id: "ea2-s-corps-b6",
+      prompt: "Which item does an S corporation report separately on Schedule K instead of netting it into ordinary business income?",
+      correct: "Net long-term capital gain",
+      explanation: "\u00a71366(a)(1): items that could affect shareholders differently, like capital gains, \u00a71231 gains, charitable gifts, \u00a7179 deductions and credits, are stated separately.",
+      distractors: [
+        { text: "Wages paid to employees", feedback: "Wages are part of ordinary business income." },
+        { text: "Regular MACRS depreciation", feedback: "Regular depreciation is part of ordinary business income; \u00a7179 is separate." },
+        { text: "Cost of goods sold", feedback: "COGS is part of ordinary business income." }
+      ]
+    },
+    {
+      id: "ea2-s-corps-b7",
+      prompt: "A sole shareholder works full time for her S corporation, takes no wages and takes $150,000 in distributions. What is the main risk?",
+      correct: "The IRS can treat part of the distributions as wages and charge employment taxes, penalties and interest",
+      explanation: "Shareholder-employees must be paid reasonable pay for their services before taking distributions. The IRS and the courts have recharacterized distributions as wages.",
+      distractors: [
+        { text: "The S election ends automatically", feedback: "Low pay does not end the election." },
+        { text: "The distributions are taxed as dividends", feedback: "S corporation distributions are not dividends unless there is E&P." },
+        { text: "None; distributions are always free of employment tax", feedback: "That is true only when reasonable wages are paid." }
+      ]
+    },
+    {
+      id: "ea2-s-corps-b8",
+      prompt: "When is Form 1120-S due for a calendar-year S corporation, before extension?",
+      correct: "March 15",
+      explanation: "Form 1120-S is due the 15th day of the 3rd month. Form 7004 extends it to September 15.",
+      distractors: [
+        { text: "April 15", feedback: "That is the C corporation date." },
+        { text: "January 31", feedback: "That is the W-2 and 1099-NEC date." },
+        { text: "October 15", feedback: "That is the extended C corporation date." }
       ]
     }
   ]

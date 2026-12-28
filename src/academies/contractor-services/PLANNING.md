@@ -87,6 +87,13 @@ terms here; their details go in the Case notebook, which stays in the browser.
 
 ---
 
+### Decided — 2026-12-28
+
+- Practice exam added (school.mock; kit lib/mock.js, MockScreen). Same layout as PSI Part 2: 100 questions, 210 minutes, sections 34/33/33, breaks optional. Its own tab, never a daily task. Target 75%.
+- EA lessons gained a `bank` of extra exam-style questions written for 2026 law (the owner sits May/June 2027). Questions with `taxYear: 2026` hold year-sensitive figures: recheck them in April. Older practice/check questions are still 2025 law.
+- Learning style (owner): repetition, videos, hands-on. Each EA lesson has a hands-on form exercise and, where the topic was confirmed, a free Tom Norton video. Videos 5 and 6 (likely partnerships and C corporations) were not confirmed, so not linked; no search links.
+- The exam vendor is PSI (since Mar 1, 2026), not Prometric.
+
 ### Decided — 2026-12-20 (from the audit)
 - **Study rhythm: 30 minutes on each work day** (about 2 hours a week),
   shown as one "Today" card on the home screen.

@@ -50,7 +50,8 @@ export const lesson = {
     { label: 'Pub 544, Sales and Other Dispositions of Assets', url: 'https://www.irs.gov/publications/p544' },
     { label: 'Pub 551, Basis of Assets', url: 'https://www.irs.gov/publications/p551' },
     { label: 'Pub 547, Casualties, Disasters, and Thefts', url: 'https://www.irs.gov/publications/p547' },
-    { label: 'Tangible property final regulations (FAQ)', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/tangible-property-final-regulations' }
+    { label: 'Tangible property final regulations (FAQ)', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/tangible-property-final-regulations' },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 3: basis, depreciation, sale of business assets", url: "https://www.youtube.com/watch?v=MupztLMJmGk" }
   ],
   practice: [
     {
@@ -96,6 +97,19 @@ export const lesson = {
         { text: '$5,000', feedback: 'The $5,000 is reduced dollar-for-dollar by costs above $50,000.' },
         { text: '$53,000', feedback: 'Start-up costs are not fully deductible at once.' },
         { text: '$0', feedback: 'The phase-out removes the deduction only at $55,000.' }
+      ]
+    },
+    {
+      type: 'written',
+      id: "ea2-assets-depreciation-hands-on",
+      prompt: "Hands-on: fill in Form 4562 and Form 4797 for this client.",
+      scenario: "Made-up client: a contractor's S corporation, 2026. Placed in service in March: a new excavator $180,000 and used trailers $40,000 (7-year property). Business income before depreciation: $150,000. They want \u00a7179 up to income, then bonus on the rest. Also sold: an old skid steer bought for $60,000, depreciated $48,000, sold for $25,000. Find: (1) \u00a7179 amount (Part I). (2) bonus depreciation (Part II). (3) the gain on the skid steer and its character (Form 4797 Part III).",
+      modelAnswer: "(1) \u00a7179: the limit is $2,560,000 and property is well under $4,090,000, so the only cap is the $150,000 business income limit. Elect $150,000 (\u00a7179 can't create a loss).\n(2) The remaining basis, $220,000 - $150,000 = $70,000, gets 100% bonus (acquired after Jan 19, 2025, used property qualifies if not previously used by the taxpayer). Bonus can create a loss, so total 2026 depreciation = $220,000.\n(3) Adjusted basis $60,000 - $48,000 = $12,000. Gain $25,000 - $12,000 = $13,000, all \u00a71245 ordinary recapture (less than the $48,000 taken). Form 4797 Part III, then Part II.",
+      keyPoints: [
+        "\u00a7179 limited to $150,000 of business income",
+        "100% bonus on the remaining $70,000, including used property",
+        "Skid steer adjusted basis $12,000 and gain $13,000",
+        "All $13,000 is \u00a71245 ordinary income"
       ]
     }
   ],
@@ -208,6 +222,134 @@ export const lesson = {
         { text: '$4,000', feedback: 'Using FMV ($9,000 − $5,000) is the rule for personal property or partial destruction, not total destruction of business property.' },
         { text: '$12,000', feedback: 'Insurance reimbursement reduces the loss.' },
         { text: '$6,900', feedback: 'The $100 and 10%-of-AGI floors apply only to personal-use property.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-assets-depreciation-b1",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "In 2026, a business places $4,200,000 of \u00a7179 property in service. What is the most it can expense under \u00a7179, before the business-income limit?",
+      correct: "$2,450,000",
+      explanation: "Rev. Proc. 2025-32: for 2026 the \u00a7179 limit is $2,560,000, reduced dollar for dollar by property over $4,090,000. $4,200,000 - $4,090,000 = $110,000. $2,560,000 - $110,000 = $2,450,000.",
+      distractors: [
+        { text: "$2,560,000", feedback: "The limit is reduced because more than $4,090,000 was placed in service." },
+        { text: "$2,390,000", feedback: "This uses the 2025 amounts ($2,500,000 and $4,000,000)." },
+        { text: "$1,250,000", feedback: "That was the limit before the 2025 tax law." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b2",
+      prompt: "A sole proprietor elects $50,000 of \u00a7179 expense. Business taxable income before \u00a7179 is $30,000. What is the result?",
+      correct: "$30,000 is deducted and $20,000 carries forward",
+      explanation: "\u00a7179(b)(3): the deduction can't be more than taxable income from active businesses. The excess carries forward with no time limit.",
+      distractors: [
+        { text: "$50,000 deducted, creating a $20,000 loss", feedback: "\u00a7179 can't create a loss." },
+        { text: "$30,000 deducted and $20,000 lost", feedback: "The excess carries forward." },
+        { text: "No \u00a7179 is allowed", feedback: "It is allowed up to business income." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b3",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "What bonus depreciation rate applies to new or used qualifying equipment bought and placed in service in 2026?",
+      correct: "100%, unless the business elects out",
+      explanation: "\u00a7168(k) as amended in 2025: property acquired after January 19, 2025, gets 100% bonus depreciation for good. A business can elect out by class.",
+      distractors: [
+        { text: "20%", feedback: "20% was the phase-down rate scheduled for 2026 before the 2025 law." },
+        { text: "40%", feedback: "40% was the scheduled 2025 rate for property bought before Jan 20, 2025." },
+        { text: "60%", feedback: "60% applied to property placed in service in 2024." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b4",
+      prompt: "When does the mid-quarter convention apply to MACRS personal property?",
+      correct: "When more than 40% of the year's depreciable basis is placed in service in the last 3 months of the year",
+      explanation: "Pub 946: the test leaves out real property and property expensed under \u00a7179.",
+      distractors: [
+        { text: "When any property is placed in service in the 4th quarter", feedback: "The test is over 40% of basis." },
+        { text: "When the business elects it", feedback: "It is required when the 40% test is met." },
+        { text: "Always for vehicles", feedback: "Vehicles follow the same test." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b5",
+      prompt: "A business buys an office building (not residential). What MACRS method and recovery period apply to the building?",
+      correct: "39 years, straight line, mid-month convention",
+      explanation: "Pub 946: nonresidential real property is 39-year straight line with the mid-month convention. Residential rental property is 27.5 years. Land is not depreciated.",
+      distractors: [
+        { text: "27.5 years, straight line, mid-month", feedback: "That is for residential rental property." },
+        { text: "15 years, 150% declining balance", feedback: "That is for land improvements." },
+        { text: "39 years, half-year convention", feedback: "Real property uses mid-month." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b6",
+      prompt: "Equipment cost $50,000. Depreciation taken was $30,000 (adjusted basis $20,000). It sells for $60,000. How is the $40,000 gain taxed?",
+      correct: "$30,000 ordinary income (\u00a71245 recapture) and $10,000 \u00a71231 gain",
+      explanation: "\u00a71245: gain is ordinary up to the depreciation taken. Gain above the original cost is \u00a71231 gain. Form 4797.",
+      distractors: [
+        { text: "$40,000 \u00a71231 gain", feedback: "Depreciation taken must be recaptured as ordinary income." },
+        { text: "$40,000 ordinary income", feedback: "Only the depreciation part is recaptured." },
+        { text: "$30,000 taxed at 25% and $10,000 capital gain", feedback: "The 25% rate is for real property (unrecaptured \u00a71250 gain)." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b7",
+      prompt: "An individual sells a rental building held 10 years for a $150,000 gain. Straight-line depreciation taken was $80,000. How is the gain treated?",
+      correct: "$80,000 is unrecaptured \u00a71250 gain (taxed at up to 25%) and $70,000 is \u00a71231 gain",
+      explanation: "\u00a71(h)(6): for individuals, gain from straight-line depreciation on real property is unrecaptured \u00a71250 gain, with a maximum 25% rate. The rest is \u00a71231 gain.",
+      distractors: [
+        { text: "$80,000 ordinary income and $70,000 \u00a71231 gain", feedback: "Straight-line depreciation on buildings is not recaptured as ordinary income." },
+        { text: "$150,000 \u00a71231 gain at the normal capital gain rates", feedback: "The depreciation part can be taxed at up to 25%." },
+        { text: "$150,000 ordinary income", feedback: "A building held long-term gives \u00a71231 treatment." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b8",
+      prompt: "A client has a $20,000 net \u00a71231 gain this year. Three years ago, they had a $12,000 net \u00a71231 loss that was deducted as ordinary. How is this year's gain treated?",
+      correct: "$12,000 ordinary income and $8,000 long-term capital gain",
+      explanation: "\u00a71231(c): net \u00a71231 gain is ordinary up to the net \u00a71231 losses of the prior 5 years that haven't been recaptured.",
+      distractors: [
+        { text: "$20,000 long-term capital gain", feedback: "The 5-year lookback recaptures prior losses first." },
+        { text: "$20,000 ordinary income", feedback: "Only the $12,000 of prior losses is recaptured." },
+        { text: "$8,000 long-term capital gain only", feedback: "The $12,000 is still income, just ordinary." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b9",
+      prompt: "A contractor trades in an old work truck for a new one. How is the trade treated for federal tax?",
+      correct: "As a sale of the old truck, with gain or loss recognized; it is not a like-kind exchange",
+      explanation: "\u00a71031 applies only to real property for exchanges after 2017. Trading equipment or vehicles is a taxable disposition (often with \u00a71245 recapture).",
+      distractors: [
+        { text: "Tax-free like-kind exchange", feedback: "Since 2018, \u00a71031 covers only real property." },
+        { text: "Tax-free only if the trucks are the same model", feedback: "Personal property can't qualify under \u00a71031." },
+        { text: "Tax-free if the new truck costs more", feedback: "Personal property can't qualify under \u00a71031." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b10",
+      prompt: "In a \u00a71031 exchange, a client gives up land (basis $200,000, value $500,000). She receives land worth $450,000 plus $50,000 cash. What gain is recognized, and what is her basis in the new land?",
+      correct: "$50,000 gain; $200,000 basis",
+      explanation: "\u00a71031(b) and (d): gain is recognized up to the boot (cash) received. New basis = old basis $200,000 + gain recognized $50,000 - cash received $50,000 = $200,000.",
+      distractors: [
+        { text: "$300,000 gain; $450,000 basis", feedback: "Only the boot is taxed, up to the realized gain." },
+        { text: "$0 gain; $150,000 basis", feedback: "Cash received is taxable boot." },
+        { text: "$50,000 gain; $250,000 basis", feedback: "The cash received also reduces basis." }
+      ]
+    },
+    {
+      id: "ea2-assets-depreciation-b11",
+      prompt: "A business buys another business and pays $90,000 for goodwill. How is the goodwill recovered for tax?",
+      correct: "Amortized straight line over 15 years, starting the month it is acquired",
+      explanation: "\u00a7197: goodwill and most acquired intangibles are amortized over 15 years (Form 4562, Part VI).",
+      distractors: [
+        { text: "Amortized over 5 years", feedback: "Some start-up and organizational costs use 180 months; goodwill is 15 years." },
+        { text: "Depreciated over 39 years", feedback: "That is for nonresidential buildings." },
+        { text: "Not recoverable until the business is sold", feedback: "\u00a7197 allows amortization." }
       ]
     }
   ]

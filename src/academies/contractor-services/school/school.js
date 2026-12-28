@@ -84,6 +84,24 @@ export const school = {
     exam: { label: 'EA Part 2 target', on: '2027-05-31' }
   },
 
+  // The full practice exam (Dec 28, 2026). Laid out like the real Part 2 at
+  // PSI: 100 questions, 3.5 hours, breaks after questions 34 and 67. Its own
+  // tab, never a daily task: sit it on a free weekend morning, about once a
+  // month from March, then weekly in May.
+  mock: {
+    label: 'EA Part 2 practice exam',
+    part: 'ea2',
+    sections: [34, 33, 33],
+    minutes: 210,
+    breakMinutes: 10,
+    target: 0.75,
+    domains: [
+      { label: 'Business entities and considerations', share: 30, lessonIds: ['ea2-entities', 'ea2-partnerships', 'ea2-corporations', 'ea2-s-corps'] },
+      { label: 'Business tax preparation', share: 37, lessonIds: ['ea2-income-expenses', 'ea2-assets-depreciation', 'ea2-qbi-credits-nol', 'ea2-records-advising'] },
+      { label: 'Specialized returns and taxpayers', share: 18, lessonIds: ['ea2-trusts-exempt', 'ea2-retirement-farm-rental'] }
+    ]
+  },
+
   lessons,
   glossary,
   settings

@@ -32,6 +32,8 @@
 //     caseLink: 'A prompt that ties the lesson to the live case (optional)',
 //     practice: [ question, ... ],              // unscored, feedback straight away
 //     check:    [ question, ... ]               // scored, decides "passed"
+//     bank:     [ question, ... ]               // optional: extra exam-style questions,
+//                                              // used only by mixed review and the practice exam
 //   }
 //
 // Questions: see lib/questions.js.
@@ -41,6 +43,7 @@ import { glossaryProblems } from './glossary.js';
 import { questionProblems } from './questions.js';
 import { settingsFor } from '../settings.js';
 import { todayProblems } from './today.js';
+import { mockProblems } from './mock.js';
 
 /** Problems with a school, as sentences. Empty when it is sound. */
 export function schoolProblems(school) {
@@ -89,7 +92,7 @@ export function schoolProblems(school) {
       if (!termIds.has(t)) problems.push(`lesson "${l.id}" uses term "${t}", which is not in the glossary`);
     }
     if (!(l.check || []).length) problems.push(`lesson "${l.id}" has no check questions, so it can never be passed`);
-    for (const q of [...(l.practice || []), ...(l.check || [])]) {
+    for (const q of [...(l.practice || []), ...(l.check || []), ...(l.bank || [])]) {
       problems.push(...questionProblems(q, `lesson "${l.id}" `));
       if (q?.id) {
         if (questionIds.has(q.id)) problems.push(`question id "${q.id}" is used twice — review history would mix them`);
@@ -99,6 +102,7 @@ export function schoolProblems(school) {
   }
 
   problems.push(...todayProblems(school.today, school));
+  problems.push(...mockProblems(school.mock, school));
   problems.push(...settingsFor(school.settings).problems.map((p) => `settings: ${p}`));
   return problems;
 }
