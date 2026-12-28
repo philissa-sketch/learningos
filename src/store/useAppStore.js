@@ -166,6 +166,7 @@ import {
   sumEntries
 } from '../lib/economy.js';
 import { percentToLetter, parsePercent, letterToPercent } from '../lib/gradeScale.js';
+import { writingGradeChanges } from '../lib/writingGradeMerge.js';
 import { mergeAssignmentSources, normalizeAssignmentSources } from '../lib/assignmentSources.js';
 import { todayDateStr, toDateStr } from '../lib/scheduler.js';
 import { scheduledMinutesByDate } from '../lib/scheduledMinutes.js';
@@ -8505,9 +8506,10 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     for (const entry of incomingWritingEntries) {
       const local = localWritingByKey.get(writingKey(entry));
       if (!local) { newWritingRows.push(stripId(entry)); continue; }
-      if (incomingGradeWins(local, entry)) {
-        writingGradeUpdates.push({ id: local.id, grade: entry.grade, gradedAt: entry.gradedAt ?? null });
-      }
+      // The whole grading travels, note and scores included, and a note an
+      // older import dropped is filled in. See lib/writingGradeMerge.js.
+      const gradeChanges = writingGradeChanges(local, entry, incomingGradeWins(local, entry));
+      if (gradeChanges) writingGradeUpdates.push({ id: local.id, ...gradeChanges });
     }
 
     /**

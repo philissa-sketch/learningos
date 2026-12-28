@@ -6,6 +6,12 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 | Date | What changed | Why | Touches saved work? |
 |---|---|---|---|
 
+## 2026-12-28 — Journal notes reach him (parent asked)
+- Loading her file on his computer brought only the letter for a journal entry he already had. Her note, the four scores and the percentage now come with it. Notes an earlier import dropped are filled in the next time her file is loaded.
+- His Writing Journal page has a new "Your graded writing" list: newest first, with the letter, her note and what he wrote. Comments in a grading review that are written for her are never shown there.
+- Saved work: adds notes and scores to graded entries. A newer grade still wins, and no writing is changed.
+- Code: lib/writingGradeMerge.js, Writing/WritingFeedbackCard.jsx. Check: scripts/verify-writing-notes.mjs.
+
 ## 2026-12-22 — Line Plot Lab (audit fix 6)
 - New "Line Plots" tab (Practice). It draws a line plot of his own last 12 weeks (workouts per week, or garden entries per week) and asks 5 number questions (how many weeks, most common, range, at least N, total), checked against the drawn counts.
 - A Today row at the math block on Fridays from Jan 8 until he has scored 4 of 5 or better twice. 10 XP for the first set of a day.
