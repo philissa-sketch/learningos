@@ -7,6 +7,8 @@ import { pairedBuildFor, BUILD_DOCUMENTATION_PROMPTS } from '../../lib/weeklyPla
 import { academyContent } from '../../content/academyContent.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 import { projectPools } from '../../content/slots/projects.js';
+import { drillById } from '../../lib/dailyWriting.js';
+import { WritingFeedbackCard } from './WritingFeedbackCard.jsx';
 
 // Read at call time, not at import: these look the answer up in the school
 // that is open now. They were functions handed over by the school until
@@ -56,6 +58,12 @@ const KINDS = [
   { label: 'Writing skill', items: writingPrompts.filter((p) => p.category === 'skill') },
   { label: 'Recurring project', items: writingPrompts.filter((p) => p.category === 'project') }
 ];
+
+/** The title of any entry, daily drills included, for the graded-writing card. */
+const TITLE_BY_ID = Object.fromEntries(
+  [...writingPrompts, ...KINDS.flatMap((k) => k.items)].map((p) => [p.id, p.title])
+);
+const titleFor = (promptId) => TITLE_BY_ID[promptId] || drillById(promptId)?.title || 'Journal entry';
 
 /**
  * WHEN IT IS DUE, AND WHICH WEEK IT BELONGS TO.
@@ -178,6 +186,8 @@ export function WritingJournal({ onStartPrompt }) {
           </p>
         </div>
       )}
+
+      <WritingFeedbackCard titleFor={titleFor} />
 
       <div className="space-y-3">
         {cards.map(({ item, kind, schedule }, index) => {
