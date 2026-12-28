@@ -10,6 +10,9 @@
 //   3. A Today block on a held course sends her to Finish Up, not into Q3.
 //   4. LessonsView, the garden and linked tests all respect the hold.
 //   5. Nothing is deleted: the hold only filters what is offered.
+//   6. Quarter 3 starts over (Gigi, Dec 28): early Q3+ lesson reads, tests,
+//      review items and projects are set aside at load; Q1/Q2 untouched;
+//      Q3 work from Jan 4 counts; the set-aside rows go to the recycle bin.
 //
 // Run: node checks/check-quarter-hold.mjs [--self-test]
 // ---------------------------------------------------------------------------
@@ -26,6 +29,7 @@ const { QUARTER_OPENS, quarterIsOpen } = await imp('config/quarterOpens.js');
 const { nextStepFor } = await imp('lib/rotatingBlock.js');
 const { catchUpList } = await imp('lib/catchUp.js');
 const { WEEKS } = await imp('config/assessment.js');
+const { setAsideEarlyLaterQuarters, RESTART_ON } = await imp('lib/q3Restart.js');
 
 const herb = WEEKS.herbalism;
 const lastQ2 = [...herb].reverse().find((w) => w.quarter === 2);
@@ -68,6 +72,27 @@ function run({ files = {}, opens = quarterIsOpen } = {}) {
   ok(j.redo.some((l) => inQ3(l.lessonId)) && j.lessons.some((l) => inQ3(l.lessonId)), 'Jan 4: Q3 work comes back');
   ok(Boolean(lastQ2), 'Herbalism has a Quarter 2');
 
+  // 6. Quarter 3 starts over.
+  const q3l = firstQ3.lessons[0];
+  const q2w = herb.find((w) => w.quarter === 2);
+  const r = setAsideEarlyLaterQuarters({
+    lessonReadRows: [{ lessonId: q3l, lastReadAt: '2026-12-17T12:00:00Z' }, { lessonId: q2w.lessons[0], lastReadAt: '2026-12-17T12:00:00Z' },
+      { lessonId: firstQ3.lessons[1], lastReadAt: '2027-01-05T12:00:00Z' }],
+    attemptRows: [{ testId: firstQ3.id, dayKey: '2026-12-12', percent: 25 }, { testId: q2w.id, dayKey: '2026-12-12', percent: 40 },
+      { testId: firstQ3.id, dayKey: '2027-01-06', percent: 80 }, { testId: 'sciencelab-q3-w2', dayKey: '2026-10-22', percent: 50 }],
+    projectRows: [{ projectId: 'pj-m9', doneAt: '2026-12-11T15:58:41Z' }, { projectId: 'pj-m5', doneAt: '2026-12-11T15:58:41Z' }]
+  });
+  ok(RESTART_ON === '2027-01-04', 'Quarter 3 restarts on Jan 4');
+  ok(r.setAside.lessonReadRows.length === 1 && r.setAside.lessonReadRows[0].lessonId === q3l, 'early Q3 lesson read is set aside; Q2 and Jan 5 reads kept');
+  ok(r.setAside.attemptRows.length === 1 && r.setAside.attemptRows[0].dayKey === '2026-12-12', 'early Q3 test is ungraded; Q2 test and Jan 6 Q3 test kept');
+  ok(r.kept.attemptRows.some((a) => a.testId === 'sciencelab-q3-w2'), 'Science Lab "q3" ids are Quarter 2 and are kept');
+  ok(r.setAside.projectRows.length === 1 && r.setAside.projectRows[0].projectId === 'pj-m9', 'early Q3 project undone; Q2 project kept');
+  const store = src('store/useAppStore.js');
+  ok(/for \(const row of restart\.kept\.lessonReadRows\)/.test(store) && /attempts: \[\.\.\.restart\.kept\.attemptRows\]/.test(store)
+    && /restart\.kept\.projectRows/.test(store) && /restart\.kept\.reviewRows/.test(store), 'hydrate loads only the kept rows');
+  ok(/addToRecycleBin\(\[\{[\s\S]*?table: 'q3-restart-snapshot'/.test(store), 'the set-aside rows are copied to the recycle bin');
+  ok(!/delete|clear\(/.test(src('lib/q3Restart.js').replace(/deleted/g, '')), 'the restart deletes nothing');
+
   ok(/step\?\.kind === 'hold'/.test(src('lib/blockLinks.js')), 'a Today block on a held course goes to Finish Up');
   const lv = src('components/Lessons/LessonsView.jsx');
   ok(/const quarterHeld = !quarterIsOpen\(shownQuarter\)/.test(lv), 'LessonsView knows a quarter is held');
@@ -85,6 +110,8 @@ if (process.argv.includes('--self-test')) {
     'no date gate': { opens: () => true },
     'list opens held lessons': { files: { 'components/Lessons/LessonsView.jsx':
       read('components/Lessons/LessonsView.jsx').replace('const open = !quarterHeld && lessonIsOpen', 'const open = lessonIsOpen') } },
+    'hydrate loads everything': { files: { 'store/useAppStore.js':
+      read('store/useAppStore.js').replace('attempts: [...restart.kept.attemptRows]', 'attempts: [...(attemptRows || [])]') } },
     'garden unfiltered': { files: { 'components/Schedule/CatchUpView.jsx':
       read('components/Schedule/CatchUpView.jsx').replace('openQuartersOnly(useAppStore.getState().attemptsByTest())', 'useAppStore.getState().attemptsByTest()') } }
   };
