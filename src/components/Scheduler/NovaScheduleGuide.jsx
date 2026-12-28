@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { openWorkOnly, showsDay } from '../../lib/openWork.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { NovaMessage } from '../Mentor/NovaMessage.jsx';
 import {
@@ -115,7 +116,7 @@ export function NovaScheduleGuide({ mode = 'daily', date = new Date() }) {
   const view = useMemo(() => {
     const today = todayDateStr();
     const { from, to, label } = rangeFor(mode, date);
-    const items = buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations });
+    const items = openWorkOnly(buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations }));
 
     const due = getUpcomingCalendarItems(items, from, to).filter((i) => !i.done);
     // Always as of TODAY — see rule 1 above.
@@ -134,8 +135,8 @@ export function NovaScheduleGuide({ mode = 'daily', date = new Date() }) {
      * month it is four or five plans, which is an inventory rather than an
      * orientation.
      */
-    const weekPlan = mode === 'weekly' ? getWeeklyPlanItems(date) : [];
-    const weekWriting = mode === 'weekly' ? getWeeklyWritingItem(date) : null;
+    const weekPlan = mode === 'weekly' && showsDay(date) ? getWeeklyPlanItems(date) : [];
+    const weekWriting = mode === 'weekly' && showsDay(date) ? getWeeklyWritingItem(date) : null;
 
     return {
       label, due, overdue, weekPlan, weekWriting,

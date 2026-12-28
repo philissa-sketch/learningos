@@ -33,7 +33,16 @@
  *                 'calendar'  '<id> 2027' — the calendar year the period
  *                             falls in, for a period the school files that way
  *
- * Both are optional. A school that answers neither gates nothing: every date
+ *   OPENS_ON    { '<row label>': 'YYYY-MM-DD' }: the day a period really opens,
+ *               when that is later than the first of its first month. Until then
+ *               the school is still in the period before it. See `heldDate`.
+ *
+ *   HIDE_LATER_PERIODS
+ *               true when work from a period that has not opened yet should not
+ *               be shown on the learner's screens at all. Left out, later work
+ *               is listed with the date it opens. See src/lib/openWork.js.
+ *
+ * All are optional. A school that answers none gates nothing: every date
  * has started, no period is current, and no piece of work is ever locked. That
  * is the honest answer for a school that has not said when its year runs.
  *
@@ -54,7 +63,7 @@
  */
 
 /** What the platform asks this slot for. */
-export const SCHOOL_YEAR_QUESTIONS = Object.freeze(['FIRST_DAY', 'PERIODS']);
+export const SCHOOL_YEAR_QUESTIONS = Object.freeze(['FIRST_DAY', 'PERIODS', 'OPENS_ON', 'HIDE_LATER_PERIODS']);
 
 const slot = (content) => (content && typeof content.schoolYear === 'object' && content.schoolYear) || {};
 const pad = (n) => String(n).padStart(2, '0');
@@ -144,6 +153,34 @@ export function currentPeriod(content, date = new Date()) {
     schoolYearLabel,
     batchLabel
   };
+}
+
+/**
+ * The date to answer from, given the periods the school is holding back.
+ *
+ * Inside a held period this is the last day of the period before it, so every
+ * "which period are we in" answer agrees that the held one has not started.
+ * Outside one it is the date that came in.
+ */
+export function heldDate(content, date = new Date()) {
+  const opens = slot(content).OPENS_ON;
+  if (!opens || typeof opens !== 'object') return date;
+  const key = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  let earliest = null;
+  for (const [label, day] of Object.entries(opens)) {
+    if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    const begins = periodOpensOn(content, label);
+    if (!begins || key < begins || key >= day) continue;
+    if (!earliest || begins < earliest) earliest = begins;
+  }
+  if (!earliest) return date;
+  const [y, m, d] = earliest.split('-').map(Number);
+  return new Date(y, m - 1, d - 1, 12);
+}
+
+/** Should work from a period that has not opened stay off the learner's screens? */
+export function hidesLaterPeriods(content) {
+  return slot(content).HIDE_LATER_PERIODS === true;
 }
 
 function idsPattern(periods) {

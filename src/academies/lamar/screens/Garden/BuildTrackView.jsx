@@ -3,6 +3,7 @@ import { useAppStore } from '../../../../store/useAppStore.js';
 import { SUN_ZONES, SURVEY_DAYS_WANTED, sunSurveyStats, zoneClass } from '../../../../lib/sunSurvey.js';
 import { gardenCalendarItems } from '../../../../lib/plannerFeeds.js';
 import { wateringStats, formatAmounts } from '../../../../lib/wateringLog.js';
+import { showsQuarter } from '../../../../lib/openWork.js';
 import { useToday } from '../../../../lib/useToday.js';
 import { parseDateStr } from '../../../../lib/scheduler.js';
 import { academyContent } from '../../../../content/academyContent.js';
@@ -127,7 +128,8 @@ export function BuildTrackView({ onOpenProject }) {
         </p>
       </div>
 
-      {gardenBuildTrack.map((build) => {
+      {/* Builds from a quarter that has not opened wait (Dec 28, 2026). */}
+      {gardenBuildTrack.filter((b) => showsQuarter(b.quarter)).map((build) => {
         const unlocked = build.gatedBy === null || surveyWrittenUp;
         const sched = scheduleByProject[build.projectId] || null;
         const minutes = minutesByProject[build.projectId] ?? null;
@@ -360,6 +362,7 @@ export function BuildTrackView({ onOpenProject }) {
         );
       })}
 
+      {showsQuarter(gardenCapstone.quarter) && (
       <div className="rounded-xl border border-signal-amber/40 bg-signal-amber/5 p-5 shadow-panel">
         <p className="text-xs font-display uppercase tracking-widest text-signal-amber">
           The capstone · {gardenCapstone.when}
@@ -380,6 +383,7 @@ export function BuildTrackView({ onOpenProject }) {
           between now and April is data for this build.
         </p>
       </div>
+      )}
     </div>
   );
 }

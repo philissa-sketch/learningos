@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { isLessonCleared, isMovedOn } from '../../engine/lessonScoring.js';
 import { hasSchoolStarted, schoolYearStartDate, getCurrentQuarter, quarterOpensOn } from '../../lib/schoolQuarter.js';
+import { showsQuarter } from '../../lib/openWork.js';
 import { isLessonOpen, subjectQuarterStatus } from '../../lib/quarterAvailability.js';
 import { parseDateStr } from '../../lib/scheduler.js';
 import { lessonMatchesQuery } from '../../lib/lessonSearch.js';
@@ -94,6 +95,7 @@ export function LessonRoster({
   let matchCount = 0;
   for (const lesson of allLessons) {
     if (!activeSubjects.includes(lesson.subject)) continue; // archived subjects: Khan Academy owns this now, not browsable here
+    if (!showsQuarter(lesson.quarter)) continue; // a school can keep later quarters off this list
     if (!matchesQuery(lesson)) continue;
     matchCount += 1;
     bySubject[lesson.subject] ??= [];
@@ -174,7 +176,7 @@ export function LessonRoster({
           <QuietQuarterNote
             subject={subject}
             status={subjectQuarterStatus(subject, {
-              lessons: allLessons,
+              lessons: allLessons.filter((l) => showsQuarter(l.quarter)),
               khanAcademyAssignments,
               currentBatchLabel: getCurrentQuarter().batchLabel
             })}

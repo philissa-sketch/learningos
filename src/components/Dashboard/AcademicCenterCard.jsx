@@ -10,6 +10,7 @@ import {
   parseDateStr
 } from '../../lib/scheduler.js';
 import { orderBooks } from '../../lib/academicOrder.js';
+import { openWorkOnly } from '../../lib/openWork.js';
 import { derivedPlannerItems, withoutPausedPlanner } from '../../lib/plannerFeeds.js';
 import { academyContent } from '../../content/academyContent.js';
 
@@ -58,7 +59,7 @@ const LOOKAHEAD_DAYS = 7;
  */
 export function AcademicCenterCard({ onOpenAcademicCenter, onOpenItem = null }) {
   const academicBooks = useAppStore((s) => s.academicBooks);
-  const academicAssignments = useAppStore((s) => s.academicAssignments);
+  const academicAssignments = openWorkOnly(useAppStore((s) => s.academicAssignments));
   // Field trips are the THIRD dated table. Left out of every calendar
   // until Aug 28, when a trip came due and nothing told her.
   const fieldTrips = useAppStore((s) => s.fieldTrips);
@@ -96,10 +97,10 @@ export function AcademicCenterCard({ onOpenAcademicCenter, onOpenItem = null }) 
    * Same two sources, same order, as ParentDashboard's Coming Up.
    */
   // Dec 21, 2026: a school's PLANNER_PAUSE leaves her Planner rows off this card.
-  const items = withoutPausedPlanner([
+  const items = openWorkOnly(withoutPausedPlanner([
     ...buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations }),
     ...derivedPlannerItems({ writingEntries, gardenLog })
-  ], today);
+  ], today));
   const upcoming = getUpcomingCalendarItems(items, today, through).filter((i) => !i.done);
   const overdue = getOverdueCalendarItems(items, today);
 

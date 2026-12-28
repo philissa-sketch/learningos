@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { openWorkOnly } from '../../lib/openWork.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { buildCalendarItems, getUpcomingCalendarItems, getOverdueCalendarItems, addDays, toDateStr, weekdayLabel, formatShortDate } from '../../lib/scheduler.js';
 import { NovaMessage } from './NovaMessage.jsx';
@@ -62,7 +63,7 @@ export function NovaDashboardGreeting({ patternKind = 'core', isFlex = false, ne
   const overdue = useMemo(() => {
     const today = todayDateStr();
     const items = getOverdueCalendarItems(
-      buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations }),
+      openWorkOnly(buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations })),
       today
     );
     if (!items.length) return null;
@@ -77,7 +78,7 @@ export function NovaDashboardGreeting({ patternKind = 'core', isFlex = false, ne
     const today = todayDateStr();
     const through = toDateStr(addDays(parseDateStr(today), 7));
     const items = getUpcomingCalendarItems(
-      buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations }),
+      openWorkOnly(buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations })),
       today,
       through
     ).filter((i) => !i.done);

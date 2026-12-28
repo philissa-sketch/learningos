@@ -6,6 +6,14 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 | Date | What changed | Why | Touches saved work? |
 |---|---|---|---|
 
+## 2026-12-28 — Only this quarter and back work on his screens (parent asked)
+- Quarter 3, Quarter 4 and Summer items no longer show on his screens until they open: Lesson Roster, Academic Center assignments and books, Writing Journal, Schedule, Morning Meeting, the "what's due" card, Nova's messages, and the garden calendar and builds. Unfinished Quarter 1 and 2 work all stays, including Quarter 2 papers with January dates. Before, later work was listed with a lock.
+- Quarter 3 opens Monday, Jan 4, 2027 (parent's choice). By month alone it would have opened Friday, Jan 1. To move it, change `OPENS_ON` in data/schoolYear/schoolYear.js.
+- Field trips and Planner rows dated in a later quarter wait too. The Parent Dashboard still shows the whole year.
+- The "Body systems" project is dropped. The unit that teaches it left his science plan on Aug 9, so it asked for something he was never taught.
+- Saved work: nothing is deleted except an untouched Body systems row (a copy goes to the recycle bin). A row marked in progress with nothing turned in stays saved and is only left off the lists; one holding real work still shows.
+- Code: lib/openWork.js, lib/retiredSlots.js, content/slots/schoolYear.js (`heldDate`). Check: scripts/verify-later-quarters-hidden.mjs.
+
 ## 2026-12-28 — Journal notes reach him (parent asked)
 - Loading her file on his computer brought only the letter for a journal entry he already had. Her note, the four scores and the percentage now come with it. Notes an earlier import dropped are filled in the next time her file is loaded.
 - His Writing Journal page has a new "Your graded writing" list: newest first, with the letter, her note and what he wrote. Comments in a grading review that are written for her are never shown there.

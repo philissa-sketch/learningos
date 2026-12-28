@@ -1,5 +1,6 @@
 import { derivedPlannerItems } from './plannerFeeds.js';
 import { buildCalendarItems } from './scheduler.js';
+import { openWorkOnly } from './openWork.js';
 import { academyContent } from '../content/academyContent.js';
 
 const { milestonesFor = () => [] } = academyContent().academicCenter;
@@ -68,6 +69,7 @@ function buildMilestoneItems({ assignments = [], academicAssignments = [] }) {
         stepTotal: steps.length,
         isFinalStep: i === steps.length - 1,
         source: 'milestone',
+        quarter: a.quarter || null,
         // The assignment this step belongs to, and which table it is in.
         recordId: a.id,
         recordSource: source
@@ -105,7 +107,8 @@ export function buildPlannerItems(sources) {
  */
 export function buildPlannerItemsByDate(sources) {
   const byDate = new Map();
-  for (const item of buildPlannerItems(sources)) {
+  // Read only by the learner's Schedule tab, so later quarters stay off it.
+  for (const item of openWorkOnly(buildPlannerItems(sources))) {
     const list = byDate.get(item.dueDate);
     if (list) list.push(item);
     else byDate.set(item.dueDate, [item]);

@@ -7,6 +7,8 @@ import { pairedBuildFor, BUILD_DOCUMENTATION_PROMPTS } from '../../lib/weeklyPla
 import { academyContent } from '../../content/academyContent.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 import { projectPools } from '../../content/slots/projects.js';
+import { showsQuarter } from '../../lib/openWork.js';
+import { hidesLaterQuarters } from '../../lib/schoolQuarter.js';
 import { drillById } from '../../lib/dailyWriting.js';
 import { WritingFeedbackCard } from './WritingFeedbackCard.jsx';
 
@@ -128,9 +130,9 @@ export function WritingJournal({ onStartPrompt }) {
       items.map((item) => ({
         item,
         kind: label,
-        schedule: scheduleForItem(item.id, { writingEntries, gardenLog, today })
+        schedule: scheduleForItem(item.id, { writingEntries, gardenLog, today, openOnly: true })
       }))
-    );
+    ).filter((row) => !row.schedule?.laterOnly && showsQuarter(row.item.quarter));
     return orderScheduledCards(rows);
   }, [writingEntries, gardenLog, today]);
 
@@ -182,7 +184,9 @@ export function WritingJournal({ onStartPrompt }) {
             ))}
           </div>
           <p className="mt-2 text-[11px] text-ink-600">
-            Everything below is the full year, in the order it comes due.
+            {hidesLaterQuarters()
+              ? 'Everything below is this quarter and any back work, in the order it comes due.'
+              : 'Everything below is the full year, in the order it comes due.'}
           </p>
         </div>
       )}

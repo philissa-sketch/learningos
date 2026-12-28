@@ -63,3 +63,15 @@ export const PERIODS = [
   { id: 'Q4', label: 'Leadership & Life', months: [4, 5] },
   { id: 'Summer', label: 'Summer Session', months: [6, 7], labelYear: 'calendar' }
 ];
+
+/**
+ * QUARTER 3 OPENS WITH SCHOOL, NOT WITH THE CALENDAR. (Dec 28, 2026.)
+ *
+ * The parent: no Quarter 3 or Quarter 4 items on his app; back work comes
+ * first. The months above would open Q3 on Friday Jan 1, three days before
+ * school is back. Change this one date to open it earlier or later.
+ */
+export const OPENS_ON = { 'Q3 2026-2027': '2027-01-04' };
+
+/** Later quarters are not listed on his screens until they open. Hers show the whole year. */
+export const HIDE_LATER_PERIODS = true;

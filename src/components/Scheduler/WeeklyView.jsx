@@ -7,6 +7,7 @@ import {
   getWeekDates,
   addDays
 } from '../../lib/scheduler.js';
+import { showsDay } from '../../lib/openWork.js';
 import { buildPlannerItemsByDate } from '../../lib/plannerCalendar.js';
 import { academyContent } from '../../content/academyContent.js';
 import { getThisWeeksScheduledIds as slotGetThisWeeksScheduledIds } from '../../content/slots/writing.js';
@@ -61,7 +62,7 @@ export function WeeklyView({ date, onChangeDate, onSelectDay }) {
   // Union of scheduled writing/project ids across every day actually in
   // this calendar week — handles the rare week that straddles two
   // different school-week numbers without assuming they're the same.
-  const scheduledIds = Array.from(new Set(weekDates.flatMap((d) => getThisWeeksScheduledIds(d))));
+  const scheduledIds = Array.from(new Set(weekDates.filter((d) => showsDay(d)).flatMap((d) => getThisWeeksScheduledIds(d))));
   const weekItems = scheduledIds.map(findItemById).filter(Boolean);
 
   return (

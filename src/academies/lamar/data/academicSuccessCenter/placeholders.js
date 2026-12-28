@@ -528,9 +528,8 @@ export const quarterlyAcademicPlaceholders = {
     'Q1 2026-2027': [
       { slotId: 'asg::science::Q1::1', type: 'Portfolio Entry', format: 'build', dueDate: '2026-09-25', title: 'Cell model — build it, label it, explain what each part does', note: 'Build a 3D model of an animal or a plant cell — clay, recycled parts, whatever you have. Label at least 8 organelles and write one sentence for each saying what it does for the cell. Say which material you used for which part and why that material fits the real thing\'s job. Photograph the finished model and put the link on this card.' }
     ],
-    'Q2 2026-2027': [
-      { slotId: 'asg::science::Q2::1', type: 'Portfolio Entry', format: 'investigation', dueDate: '2026-12-02', title: 'Body systems — trace one path from breath to working muscle', note: 'Follow one oxygen molecule from the air you breathe to a muscle cell doing work. Name every structure it passes through, in order — at least 8 — and what happens at each one. Draw the path as a labelled diagram. Finish with what changes when you run, and why your body does that.' }
-    ],
+    // Q2 held the Body systems investigation until Dec 28, 2026. It was dropped:
+    // see RETIRED_ASSIGNMENT_SLOTS. Nothing he was taught covers it.
     'Q3 2026-2027': [
       { slotId: 'asg::science::Q3::1', type: 'Reading Assignment', dueDate: '2027-02-26', title: 'Genetics: Breaking the Code of Your DNA — weekly chapter pacing', note: 'Weekly chapter pacing. Read it for itself — what used to be a scientific review of it is now the genetics investigation below, three weeks after you finish.' },
       /**

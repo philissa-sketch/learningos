@@ -5,6 +5,7 @@ import { writerFormatFor } from '../../lib/readingResponse.js';
 import { BuildPhotoLink, BuildPhotoFile } from './BuildPhotoLink.jsx';
 import { useAppStore } from '../../store/useAppStore.js';
 import { getCurrentQuarter } from '../../lib/schoolQuarter.js';
+import { openWorkOnly } from '../../lib/openWork.js';
 import { todayDateStr } from '../../lib/scheduler.js';
 import { WritingCheckerLink } from '../Writing/WritingCheckerLink.jsx';
 import { orderAssignments } from '../../lib/academicOrder.js';
@@ -37,7 +38,7 @@ const { findFormat = () => null, formatsForType = () => [], hasMilestones = () =
  * the toggle below reveals them here too.
  */
 export function AcademicAssignmentsView({ focusAssignmentId = null }) {
-  const academicAssignments = useAppStore((s) => s.academicAssignments);
+  const academicAssignments = openWorkOnly(useAppStore((s) => s.academicAssignments));
   const setAcademicAssignmentStatus = useAppStore((s) => s.setAcademicAssignmentStatus);
   const toggleAssignmentMilestone = useAppStore((s) => s.toggleAssignmentMilestone);
   const saveAssignmentReflection = useAppStore((s) => s.saveAssignmentReflection);
