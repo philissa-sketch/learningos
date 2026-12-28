@@ -117,6 +117,8 @@ import { itemsForStrand } from '../data/diagnostic/index.js';
 import { HUMANBODY_MODULES } from '../data/lessons/humanbodyCourse.js';
 import { getCurrentRank } from '../lib/ranks.js';
 import { DEFAULT_SCHEDULE } from '../config/schedule.js';
+import { setAsideEarlyLaterQuarters, setAsideCount } from '../lib/q3Restart.js';
+import { addToRecycleBin } from '../../../lib/recycleBin.js';
 import { wordCount } from '../data/journal/journalPrompts.js';
 import { WRITING_FINAL_STEP } from '../data/writing/writingPieces.js';
 import { applyMathOutcome, pickSkillsReview, addCheckIn, buildCheckInRecord } from '../lib/skillsBlock.js';
@@ -311,6 +313,29 @@ export const useAppStore = create((set, get) => ({
         loadSpellingResults()
       ]);
 
+      // Dec 28 2026 — Quarter 3 starts over on Jan 4 (lib/q3Restart.js). Early
+      // Quarter 3+ rows are SET ASIDE here, not deleted: they stay in her
+      // database and export, and the first time a copy also goes to the
+      // recycle bin. Quarter 1 and 2 are never touched.
+      const restart = setAsideEarlyLaterQuarters({
+        lessonReadRows: lessonReadRows || [],
+        attemptRows: attemptRows || [],
+        reviewRows: reviewRows || [],
+        projectRows: projectRows || []
+      });
+      if (setAsideCount(restart.setAside) > 0 && !(await readMeta('q3RestartBinnedAt', null))) {
+        try {
+          await addToRecycleBin([{
+            label: 'Quarter 3 starts over Jan 4 2027 — early Quarter 3 work set aside (still in her database)',
+            table: 'q3-restart-snapshot',
+            row: restart.setAside
+          }]);
+          await writeMeta('q3RestartBinnedAt', new Date().toISOString());
+        } catch {
+          /* the rows are still in her database either way */
+        }
+      }
+
       const gameEntries = cleanEntries(await readMeta('gameEntries', {}));
       const readingRereads = (await readMeta('readingRereads', {})) || {};
       const lessonWork = cleanAllWork(await readMeta('lessonWork', {}));
@@ -319,16 +344,16 @@ export const useAppStore = create((set, get) => ({
       for (const row of scheduleDayRows || []) scheduleDays[row.dayKey] = row;
 
       const lessonReads = {};
-      for (const row of lessonReadRows || []) lessonReads[row.lessonId] = row;
+      for (const row of restart.kept.lessonReadRows) lessonReads[row.lessonId] = row;
 
       const projectStatus = {};
-      for (const row of projectRows || []) projectStatus[row.projectId] = row;
+      for (const row of restart.kept.projectRows) projectStatus[row.projectId] = row;
 
       const baselines = {};
       for (const row of baselineRows || []) baselines[row.trackId] = row;
 
       const reviewItems = {};
-      for (const row of reviewRows || []) reviewItems[row.questionId] = row;
+      for (const row of restart.kept.reviewRows) reviewItems[row.questionId] = row;
 
       const strands = {};
       for (const id of STRAND_IDS) strands[id] = initialStrandState(id);
@@ -373,7 +398,7 @@ export const useAppStore = create((set, get) => ({
         lessonReads,
         projectStatus,
         reviewItems,
-        attempts: (attemptRows || []).sort((a, b) => (a.at < b.at ? -1 : 1)),
+        attempts: [...restart.kept.attemptRows].sort((a, b) => (a.at < b.at ? -1 : 1)),
         lastWarmUpDay,
         roomLook: roomLook || null,
         skillsBlockState: skillsBlockState || DEFAULT_SKILLS_BLOCK_STATE,

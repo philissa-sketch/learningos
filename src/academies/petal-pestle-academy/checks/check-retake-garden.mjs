@@ -103,7 +103,8 @@ if (!gcomp.includes('{visible.map((p) => {') || !gcomp.includes('hiddenWaiting >
 const view = readFileSync(join(root, 'components/Schedule/CatchUpView.jsx'), 'utf8');
 if ((view.match(/\{garden\}/g) || []).length < 2) fails.push('Catch-Up should show the garden both with work open and when she is caught up');
 if (!view.includes('owedTestIds={(work.tests || []).map((t) => t.testId)}')) fails.push('the garden is not told which tests are owed');
-if (!view.includes('attemptsByTest={useAppStore.getState().attemptsByTest()}')) fails.push('the garden is not given her attempts');
+// Dec 28 2026: filtered to quarters that have opened (check-quarter-hold).
+if (!view.includes('attemptsByTest={openQuartersOnly(useAppStore.getState().attemptsByTest())}')) fails.push('the garden is not given her attempts');
 
 if (fails.length) {
   console.log('FAIL\n- ' + fails.join('\n- '));
