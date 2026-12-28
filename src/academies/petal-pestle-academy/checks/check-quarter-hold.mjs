@@ -1,0 +1,102 @@
+// ---------------------------------------------------------------------------
+// check-quarter-hold.mjs — no Quarter 3 course work before it opens (Dec 28 2026).
+//
+// Gigi: "Azianna's school work has went into Qtr 3 work which doesn't start
+// until Jan 4th."
+//
+//   1. nextStepFor holds a step in an unopened quarter ({ kind: 'hold' }).
+//   2. Finish Up lists no lesson, redo or test from an unopened quarter, and
+//      lists them again on the day it opens.
+//   3. A Today block on a held course sends her to Finish Up, not into Q3.
+//   4. LessonsView, the garden and linked tests all respect the hold.
+//   5. Nothing is deleted: the hold only filters what is offered.
+//
+// Run: node checks/check-quarter-hold.mjs [--self-test]
+// ---------------------------------------------------------------------------
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const read = (p) => readFileSync(join(root, p), 'utf8');
+const imp = (p) => import(pathToFileURL(join(root, p)));
+
+const { QUARTER_OPENS, quarterIsOpen } = await imp('config/quarterOpens.js');
+const { nextStepFor } = await imp('lib/rotatingBlock.js');
+const { catchUpList } = await imp('lib/catchUp.js');
+const { WEEKS } = await imp('config/assessment.js');
+
+const herb = WEEKS.herbalism;
+const lastQ2 = [...herb].reverse().find((w) => w.quarter === 2);
+const firstQ3 = herb.find((w) => w.quarter === 3);
+
+// Every Herbalism lesson through Q2 passed and every Q2 test passed.
+const passedRead = { lastReadAt: '2026-12-10T12:00:00.000Z', practice: { passed: true } };
+const lessonReads = {};
+const attemptsByTest = {};
+for (const w of herb.filter((x) => x.quarter <= 2)) {
+  for (const l of w.lessons) lessonReads[l] = { lessonId: l, ...passedRead };
+  attemptsByTest[w.id] = [{ kind: 'weekly', at: '2026-12-10', percent: 90 }];
+}
+
+function run({ files = {}, opens = quarterIsOpen } = {}) {
+  const fails = [];
+  const ok = (c, m) => { if (!c) fails.push(m); };
+  const src = (p) => files[p] ?? read(p);
+
+  ok(QUARTER_OPENS[3] === '2027-01-04', 'Quarter 3 opens Monday Jan 4 2027');
+  ok(!opens(3, '2027-01-03') && opens(3, '2027-01-04') && opens(2, '2026-12-28'), 'quarterIsOpen reads the date');
+
+  const dec = nextStepFor('herbalism', { lessonReads, attemptsByTest, today: '2026-12-28' });
+  ok(dec?.kind === 'hold' && dec.quarter === 3, 'Dec 28: Herbalism after Q2 is held, not a Q3 lesson');
+  const jan = nextStepFor('herbalism', { lessonReads, attemptsByTest, today: '2027-01-04' });
+  ok(jan?.kind === 'lesson' && jan.week.id === firstQ3.id, 'Jan 4: the first Q3 lesson opens');
+
+  const args = {
+    lessonsRead: Object.keys(lessonReads),
+    attemptsByTest: { ...attemptsByTest, [firstQ3.id]: [{ kind: 'weekly', at: '2026-12-12', percent: 40 }] },
+    lessonReadRows: [...Object.values(lessonReads), { lessonId: firstQ3.lessons[0], lastReadAt: '2026-12-12T12:00:00Z', practice: { passed: false } }],
+    sessionsByCourse: { herbalism: 3 }
+  };
+  const inQ3 = (id) => firstQ3.lessons.includes(id) || herb.some((w) => w.quarter === 3 && w.lessons.includes(id));
+  const d = catchUpList({ ...args, today: new Date(2026, 11, 28, 12) });
+  ok(!d.lessons.some((l) => inQ3(l.lessonId)), 'Dec 28: Finish Up lists no new Q3 lesson');
+  ok(!d.redo.some((l) => inQ3(l.lessonId)), 'Dec 28: Finish Up lists no Q3 lesson to redo');
+  ok(!d.tests.some((t) => t.testId === firstQ3.id), 'Dec 28: Finish Up lists no Q3 test');
+  const j = catchUpList({ ...args, today: new Date(2027, 0, 4, 12) });
+  ok(j.redo.some((l) => inQ3(l.lessonId)) && j.lessons.some((l) => inQ3(l.lessonId)), 'Jan 4: Q3 work comes back');
+  ok(Boolean(lastQ2), 'Herbalism has a Quarter 2');
+
+  ok(/step\?\.kind === 'hold'/.test(src('lib/blockLinks.js')), 'a Today block on a held course goes to Finish Up');
+  const lv = src('components/Lessons/LessonsView.jsx');
+  ok(/const quarterHeld = !quarterIsOpen\(shownQuarter\)/.test(lv), 'LessonsView knows a quarter is held');
+  ok(/const open = !quarterHeld && lessonIsOpen/.test(lv), 'held quarter: no lesson opens from the list');
+  ok(/\) : quarterHeld \? \(\s*<p className="mt-2\.5/.test(lv), 'held quarter: week test does not start');
+  ok(/if \(!quarterIsOpen\(which\.quarter\)\)/.test(lv), 'held quarter: a linked test does not start');
+  ok(/step\.kind === 'hold'/.test(lv), '"You are up to" says when the quarter opens');
+  ok(/openQuartersOnly\(useAppStore\.getState\(\)\.attemptsByTest\(\)\)/.test(src('components/Schedule/CatchUpView.jsx')), 'garden shows no held-quarter plot');
+  ok(!/\.delete\(|bulkDelete|clear\(\)/.test(src('config/quarterOpens.js')), 'the hold deletes nothing');
+  return fails;
+}
+
+if (process.argv.includes('--self-test')) {
+  const mutants = {
+    'no date gate': { opens: () => true },
+    'list opens held lessons': { files: { 'components/Lessons/LessonsView.jsx':
+      read('components/Lessons/LessonsView.jsx').replace('const open = !quarterHeld && lessonIsOpen', 'const open = lessonIsOpen') } },
+    'garden unfiltered': { files: { 'components/Schedule/CatchUpView.jsx':
+      read('components/Schedule/CatchUpView.jsx').replace('openQuartersOnly(useAppStore.getState().attemptsByTest())', 'useAppStore.getState().attemptsByTest()') } }
+  };
+  let bad = 0;
+  for (const [name, m] of Object.entries(mutants)) {
+    const f = run(m);
+    console.log(`${f.length ? 'caught ' : 'MISSED '} ${name}`);
+    if (!f.length) bad++;
+  }
+  process.exit(bad ? 1 : 0);
+}
+
+const fails = run();
+if (fails.length) { for (const f of fails) console.log(`FAIL  ${f}`); process.exit(1); }
+console.log('PASS  check-quarter-hold: no Quarter 3 work before Jan 4, nothing deleted');

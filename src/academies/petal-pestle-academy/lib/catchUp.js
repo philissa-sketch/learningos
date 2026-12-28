@@ -35,6 +35,7 @@
 // ---------------------------------------------------------------------------
 
 import { allWeeks } from '../config/assessment.js';
+import { quarterIsOpen } from '../config/quarterOpens.js';
 import { PROJECTS, PROJECTS_COURSE } from '../config/projects.js';
 // v3.25 — Friday could not offer a Science Lab lesson she had missed, because
 // this asked Herbalism for the lesson and got null.
@@ -126,11 +127,12 @@ function lessonRow(lid, course, weekOf) {
  * here, on their own and all of them, and "this week's lessons" below lists
  * only lessons she has never read.
  */
-export function lessonsToRedo(lessonReadRows = []) {
+export function lessonsToRedo(lessonReadRows = [], today = new Date()) {
   const weekOf = new Map();
   for (const w of allWeeks()) for (const l of w.lessons) weekOf.set(l, w);
   return (lessonReadRows || [])
-    .filter((r) => r && r.lessonId && weekOf.has(r.lessonId) && !lessonCounts(r))
+    // Dec 28 2026: nothing from a quarter that has not opened (config/quarterOpens.js).
+    .filter((r) => r && r.lessonId && weekOf.has(r.lessonId) && !lessonCounts(r) && quarterIsOpen(weekOf.get(r.lessonId).quarter, today))
     .map((r) => ({
       ...lessonRow(r.lessonId, weekOf.get(r.lessonId).course, weekOf),
       readAt: r.lastReadAt || r.firstReadAt || null
@@ -213,6 +215,9 @@ export function lessonsDueThisWeek({ lessonReadRows = [], sessionsByCourse = {},
     for (const lid of courseLessonOrder(course)) {
       if (owed <= 0) break;
       if (read.has(lid)) continue;
+      // Dec 28 2026: the next unread lesson in course order can sit in a quarter
+      // that has not opened. That is how Quarter 3 reached her in December.
+      if (!quarterIsOpen(weekOf.get(lid)?.quarter, today)) break;
       due.push(lessonRow(lid, course, weekOf));
       owed--;
     }
@@ -313,7 +318,7 @@ export function catchUpList({
   const marker = furthestWeek(lessonsRead);
 
   const lessons = lessonsDueThisWeek({ lessonReadRows, sessionsByCourse, today });
-  const redo = lessonsToRedo(lessonReadRows);
+  const redo = lessonsToRedo(lessonReadRows, today);
   const firstOwed = firstOwedByCourse(redo, lessons);
   const tests = [];
   const projects = [];
@@ -326,6 +331,7 @@ export function catchUpList({
   for (const w of orderedWeeks()) {
     testCourse.set(w.id, w.course);
     if (!isAtOrBefore(w, markers[w.course])) continue;
+    if (!quarterIsOpen(w.quarter, today)) continue; // Dec 28 2026: held until it opens
 
     // A weekly test is only owed once every lesson in that week has been read.
     // Offering a test on lessons she has not had is a trick question with extra
