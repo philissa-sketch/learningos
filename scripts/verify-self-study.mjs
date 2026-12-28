@@ -224,6 +224,51 @@ console.log('\n--- 6b. today: the fixed daily session ---');
   ok('the same day gives the same set', again.map((p) => p.q.id).join() === again2.map((p) => p.q.id).join());
 }
 
+console.log('\n--- 6c. the practice exam ---');
+{
+  const mock = await mod('src/kits/self-study/lib/mock.js');
+  const q = (id) => ({ id, prompt: id, correct: 'yes', explanation: 'x', distractors: [{ text: 'no', feedback: 'x' }] });
+  const mk = (id, n, bankN = 0) => ({
+    id, title: id, part: 'ex', order: 1,
+    practice: [{ type: 'written', id: `${id}-w`, prompt: 'p', modelAnswer: 'm', keyPoints: ['k'] }],
+    check: Array.from({ length: n }, (_, i) => q(`${id}-c${i}`)),
+    bank: Array.from({ length: bankN }, (_, i) => q(`${id}-b${i}`))
+  });
+  const school = {
+    parts: [{ id: 'ex', label: 'Exam' }],
+    lessons: [mk('a', 10, 10), mk('b', 10, 10), mk('c', 5, 5)],
+    mock: { label: 'Mock', part: 'ex', sections: [5, 5], minutes: 30, target: 0.75, domains: [
+      { label: 'AB', share: 60, lessonIds: ['a', 'b'] },
+      { label: 'C', share: 40, lessonIds: ['c'] }
+    ] }
+  };
+  ok('a sound mock block has no problems', mock.mockProblems(school.mock, school).length === 0, mock.mockProblems(school.mock, school).join('; '));
+  const badM = mock.mockProblems({ part: 'nope', sections: [0], minutes: 0, target: 2, domains: [{ label: 'X', share: 1, lessonIds: ['ghost'] }] }, school);
+  ok('a broken mock block is caught, problem by problem', badM.length === 5, badM.join('; '));
+  ok('bank questions join the pool, written ones stay out', mock.mockPool(school).length === 50);
+  const pick = mock.pickMock({ school, reviewItems: [], seed: 's1' });
+  const all = pick.sections.flat();
+  ok('the sitting is cut into the asked sections', pick.sections.map((x) => x.length).join(',') === '5,5' && pick.short === 0);
+  ok('...spread over the domains by share', all.filter((p) => p.lesson.id === 'c').length === 4, all.map((p) => p.lesson.id).join(','));
+  ok('...with no question twice', new Set(all.map((p) => p.q.id)).size === all.length);
+  const seen = mock.mockPool(school).filter((p) => p.lesson.id === 'c').slice(0, 6).map((p) => ({ questionId: p.q.id, missed: 0, lastSeen: '2026-12-01' }));
+  const fresh = mock.pickMock({ school, reviewItems: seen, seed: 's2' }).sections.flat().filter((p) => p.lesson.id === 'c');
+  ok('questions never answered come before ones already seen', fresh.every((p) => !seen.some((r) => r.questionId === p.q.id)), fresh.map((p) => p.q.id).join(','));
+  const same1 = mock.pickMock({ school, seed: 'x' }).sections.flat().map((p) => p.q.id).join();
+  const same2 = mock.pickMock({ school, seed: 'x' }).sections.flat().map((p) => p.q.id).join();
+  ok('the same seed gives the same sitting', same1 === same2);
+  const small = { ...school, lessons: [mk('a', 2), mk('b', 2), mk('c', 1)] };
+  ok('a small bank gives a shorter sitting and says how short', mock.pickMock({ school: small, seed: 'y' }).short === 5);
+  const items = [
+    { questionId: 'a-c0', lessonId: 'a', answer: 1, correctIndex: 1 },
+    { questionId: 'c-c0', lessonId: 'c', answer: 0, correctIndex: 2 },
+    { questionId: 'c-c1', lessonId: 'c', answer: null, correctIndex: 0 }
+  ];
+  const sc = mock.scoreMock(items, school.mock.domains);
+  ok('the score counts unanswered as wrong and splits by domain', sc.right === 1 && sc.total === 3 && sc.byDomain[1].right === 0 && sc.byDomain[1].total === 2);
+  ok('the clock reads as hours, minutes and seconds', mock.clockText(12600) === '3:30:00' && mock.clockText(65) === '1:05');
+}
+
 console.log('\n--- 7. every school built on the kit ---');
 {
   const academies = path.join(REPO, 'src/academies');

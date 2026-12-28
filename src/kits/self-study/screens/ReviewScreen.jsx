@@ -8,7 +8,7 @@ import { Button, Empty, Heading, Panel } from './ui.jsx';
 export function questionIndex(lessons = []) {
   const map = new Map();
   for (const l of lessons) {
-    for (const q of [...(l.practice || []), ...(l.check || [])]) if (q?.id) map.set(q.id, { q, lesson: l });
+    for (const q of [...(l.practice || []), ...(l.check || []), ...(l.bank || [])]) if (q?.id) map.set(q.id, { q, lesson: l });
   }
   return map;
 }

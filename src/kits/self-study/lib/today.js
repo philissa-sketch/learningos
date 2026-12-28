@@ -238,7 +238,11 @@ export function pickMixed({ school, reviewItems = [], dayKey }) {
     // Round-robin over the group's lessons so one lesson cannot fill a domain.
     const pools = g.lessonIds.map((id) => {
       const l = lessonById.get(id);
-      return [...(l.practice || []), ...(l.check || [])].filter((q) => q?.id).map((q) => ({ q, lesson: l })).sort(cmp);
+      // Exam-style only: written questions belong in the lesson, not the mix.
+      return [...(l.practice || []), ...(l.check || []), ...(l.bank || [])]
+        .filter((q) => q?.id && (q.type || 'choice') !== 'written')
+        .map((q) => ({ q, lesson: l }))
+        .sort(cmp);
     });
     let taken = 0;
     for (let round = 0; taken < seats[gi] && pools.some((p) => p.length > round); round += 1) {

@@ -51,7 +51,9 @@ export const lesson = {
     { label: 'Pub 15-A, Employer\'s Supplemental Tax Guide', url: 'https://www.irs.gov/publications/p15a' },
     { label: 'Pub 15-B, Employer\'s Tax Guide to Fringe Benefits', url: 'https://www.irs.gov/publications/p15b' },
     { label: 'Pub 587, Business Use of Your Home', url: 'https://www.irs.gov/publications/p587' },
-    { label: 'Pub 925, Passive Activity and At-Risk Rules', url: 'https://www.irs.gov/publications/p925' }
+    { label: 'Pub 925, Passive Activity and At-Risk Rules', url: 'https://www.irs.gov/publications/p925' },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 2: accounting methods, income, inventory", url: "https://www.youtube.com/watch?v=zBQt85hosGo" },
+    { label: "Video (Tom Norton, EA Tax Training, free; 2026 series = 2025 law, so check any dollar amounts): Part 2, video 4: deductions, travel and meals, fringe benefits", url: "https://www.youtube.com/watch?v=NNQ-9AvclU4" }
   ],
   practice: [
     {
@@ -98,6 +100,20 @@ export const lesson = {
         { text: 'The wages are not deductible because the son is family', feedback: 'Reasonable pay for real work is deductible regardless of family relationship.' },
         { text: 'The wages are subject to FICA but not FUTA', feedback: 'Under 18 in a parent\'s sole proprietorship, FICA does not apply either.' },
         { text: 'The same exemption applies if the business is an S corporation', feedback: 'The exemption does not apply to wages paid by a corporation.' }
+      ]
+    },
+    {
+      type: 'written',
+      id: "ea2-income-expenses-hands-on",
+      prompt: "Hands-on: build this client's 2026 Schedule C expense lines.",
+      scenario: "Made-up client: Tia, a mobile bookkeeper (cash method). 2026: fees received $68,000 (includes a $1,200 check received Dec 30 and deposited Jan 4, 2027). An unpaid $2,500 invoice from a closed customer. 9,000 business miles (standard mileage), plus $180 parking. Client lunches $1,100. Two client gifts at $40 each. Software $1,800. A 4-day conference in another state: airfare $450, hotel $600 for 3 conference nights, 1 extra personal night $200, meals on the 3 business days $150. Find each Schedule C line and the net profit.",
+      modelAnswer: "Gross receipts: $68,000 (the Dec 30 check is 2026 income through constructive receipt). The $2,500 unpaid invoice is not deductible (cash method).\nCar: 9,000 x $0.725 = $6,525 + $180 parking = $6,705.\nMeals: 50% of ($1,100 + $150) = $625.\nGifts: $25 x 2 = $50.\nSoftware (office or other): $1,800.\nTravel: airfare $450 + 3 hotel nights $600 = $1,050. The personal night is not deductible.\nTotal expenses: $6,705 + $625 + $50 + $1,800 + $1,050 = $10,230.\nNet profit: $68,000 - $10,230 = $57,770.",
+      keyPoints: [
+        "Includes the Dec 30 check in 2026 income and does not deduct the unpaid invoice",
+        "Car $6,705 at 72.5 cents plus parking",
+        "Meals at 50% ($625) and gifts at $25 each ($50)",
+        "Travel $1,050, without the personal night",
+        "Net profit $57,770"
       ]
     }
   ],
@@ -211,6 +227,137 @@ export const lesson = {
         { text: 'Deductible as an insurance expense', feedback: 'Life insurance where the business is beneficiary is the exception to deductible insurance.' },
         { text: 'Deductible as officer compensation', feedback: 'The president receives no benefit; the corporation does.' },
         { text: 'Deductible only by an S corporation', feedback: 'The rule applies to all businesses.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-income-expenses-b1",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "A self-employed client drove 10,000 business miles in 2026 and uses the standard mileage rate. What is the car deduction, before parking and tolls?",
+      correct: "$7,250",
+      explanation: "Notice 2026-10: the 2026 business rate is 72.5 cents a mile. 10,000 x $0.725 = $7,250. Parking and tolls are deducted on top.",
+      distractors: [
+        { text: "$7,000", feedback: "This uses the 2025 rate of 70 cents." },
+        { text: "$6,700", feedback: "This uses the 2024 rate of 67 cents." },
+        { text: "$7,500", feedback: "The 2026 rate is 72.5 cents, not 75 cents." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b2",
+      prompt: "In 2026, a business owner pays $400 for a meal with a client where they talk business. How much is deductible?",
+      correct: "$200",
+      explanation: "\u00a7274(k) and (n): business meals with clients are 50% deductible if not lavish and the owner or an employee is present.",
+      distractors: [
+        { text: "$400", feedback: "Client meals are limited to 50%." },
+        { text: "$0", feedback: "Client business meals are still 50% deductible. Entertainment is the part that is not deductible." },
+        { text: "$320", feedback: "There is no 80% rule for client meals. (80% applies only to certain transportation workers' meals while away.)" }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b3",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "In 2026, an employer provides free meals in its on-site break room for its own convenience. How much of the cost can it deduct?",
+      correct: "Generally none",
+      explanation: "\u00a7274(o): for amounts paid after Dec 31, 2025, meals provided for the employer's convenience on its premises (and the cost of an on-site eating facility) are generally not deductible, with narrow exceptions (for example, certain restaurants and fishing vessels). Check the 2026 Pub 463 and Pub 15-B before you sit.",
+      distractors: [
+        { text: "50%", feedback: "50% applied for 2018 through 2025." },
+        { text: "100%", feedback: "Full deduction for these meals ended after 2017." },
+        { text: "80%", feedback: "80% is for hours-of-service transportation workers' meals while traveling." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b4",
+      prompt: "A contractor gives a client a holiday gift basket that cost $60. How much is deductible as a business gift?",
+      correct: "$25",
+      explanation: "\u00a7274(b): business gifts are deductible only up to $25 per recipient per year. Incidental costs like wrapping and shipping are not counted toward the $25.",
+      distractors: [
+        { text: "$60", feedback: "Gifts are capped at $25 per recipient per year." },
+        { text: "$30", feedback: "50% applies to meals, not gifts." },
+        { text: "$0", feedback: "Business gifts are deductible up to $25." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b5",
+      prompt: "An accrual-method business receives $12,000 on November 1, 2026, for 12 months of services. It defers the income on its books. How much may it include in 2026 if it uses the deferral method?",
+      correct: "$2,000, with the other $10,000 in 2027",
+      explanation: "\u00a7451(c) and Reg. 1.451-8: an accrual taxpayer may defer advance payments to the next year to the extent they are deferred on its books. Nov and Dec = 2/12 of $12,000. The deferral is never more than one year.",
+      distractors: [
+        { text: "All $12,000", feedback: "That is required only if it does not use the deferral method." },
+        { text: "$1,000 in 2026, and the rest spread over 2027 and 2028", feedback: "The deferral can't run past the next year." },
+        { text: "$0 in 2026; all in 2027", feedback: "The amount earned on the books in 2026 must be included in 2026." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b6",
+      prompt: "A cash-method contractor gets a customer's check on December 30, 2026, but doesn't deposit it until January 3, 2027. When is it income?",
+      correct: "2026",
+      explanation: "Constructive receipt (Reg. 1.451-2): income is received when it is made available without real restrictions, even if not deposited.",
+      distractors: [
+        { text: "2027, when it is deposited", feedback: "Waiting to deposit does not delay income for a cash-method taxpayer." },
+        { text: "2027, when the check clears", feedback: "Clearing does not matter if the check is good." },
+        { text: "Either year, at the taxpayer's choice", feedback: "Constructive receipt makes it 2026." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b7",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "For tax years beginning in 2026, what is the gross receipts test for a small business taxpayer (cash method allowed, inventory and \u00a7263A relief, exempt from the \u00a7163(j) interest limit)?",
+      correct: "Average annual gross receipts of $32 million or less for the prior 3 years",
+      explanation: "\u00a7448(c), adjusted for inflation by Rev. Proc. 2025-32: $32 million for 2026.",
+      distractors: [
+        { text: "$31 million", feedback: "That was the 2025 amount." },
+        { text: "$25 million", feedback: "That was the base amount before inflation adjustments." },
+        { text: "$10 million", feedback: "That was an older limit under earlier rules." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b8",
+      prompt: "A cash-method bookkeeping client never collected a $3,000 invoice from a customer who closed. Can the client deduct it as a bad debt?",
+      correct: "No. The $3,000 was never included in income, so there is no basis to write off",
+      explanation: "Pub 535: a cash-method taxpayer cannot deduct unpaid fees as a bad debt because they were never reported as income.",
+      distractors: [
+        { text: "Yes, as a business bad debt", feedback: "That works only for an accrual-method taxpayer that already reported the income." },
+        { text: "Yes, as a short-term capital loss", feedback: "That is the treatment for a nonbusiness bad debt with basis." },
+        { text: "Yes, but only if the customer was sent a 1099-C", feedback: "1099-C is for lenders that cancel debt, and it does not create basis here." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b9",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "A business that is not a small business taxpayer has $500,000 of adjusted taxable income (figured with depreciation added back) and $200,000 of business interest expense in 2026. It has no business interest income. How much interest can it deduct?",
+      correct: "$150,000, with $50,000 carried forward",
+      explanation: "\u00a7163(j): the deduction is limited to 30% of adjusted taxable income. For tax years beginning after 2024, depreciation and amortization are added back again when figuring adjusted taxable income. 30% x $500,000 = $150,000. The rest carries forward with no time limit.",
+      distractors: [
+        { text: "$200,000", feedback: "The 30% limit applies, since this is not a small business taxpayer." },
+        { text: "$100,000", feedback: "The limit is 30%, not 20%." },
+        { text: "$150,000, and the rest is lost", feedback: "Disallowed interest carries forward with no time limit." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b10",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "How are domestic research and experimental costs paid in 2026 treated?",
+      correct: "They can be deducted in full in 2026, or the business may choose to capitalize them and amortize them over at least 60 months",
+      explanation: "New \u00a7174A (2025 tax law): domestic R&E costs paid in tax years beginning after 2024 are deductible right away again. Foreign research still must be amortized over 15 years. Check the 2026 instructions before you sit.",
+      distractors: [
+        { text: "They must be amortized over 5 years", feedback: "That was the rule for 2022 to 2024 costs." },
+        { text: "They must be amortized over 15 years", feedback: "15 years applies to foreign research." },
+        { text: "They are not deductible at all", feedback: "R&E costs are deductible." }
+      ]
+    },
+    {
+      id: "ea2-income-expenses-b11",
+      prompt: "A self-employed client flies to a 5-day conference within the U.S. She spends 3 days at the conference and 2 days sightseeing. What can she deduct?",
+      correct: "All of the airfare, plus lodging and 50% of meals for the 3 business days",
+      explanation: "Pub 463: for travel inside the U.S. that is mainly for business, the travel to and from is fully deductible. Costs on personal days are not.",
+      distractors: [
+        { text: "Only 60% of the airfare", feedback: "Domestic trips that are mainly business don't split the airfare." },
+        { text: "All costs for all 5 days", feedback: "Lodging and meals on personal days are not deductible." },
+        { text: "Nothing, because there was personal time", feedback: "Some personal time does not take away the business part." }
       ]
     }
   ]
