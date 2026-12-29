@@ -56,6 +56,7 @@ import {
   WEEK_TEST_PASS_PERCENT,
   isoWeekday
 } from './rotatingBlock.js';
+import { round2On } from './round2.js';
 
 /**
  * ONE LESSON, NOT A COURSE INDEX. v3.79.
@@ -83,6 +84,11 @@ import {
  * exists to prevent, and every caller that could reach this line has already
  * handled "finished" above it.
  */
+/** Dec 28 2026: re-takes wait until round 2 starts (lib/round2.js). */
+export function retakesPaused(day = new Date()) {
+  return !round2On(day);
+}
+
 function lessonTarget(courseId, label, detail, lessonsRead, progress = null) {
   // Dec 4 2026: with `progress` (lesson rows + test attempts) the block follows
   // the same next step the lesson list does — a lesson whose practice was not
@@ -118,6 +124,17 @@ function lessonTarget(courseId, label, detail, lessonsRead, progress = null) {
         view: 'lessons',
         course: courseId,
         detail: `${detail} · Week ${step.week.n} topic`
+      };
+    }
+    // Dec 28 2026 (owner): no re-takes before round 2 (Jan 4 2027) — that
+    // Quarter 1/2 work comes back fresh then. A re-take this week sends her to
+    // the learning games instead.
+    if (step?.kind === 'test' && step.attempts > 0 && retakesPaused()) {
+      return {
+        kind: 'view',
+        label: 'No re-take this week: play a learning game',
+        view: 'games',
+        detail: `${detail} · new lessons start Monday, January 4`
       };
     }
     if (step?.kind === 'test') {

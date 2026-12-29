@@ -72,7 +72,7 @@ if (process.argv.includes('--self-test')) {
     {
       name: 'Friday has no redo list',
       file: 'components/Schedule/CatchUpView.jsx',
-      f: (s) => s.replace('{(work.redo || []).length > 0 && (', '{false && (')
+      f: (s) => s.replace('{!beforeRound2 && (work.redo || []).length > 0 && (', '{false && (')
     },
     {
       name: 'Friday lists every redo again',
@@ -253,7 +253,7 @@ const store = readFileSync(join(root, 'store/useAppStore.js'), 'utf8');
 if (!store.includes('sessionsByCourse: scheduledSessionsThisWeek(')) fails.push('the store no longer hands Catch-Up what the timetable set');
 const view = readFileSync(join(root, 'components/Schedule/CatchUpView.jsx'), 'utf8');
 if (!view.includes("onNavigate?.('lessons', l.course, firstDueByCourse[l.course])")) fails.push('a Catch-Up lesson row no longer opens that lesson');
-if (!view.includes('{(work.redo || []).length > 0 && (')) fails.push('Friday shows no list of lessons to redo');
+if (!view.includes('{!beforeRound2 && (work.redo || []).length > 0 && (')) fails.push('Friday shows no list of lessons to redo');
 if (!view.includes('{work.redoNext.shown.map((l) => (')) fails.push('Friday lists every redo, not the next per course');
 // Dec 21 2026: the "Tests still to sit" list was removed at Gigi's request; the garden carries skipped tests.
 if (view.includes('Tests still to sit')) fails.push('the removed "Tests still to sit" list is back');
