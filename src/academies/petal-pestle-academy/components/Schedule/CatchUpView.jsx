@@ -4,6 +4,7 @@ import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 import { RetakeGarden } from '../Rewards/RetakeGarden.jsx';
 import { gardenTarget, courseTestOf } from '../../lib/gardenTarget.js';
 import { quarterIsOpen } from '../../config/quarterOpens.js';
+import { round2On } from '../../lib/round2.js';
 
 // Dec 28 2026: no plot for a course test in a quarter that has not opened.
 // Her tries stay in the record and come back to the bed the day it opens.
@@ -83,9 +84,16 @@ export function CatchUpView({ onNavigate }) {
     onNavigate?.(t.view, t.course || null, t.lesson || null, t.test || null);
   };
 
-  // Dec 4 2026: the re-take garden bed. Shown with open work AND when she is
-  // caught up — that is when its flowers are worth seeing.
-  const garden = (
+  // Dec 28 2026 (owner): "it doesn't make any sense to have her retake this
+  // work now if we are adding them to qtr 3 and 4." Until round 2 starts
+  // (Jan 4 2027) the re-take garden and the lessons-to-redo list are hidden:
+  // that Quarter 1/2 work comes back fresh in round 2. Nothing is deleted.
+  const beforeRound2 = !round2On(new Date());
+  const garden = beforeRound2 ? (
+    <p className="mt-6 rounded-petal bg-cream-200 px-4 py-3 text-sm text-ink-700" data-retakes-paused>
+      No re-takes this week. You will learn these lessons again, a new way, starting Monday, January 4.
+    </p>
+  ) : (
     <RetakeGarden
       attemptsByTest={openQuartersOnly(useAppStore.getState().attemptsByTest())}
       owedTestIds={(work.tests || []).map((t) => t.testId)}
@@ -171,7 +179,7 @@ export function CatchUpView({ onNavigate }) {
 
       {/* ---- lessons to redo (Dec 4 2026): read, practice not passed — from
           any week, oldest first, with the day she read it ---- */}
-      {(work.redo || []).length > 0 && (
+      {!beforeRound2 && (work.redo || []).length > 0 && (
         <section className="mt-6 rounded-petal border-2 border-gold-500/60 bg-gold-300/15 px-5 py-5" data-redo-lessons>
           <h2 className="font-display text-xl text-ink-900">
             ↻ Lessons to try again{' '}

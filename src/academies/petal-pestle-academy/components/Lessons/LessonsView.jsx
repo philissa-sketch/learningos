@@ -4,6 +4,7 @@ import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 import { LessonReader } from './LessonReader.jsx';
 import { TestView } from '../Assess/TestView.jsx';
 import { TopicWeekView } from './TopicWeekView.jsx';
+import { retakesPaused } from '../../lib/blockLinks.js';
 import {
   APP_COURSES,
   courseById,
@@ -477,6 +478,16 @@ export function LessonsView({
             </div>
           );
         }
+        // Dec 28 2026 (owner): no re-takes before round 2 (Jan 4 2027).
+        if (step.kind === 'test' && step.attempts > 0 && retakesPaused()) {
+          return (
+            <div className="mt-4 rounded-petal border-2 border-cream-300 bg-cream-200 px-4 py-3.5" data-retakes-paused>
+              <span className="label-caps text-ink-700">No re-takes this week</span>
+              <span className="mt-0.5 block font-display text-lg text-ink-900">New lessons start Monday, January 4</span>
+              <span className="block text-[0.7rem] text-ink-700">You will learn these again, a new way, with games and key words.</span>
+            </div>
+          );
+        }
         if (step.kind === 'test') {
           const tAttempts = attemptsByTest[step.week.id] || [];
           const tGate = gateFor(tAttempts);
@@ -733,6 +744,10 @@ export function LessonsView({
                       ) : quarterHeld ? (
                         <p className="mt-2.5 text-xs text-ink-700">
                           This test opens {quarterOpensLabel(shownQuarter)}, when Quarter {shownQuarter} starts.
+                        </p>
+                      ) : wAttempts.length > 0 && retakesPaused() ? (
+                        <p className="mt-2.5 text-xs text-ink-700" data-retake-paused>
+                          No re-takes this week. New lessons start Monday, January 4.
                         </p>
                       ) : topicBeforeTest(week) ? (
                         <p className="mt-2.5 text-xs text-ink-700" data-test-waits-topic>
