@@ -222,6 +222,7 @@ export const useAppStore = create((set, get) => ({
   skillsBlockState: DEFAULT_SKILLS_BLOCK_STATE,
   /** Which bought room look is showing. null = the original greenhouse. */
   roomLook: null,
+  walkState: { place: null, x: 50, y: 80 },
   /** Khan progress a grown-up has typed in. Newest first. */
   khanGrades: [],
   /** Marks on her book reports and research papers. Newest first. */
@@ -338,6 +339,7 @@ export const useAppStore = create((set, get) => ({
 
       const gameEntries = cleanEntries(await readMeta('gameEntries', {}));
       const readingRereads = (await readMeta('readingRereads', {})) || {};
+      const walkState = { place: null, x: 50, y: 80, ...((await readMeta('walkState', null)) || {}) };
       const lessonWork = cleanAllWork(await readMeta('lessonWork', {}));
 
       const scheduleDays = {};
@@ -401,6 +403,7 @@ export const useAppStore = create((set, get) => ({
         attempts: [...restart.kept.attemptRows].sort((a, b) => (a.at < b.at ? -1 : 1)),
         lastWarmUpDay,
         roomLook: roomLook || null,
+        walkState,
         skillsBlockState: skillsBlockState || DEFAULT_SKILLS_BLOCK_STATE,
         khanGrades: (khanGradeRows || []).sort((a, b) => (a.at < b.at ? 1 : -1)),
         writingMarks: (writingMarkRows || []).sort((a, b) => (a.at < b.at ? 1 : -1)),
@@ -758,6 +761,21 @@ export const useAppStore = create((set, get) => ({
     await writeMeta('roomLook', itemId || null);
     set({ roomLook: itemId || null });
     return { ok: true };
+  },
+
+  /**
+   * Dec 28 2026 (owner: "give the avatar the ability to move around the
+   * greenhouse"). Where she is standing (x, y in percent of the scene) and
+   * which place she is in (null = the greenhouse; else an owned place id).
+   */
+  async setWalkState(patch) {
+    const next = { ...get().walkState, ...patch };
+    if (next.place && !get().unlockedItems.includes(next.place)) next.place = null;
+    next.x = Math.max(8, Math.min(92, Number(next.x) || 50));
+    next.y = Math.max(58, Math.min(92, Number(next.y) || 80));
+    set({ walkState: next });
+    await writeMeta('walkState', next);
+    return next;
   },
 
   /** Wear or remove one owned thing. `itemId` null clears the slot. */
