@@ -21,8 +21,13 @@
 import { lessonById } from '../data/lessons/appCourses.js';
 import { round2On } from './round2.js';
 
-/** Courses taught as topic weeks. Social Studies and Human Body join by Jan 11. */
-export const TOPIC_WEEK_COURSES = ['herbalism', 'sciencelab'];
+/**
+ * Courses taught as topic weeks. Herbalism and Science Lab first (Dec 29);
+ * Social Studies and Human Body joined Dec 29 for Jan 4 (planned by Jan 11).
+ * Every Q1/Q2 week of all four has glossary words and a video
+ * (check-topic-weeks.mjs).
+ */
+export const TOPIC_WEEK_COURSES = ['herbalism', 'sciencelab', 'social', 'humanbody'];
 
 /** Words she writes, at least, to explain a lesson back. */
 export const EXPLAIN_MIN_WORDS = 8;

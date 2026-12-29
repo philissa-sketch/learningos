@@ -360,6 +360,11 @@ export const HERBALISM_Q1 = [
     title: 'Leaf shapes',
     minutes: 25,
     words: ['oval', 'heart', 'narrow'],
+    glossary: [
+      { word: 'oval', plain: 'Shaped like an egg: round at both ends and longer than it is wide.' },
+      { word: 'heart', plain: 'Shaped like a heart: wide and round at the stem end, coming to a point.' },
+      { word: 'narrow', plain: 'Long and thin, not wide.' }
+    ],
     hook: {
       text: 'No two kinds of plant have quite the same leaf. Shape is your first clue.',
       question: 'Find two leaves that are not the same shape. What is different?'
@@ -417,6 +422,11 @@ export const HERBALISM_Q1 = [
     title: 'The edge of a leaf',
     minutes: 25,
     words: ['smooth', 'toothed', 'lobed'],
+    glossary: [
+      { word: 'smooth', plain: 'An edge with no bumps or points at all.' },
+      { word: 'toothed', plain: 'An edge with tiny points all around, like a saw.' },
+      { word: 'lobed', plain: 'An edge with big round bumps that stick out, like fingers.' }
+    ],
     hook: {
       text: 'Run your finger round the edge of a leaf. That edge has a name.',
       question: 'Is the edge you just felt smooth, or bumpy like a saw?'
@@ -474,6 +484,11 @@ export const HERBALISM_Q1 = [
     title: 'How leaves sit on the stem',
     minutes: 25,
     words: ['opposite', 'alternate', 'pair'],
+    glossary: [
+      { word: 'opposite', plain: 'Two leaves grow across from each other at the same spot on the stem.' },
+      { word: 'alternate', plain: 'The leaves take turns: one on this side, then one higher up on the other side.' },
+      { word: 'pair', plain: 'Two that go together.' }
+    ],
     hook: {
       text: 'Look where a leaf joins the stem. Is there another leaf right across from it?',
       question: 'Do the leaves grow in pairs, or do they take turns?'
@@ -645,6 +660,11 @@ export const HERBALISM_Q1 = [
     title: 'Plant families',
     minutes: 30,
     words: ['family', 'group', 'related'],
+    glossary: [
+      { word: 'family', plain: 'A big group of plants that are related and share clues, like square stems.' },
+      { word: 'group', plain: 'Things put together because they are alike.' },
+      { word: 'related', plain: 'Part of the same family.' }
+    ],
     hook: {
       text: 'Plants have families, the way people do. Family members share traits.',
       question: 'Mint, basil and sage all smell strong. Do you think they are related?'
@@ -702,6 +722,11 @@ export const HERBALISM_Q1 = [
     title: 'How to key out a plant',
     minutes: 35,
     words: ['key', 'clue', 'step'],
+    glossary: [
+      { word: 'key', plain: 'A list of questions that helps you find a plant’s name, one step at a time.' },
+      { word: 'clue', plain: 'Something you can see that helps you work out the answer.' },
+      { word: 'step', plain: 'One part you do before going on to the next.' }
+    ],
     hook: {
       text: 'You do not name a plant by guessing. You work through clues in order.',
       question: 'What would you look at first on a plant you had never seen?'
@@ -834,6 +859,11 @@ export const HERBALISM_Q1 = [
     title: 'Keeping a field journal',
     minutes: 30,
     words: ['journal', 'record', 'date'],
+    glossary: [
+      { word: 'journal', plain: 'A notebook where you write and draw what you find.' },
+      { word: 'record', plain: 'To write something down so you can remember it.' },
+      { word: 'date', plain: 'The day, month and year something happened.' }
+    ],
     hook: {
       text: 'A field journal is a tool, the same as a hand lens or a scale.',
       question: 'What would you need to write so you could find this plant again next year?'

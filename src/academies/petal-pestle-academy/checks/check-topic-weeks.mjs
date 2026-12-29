@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // check-topic-weeks.mjs — topic weeks in round 2 (Dec 28 2026, owner approved).
 //
-//   1. Herbalism and Science Lab, from Jan 4 2027: key words + video come
+//   1. Herbalism, Science Lab, Social Studies and Human Body, from Jan 4 2027: key words + video come
 //      before the week's first lesson; the word game and explain-back come
 //      before the Friday test; then the test. Before Jan 4, and for courses
 //      not yet moved, nothing changes.
@@ -33,6 +33,7 @@ if (process.argv.includes('--self-test')) {
     ['week test button skips the topic step', 'components/Lessons/LessonsView.jsx', (s) => s.replace(') : topicBeforeTest(week) ? (', ') : false ? (')],
     ['Today block ignores the topic step', 'lib/blockLinks.js', (s) => s.replace("if (step?.kind === 'topic') {", "if (step?.kind === 'topic-x') {")],
     ['Today does not pass topic work', 'components/Schedule/TodayView.jsx', (s) => s.replace('            attemptsByTest: useAppStore.getState().attemptsByTest(),\n            topicWork\n', '            attemptsByTest: useAppStore.getState().attemptsByTest()\n')],
+    ['Human Body left out', 'lib/topicWeek.js', (s) => s.replace("'social', 'humanbody'];", "'social'];")],
     ['no daily word game', 'components/Assess/WordWeekView.jsx', (s) => s.replace('data-word-game-card', 'data-x')]
   ];
   let ok = true;
@@ -77,7 +78,14 @@ const step = (course, extra = {}) => nextStepFor(course, { lessonReads: {}, atte
 const s0 = step('herbalism');
 ok(s0?.kind === 'topic' && s0.step === 'keywords' && s0.week.id === 'herbalism-q1-w1', 'Jan 5: Herbalism starts the week with key words and the video');
 ok(step('sciencelab')?.kind === 'topic', 'Science Lab is a topic-week course');
-ok(step('social')?.kind !== 'topic', 'Social Studies is not moved yet (Jan 11)');
+ok(step('social')?.kind === 'topic' && step('humanbody')?.kind === 'topic', 'Social Studies and Human Body are topic-week courses');
+for (const c of tw.TOPIC_WEEK_COURSES) {
+  for (const w of allWeeks().filter((x) => x.course === c && x.quarter <= 2)) {
+    const t0 = tw.topicWeekFor(w);
+    ok(t0.keyWords.length >= 3, `${w.id}: at least 3 key words for the match game`);
+    ok(t0.videos.length >= 1, `${w.id}: a video for key-words day`);
+  }
+}
 ok(nextStepFor('herbalism', { lessonReads: {}, attemptsByTest: {}, topicWork: {}, today: '2026-12-30' })?.kind !== 'topic', 'before Jan 4 there are no topic steps');
 ok(nextStepFor('herbalism', { lessonReads: {}, attemptsByTest: {}, today: JAN })?.kind === 'lesson', 'a caller that does not pass topic work is not changed');
 const kw = { 'herbalism-q1-w1': { keyWordsAt: 'x' } };
@@ -116,4 +124,4 @@ if (fails.length) {
   for (const f of fails) console.log('FAIL ', f);
   process.exit(1);
 }
-console.log('PASS: topic weeks (key words + video, lessons, game, explain back, then the test) for Herbalism and Science Lab from Jan 4; daily word game.');
+console.log('PASS: topic weeks (key words + video, lessons, game, explain back, then the test) for Herbalism, Science Lab, Social Studies and Human Body from Jan 4; daily word game.');
