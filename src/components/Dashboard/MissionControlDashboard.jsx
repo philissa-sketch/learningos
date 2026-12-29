@@ -1865,11 +1865,20 @@ export function MissionControlDashboard({
               the Friday quiz. The Mon-Fri rhythm lives in lib/weeklyWords.js
               and is unchanged — this just surfaces it again. */}
           {['spelling', 'vocabulary'].map((skill) => {
-            // The weekdays this skill's block runs (Mon and Fri from Jan 4,
-            // 2027); null when the block runs every day.
+            // The weekdays this skill is on the timetable: its own block (Mon
+            // and Fri from Jan 4, 2027) plus the shared Tue-Thu practice block
+            // when there is one; null when it runs every day. On a day its own
+            // block is off, the row sits in the practice block instead.
             const wordBlock = (scheduleBlocks || []).find((b) => b && b.id === BLOCK_FOR_SUBJECT[skill]);
+            const practiceBlock = (scheduleBlocks || []).find((b) => b && b.id === BLOCK_FOR_SUBJECT.wordPractice);
             const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-            const task = getTodaysWordTask(skill, Array.isArray(wordBlock?.days) ? wordBlock.days.map((n) => DAY_KEYS[n]) : null);
+            const wordDays = Array.isArray(wordBlock?.days)
+              ? [...wordBlock.days, ...(practiceBlock ? (Array.isArray(practiceBlock.days) ? practiceBlock.days : [1, 2, 3, 4, 5]) : [])]
+              : null;
+            const wordSlot = !blockRunsToday(BLOCK_FOR_SUBJECT[skill]) && practiceBlock && blockRunsToday(BLOCK_FOR_SUBJECT.wordPractice)
+              ? BLOCK_FOR_SUBJECT.wordPractice
+              : BLOCK_FOR_SUBJECT[skill];
+            const task = getTodaysWordTask(skill, wordDays ? [...new Set(wordDays)].map((n) => DAY_KEYS[n]) : null);
             const name = skill === 'spelling' ? 'Spelling' : 'Vocabulary';
             /**
              * WEEKENDS SAY SO RATHER THAN VANISHING. (Aug 9, 2026.)
@@ -1901,8 +1910,8 @@ export function MissionControlDashboard({
                   key={skill}
                   subject="reading"
                   label={name}
-                  blockId={BLOCK_FOR_SUBJECT[skill]}
-                  when={whenFor(BLOCK_FOR_SUBJECT[skill])}
+                  blockId={wordSlot}
+                  when={whenFor(wordSlot)}
                   title={"This week's " + name.toLowerCase() + ' words'}
                   detail={
                     'Nothing due at the weekend. Monday is ' +
@@ -1921,8 +1930,8 @@ export function MissionControlDashboard({
                   key={skill}
                   subject="reading"
                   label={name}
-                  blockId={BLOCK_FOR_SUBJECT[skill]}
-                  when={whenFor(BLOCK_FOR_SUBJECT[skill])}
+                  blockId={wordSlot}
+                  when={whenFor(wordSlot)}
                   title={name + ' — done for today'}
                   detail="Next step tomorrow. The list stays open if he wants another look."
                   kind="done"
@@ -1947,8 +1956,8 @@ export function MissionControlDashboard({
                 key={skill}
                 subject="reading"
                 label={name}
-                blockId={BLOCK_FOR_SUBJECT[skill]}
-                when={whenFor(BLOCK_FOR_SUBJECT[skill])}
+                blockId={wordSlot}
+                when={whenFor(wordSlot)}
                 title={task.label + (task.isCatchUp ? ' — catching up' : '')}
                 detail={task.instructions}
                 kind="mission"

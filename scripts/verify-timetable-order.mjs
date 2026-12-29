@@ -134,7 +134,7 @@ console.log('\n--- 2. the sort is right, on her real timetable ---');
   // step in migrateSavedSchedule, not shipped in the default, so the real
   // blocks are the default's plus that one by name. A typo still fails.
   // DEC 28, 2026: block-cu (the Quarter 3 catch-up slot) is added the same way.
-  const MIGRATION_BLOCKS = ['block-1r', 'block-cu'];
+  const MIGRATION_BLOCKS = ['block-1r', 'block-cu', 'block-7w'];
   ok('every subject on the board maps to a real block',
     Object.entries(sm.BLOCK_FOR_SUBJECT)
       .every(([, id]) => defaultSchedule.some((b) => b.id === id) || MIGRATION_BLOCKS.includes(id)),

@@ -2020,7 +2020,7 @@ export function migrateSavedSchedule(saved) {
    * day. Math (45 min) and Grammar run daily, as the parent asked;
    * Aerospace and Technology take turns in one slot, and so do Science and
    * Social Studies; a 1:30 catch-up slot Mon-Thu takes one back item at a
-   * time; spelling and vocabulary run Mon and Fri; the daily writing drill is
+   * time; spelling and vocabulary lists Mon, practice Tue-Thu, tests Fri; the daily writing drill is
    * dropped. A block's `days` hides it, and every row in it, on other days.
    *
    * Same rule as every step above: it re-cuts only a timetable still exactly
@@ -2048,7 +2048,10 @@ export function migrateSavedSchedule(saved) {
       'block-6': { at: ['11:15', '12:00'] },
       'block-7b': { at: ['12:00', '12:15'], days: [1, 5], label: 'Spelling (Mon: read the list · Fri: test)' },
       'block-7c': { at: ['12:15', '12:30'], days: [1, 5], label: 'Vocabulary (Mon: read the list · Fri: test)' },
-      'block-7d': { at: ['12:00', '12:30'], days: [2, 3, 4] },
+      // Dec 29: the parent chose to keep word practice Tue-Thu ("Why did you
+      // remove the practice days"): the Journal gives up its last 10 minutes
+      // to block-7w below.
+      'block-7d': { at: ['12:00', '12:20'], days: [2, 3, 4] },
       'block-5': { at: ['12:30', '13:00'], days: [1, 3, 5] },
       'block-5c': { at: ['12:30', '13:00'], days: [2, 4] },
       'block-8': { at: ['13:00', '13:30'] },
@@ -2058,7 +2061,8 @@ export function migrateSavedSchedule(saved) {
     };
     const ADDED = [
       { id: 'block-brk', startTime: '10:00', endTime: '10:15', label: 'Break — move, snack, water', colorKey: 'break' },
-      { id: 'block-cu', startTime: '13:30', endTime: '14:00', label: 'Catch-up — one back item', colorKey: 'neutral', days: [1, 2, 3, 4] }
+      { id: 'block-cu', startTime: '13:30', endTime: '14:00', label: 'Catch-up — one back item', colorKey: 'neutral', days: [1, 2, 3, 4] },
+      { id: 'block-7w', startTime: '12:20', endTime: '12:30', label: 'Spelling & Vocab practice — 5 minutes each', colorKey: 'reading', days: [2, 3, 4] }
     ];
     const ready = today >= '2027-01-04' && !blocks.some((b) => b && b.id === 'block-cu') &&
       Object.entries(AFTER_DEC_20).every(([id, [start, end]]) => {
