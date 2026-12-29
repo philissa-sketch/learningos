@@ -1,4 +1,4 @@
-import { Children, isValidElement } from 'react';
+import { Children, Fragment, cloneElement, isValidElement } from 'react';
 import { toMinutes } from '../../lib/classBell.js';
 
 /**
@@ -68,7 +68,7 @@ export function TimetableOrder({ blocks = [], children }) {
    * `false`, which is most of what this list is made of — every row in it is
    * behind a conditional. It also preserves the keys already on those rows.
    */
-  const rows = Children.toArray(children).filter(isValidElement);
+  const rows = flattenFragments(Children.toArray(children).filter(isValidElement));
 
   /**
    * INDEX IS THE TIEBREAK, AND IT IS LOAD-BEARING.
@@ -96,4 +96,29 @@ export function TimetableOrder({ blocks = [], children }) {
   });
 
   return decorated.map((row) => row.node);
+}
+
+/**
+ * FRAGMENTS ARE OPENED, NOT SORTED AS ONE ROW. (Dec 28, 2026.)
+ *
+ * The lesson rows come wrapped in a Fragment (a "Review first" row can sit in
+ * front of its lesson). A Fragment has no blockId, so the whole group sorted
+ * as unscheduled and landed at the bottom: the parent's screenshot showed the
+ * 10:15 and 2:30 lessons below the 3:00 row. Each row inside now sorts on its
+ * own block, keeping its order within the group as the tiebreak. Keys are
+ * prefixed with the group's key so two groups never collide.
+ */
+function flattenFragments(nodes) {
+  const out = [];
+  for (const node of nodes) {
+    if (node.type === Fragment) {
+      const inner = Children.toArray(node.props.children).filter(isValidElement);
+      for (const child of flattenFragments(inner)) {
+        out.push(cloneElement(child, { key: `${node.key ?? ''}/${child.key ?? ''}` }));
+      }
+    } else {
+      out.push(node);
+    }
+  }
+  return out;
 }

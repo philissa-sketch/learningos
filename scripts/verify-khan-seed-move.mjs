@@ -54,7 +54,10 @@ const ROW_COUNT = 132;
 // course's home page to the test's own address, on purpose. See
 // verify-course-challenge-links. No title, batch or subject moved — which is
 // why MATCH_KEY_DIGEST below is unchanged by that edit and this one is not.
-const ROW_DIGEST = '8b5365dea04c759d';
+// Dec 28, 2026: one Q2 reading row's LINK moved from a 9th grade article to
+// the same lesson in the 7th grade course (KHAN_URL_FIXES.relinks). Title,
+// batch and subject unchanged, so MATCH_KEY_DIGEST is unchanged.
+const ROW_DIGEST = 'f189a5aaa66bfb92';
 
 /**
  * ---- TWO DIGESTS, BECAUSE THEY GUARD TWO DIFFERENT RISKS ----
@@ -146,7 +149,7 @@ console.log('\n--- 3. the smaller pieces came too ---');
    */
   const fixKeys = Object.keys(seed.KHAN_URL_FIXES || {}).sort();
   ok('the link corrections are the school\'s',
-    JSON.stringify(fixKeys) === JSON.stringify(['correctedAntonymsUrl', 'courseChallengeUrls', 'oldAntonymsUrl']),
+    JSON.stringify(fixKeys) === JSON.stringify(['correctedAntonymsUrl', 'courseChallengeUrls', 'oldAntonymsUrl', 'relinks']),
     fixKeys.join(', '));
   ok('...and the six end-of-course test links are among them',
     (seed.KHAN_URL_FIXES?.courseChallengeUrls || []).length === 6,

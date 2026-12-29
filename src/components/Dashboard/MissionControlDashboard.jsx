@@ -1282,9 +1282,10 @@ export function MissionControlDashboard({
                 ? typingStreak > 1
                   ? `${typingStreak} days in a row`
                   : 'Ticked off for today'
-                : '11:15, right before lunch — sign in to EdClub, then tick this'
+                : 'Sign in to EdClub, then tick this'
             }
             kind="khan"
+            badge="EdClub"
             dailyDone={typingDoneToday}
             onToggleDaily={() => markKhanDailySubject('typing', !typingDoneToday)}
             onAction={onOpenTyping}

@@ -128,7 +128,7 @@ export const KHAN_SEED_BATCHES = Object.freeze({
 
   readingQ2Rows: [
       { subject: 'reading', skillTitle: 'Themes, figures of speech, and comparing texts (reading strategies)', gradeLevel: '7th', khanAcademyUrl: 'https://www.khanacademy.org/ela/pisa-2025-english-supplement/x0fbe4cb2373ed873:7th-grade-reading-vocabulary', sequenceInQuarter: 1 },
-      { subject: 'reading', skillTitle: 'How word choice/figurative language affects meaning and tone', gradeLevel: '7th-9th', khanAcademyUrl: 'https://www.khanacademy.org/ela/9th-grade-reading-and-vocabulary/xd45453bfd2ae8614:crossing-the-line-9/xd45453bfd2ae8614:interpreting-words-in-context-9/a/words-at-work-analyzing-how-authors-create-meaning-and-tone-9', sequenceInQuarter: 2 },
+      { subject: 'reading', skillTitle: 'How word choice/figurative language affects meaning and tone', gradeLevel: '7th', khanAcademyUrl: 'https://www.khanacademy.org/ela/7th-grade-reading-and-vocabulary/x7538838f96af3430:uncovering-meaning/x7538838f96af3430:interpreting-words-in-context-7', sequenceInQuarter: 2 },
       { subject: 'reading', skillTitle: 'Antonyms, connotation, and word choice (vocabulary)', gradeLevel: '7th-8th', khanAcademyUrl: 'https://www.khanacademy.org/ela/pisa-2025-english-supplement/x0fbe4cb2373ed873:7th-grade-reading-vocabulary/x0fbe4cb2373ed873:trailblazing-women/a/trailblazing-women-unit-vocabulary', sequenceInQuarter: 3 },
       { subject: 'reading', skillTitle: 'Vocabulary (7th grade course)', gradeLevel: '7th', khanAcademyUrl: 'https://www.khanacademy.org/ela/7th-grade-reading-and-vocabulary/x7538838f96af3430:vocabulary-7th', sequenceInQuarter: 4 },
       { subject: 'reading', skillTitle: 'Craft and Structure (7th grade)', gradeLevel: '7th', khanAcademyUrl: 'https://www.khanacademy.org/ela/7th-grade-reading-and-vocabulary/x7538838f96af3430:uncovering-meaning', sequenceInQuarter: 5 },
@@ -383,6 +383,18 @@ export const KHAN_RETITLES = [
 export const KHAN_URL_FIXES = Object.freeze({
   oldAntonymsUrl: 'https://www.khanacademy.org/ela/pisa-2025-english-supplement/x0fbe4cb2373ed873:7th-grade-reading-vocabulary',
   correctedAntonymsUrl: 'https://www.khanacademy.org/ela/pisa-2025-english-supplement/x0fbe4cb2373ed873:7th-grade-reading-vocabulary/x0fbe4cb2373ed873:trailblazing-women/a/trailblazing-women-unit-vocabulary',
+  // Dec 28, 2026: the parent asked why he was in a 9th grade course. One Q2
+  // reading row linked to a 9th grade article on word choice; it now points
+  // at the same lesson in the 7th grade course. Title unchanged: it is the
+  // key seeding matches on, so renaming it would seed the row a second time.
+  relinks: Object.freeze([
+    Object.freeze({
+      subject: 'reading',
+      skillTitle: 'How word choice/figurative language affects meaning and tone',
+      gradeLevel: '7th',
+      khanAcademyUrl: 'https://www.khanacademy.org/ela/7th-grade-reading-and-vocabulary/x7538838f96af3430:uncovering-meaning/x7538838f96af3430:interpreting-words-in-context-7'
+    })
+  ]),
   courseChallengeUrls: Object.freeze([
     Object.freeze({ subject: 'math', skillTitle: '5th Grade Math — Course Challenge', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-fifth-grade-math/test/xe33ac28b798af866:course-challenge' }),
     Object.freeze({ subject: 'math', skillTitle: '6th Grade Math — Course Challenge', khanAcademyUrl: 'https://www.khanacademy.org/math/cc-sixth-grade-math/test/x0267d782:course-challenge' }),

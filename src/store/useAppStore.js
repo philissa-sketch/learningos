@@ -4033,8 +4033,23 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         .map((f) => [`${f.subject}|${f.skillTitle}`, f.khanAcademyUrl])
     );
 
+    // A row the school pointed at a different lesson, keyed on subject and
+    // title (never the URL, which is what changes). Writes only when the
+    // link differs, so it runs once.
+    const relinkByKey = new Map(
+      (Array.isArray(khanUrlFixes().relinks) ? khanUrlFixes().relinks : [])
+        .filter((f) => f && f.subject && f.skillTitle && f.khanAcademyUrl)
+        .map((f) => [`${f.subject}|${f.skillTitle}`, f])
+    );
+
     const corrections = [];
     khanAcademyAssignments = khanAcademyAssignments.map((a) => {
+      const relink = relinkByKey.get(`${a.subject}|${a.skillTitle}`);
+      if (relink && a.khanAcademyUrl !== relink.khanAcademyUrl) {
+        const fixed = { ...a, khanAcademyUrl: relink.khanAcademyUrl, ...(relink.gradeLevel ? { gradeLevel: relink.gradeLevel } : {}) };
+        corrections.push(fixed);
+        return fixed;
+      }
       if (a.isCourseChallenge) {
         const right = challengeUrlByKey.get(`${a.subject}|${a.skillTitle}`);
         if (right && a.khanAcademyUrl !== right) {
