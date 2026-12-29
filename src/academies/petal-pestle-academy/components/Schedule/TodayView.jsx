@@ -92,6 +92,8 @@ export function TodayView({ onNavigate, focus = null }) {
   // check-curriculum-volume asserts by reading this file that it is passed.
   const lessonReads = useAppStore((s) => s.lessonReads);
   const topicWork = useAppStore((s) => s.topicWork);
+  const rewardNotes = useAppStore((s) => s.rewardNotes) || [];
+  const dismissRewardNotes = useAppStore((s) => s.dismissRewardNotes);
   const lessonsRead = Object.keys(lessonReads || {});
   // v3.91 — her sat spelling tests. The carry-over rule reads them to decide
   // what follows her into this week, so the button and the screen agree.
@@ -441,6 +443,23 @@ export function TodayView({ onNavigate, focus = null }) {
           />
         )}
       </section>
+      )}
+
+      {/* Dec 28 2026 (owner): Dr. Marigold tells her what she earned and why
+          (lib/bigRewards.js), until she taps Thanks. */}
+      {rewardNotes.length > 0 && (
+        <section className="mt-5 space-y-2" data-reward-notes>
+          {rewardNotes.map((n) => (
+            <MarigoldMessage key={n.id} text={`🌸 ${n.text}`} tone="done" size="sm" />
+          ))}
+          <button
+            type="button"
+            onClick={() => dismissRewardNotes()}
+            className="rounded-full bg-blush-500 px-4 py-1.5 text-xs font-700 text-white hover:bg-blush-700"
+          >
+            Thanks, Dr. Marigold! 🌸
+          </button>
+        </section>
       )}
 
       {/* Notes from Gigi and Mom — they lived on Home, which she never opened. */}

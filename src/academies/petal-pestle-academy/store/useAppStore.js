@@ -75,7 +75,7 @@ import {
   pickLessonRetrieve,
   dueItems
 } from '../lib/reviewQueue.js';
-import { WARM_UP, LESSON_RETRIEVE, PETALS, SEEDS } from '../config/assessment.js';
+import { WARM_UP, LESSON_RETRIEVE, PETALS, SEEDS, weekById } from '../config/assessment.js';
 import { warmUpSize } from '../lib/morningCircle.js';
 import { SETUP_SLOT, researchSlot, canTickResearch, bookReportSlot, canTickProjectStep } from '../lib/academicCenter.js';
 import { PROJECTS } from '../config/projects.js';
@@ -122,6 +122,8 @@ import { splitRound1, round1Count, round2On } from '../lib/round2.js';
 import { addToRecycleBin } from '../../../lib/recycleBin.js';
 import { wordCount } from '../data/journal/journalPrompts.js';
 import { WRITING_FINAL_STEP } from '../data/writing/writingPieces.js';
+import { BIG_REWARDS, VOCAB_BONUS_PERCENT, rewardLine } from '../lib/bigRewards.js';
+import { topicWeeksOn } from '../lib/topicWeek.js';
 import { applyMathOutcome, pickSkillsReview, addCheckIn, buildCheckInRecord } from '../lib/skillsBlock.js';
 // LOCAL date for her monitor check-ins — see the comment in lib/academicCenter.js.
 import { todayDateStr } from '../../../lib/scheduler.js';
@@ -226,6 +228,7 @@ export const useAppStore = create((set, get) => ({
   skillsBlockState: DEFAULT_SKILLS_BLOCK_STATE,
   /** Which bought room look is showing. null = the original greenhouse. */
   roomLook: null,
+  rewardNotes: [],
   /** Khan progress a grown-up has typed in. Newest first. */
   khanGrades: [],
   /** Marks on her book reports and research papers. Newest first. */
@@ -341,6 +344,7 @@ export const useAppStore = create((set, get) => ({
       }
 
       const gameEntries = cleanEntries(await readMeta('gameEntries', {}));
+      const rewardNotes = (await readMeta('rewardNotes', [])) || [];
       const readingRereads = (await readMeta('readingRereads', {})) || {};
       const topicWork = (await readMeta('topicWork', {})) || {};
 
@@ -442,6 +446,7 @@ export const useAppStore = create((set, get) => ({
         },
         lastWarmUpDay,
         roomLook: roomLook || null,
+        rewardNotes,
         skillsBlockState: skillsBlockState || DEFAULT_SKILLS_BLOCK_STATE,
         khanGrades: (khanGradeRows || []).sort((a, b) => (a.at < b.at ? 1 : -1)),
         writingMarks: (writingMarkRows || []).sort((a, b) => (a.at < b.at ? 1 : -1)),
@@ -1360,7 +1365,10 @@ export const useAppStore = create((set, get) => ({
         : { ...existing, awaitingOk: false, doneAt: null, okAt: null, okNote: note || 'Mom sent it back. Have another go.' };
       await putProject(row);
       set({ projectStatus: { ...get().projectStatus, [id]: row } });
-      if (ok) await get().payProject(id);
+      if (ok) {
+        await get().payProject(id);
+        await get().grantBigReward('momOkProject', { title: PROJECTS.find((p) => p.id === id)?.title || '' });
+      }
       return row;
     }
     if (kind === 'report') {
@@ -1374,7 +1382,9 @@ export const useAppStore = create((set, get) => ({
             okNote: note || 'Mom sent it back. Have another go.',
             steps: (existing.steps || []).filter((n) => n !== WRITING_FINAL_STEP)
           };
-      return get().saveWritingDraft(id, patch);
+      const saved = await get().saveWritingDraft(id, patch);
+      if (ok) await get().grantBigReward('momOkReport', { title: 'book report' });
+      return saved;
     }
     return null;
   },
@@ -2039,6 +2049,11 @@ export const useAppStore = create((set, get) => ({
     await get().addLedgerEntry(
       makeEntry({ currency: 'petal', amount: PETALS.unitTest, kind: 'grant', source: 'test-taken', note: 'Sat a vocabulary test' })
     );
+    // Bigger reward (Dec 28 2026): the vocabulary test is one try a week, so a
+    // pass here is a first-try pass.
+    if (Number(grade.percent) >= VOCAB_BONUS_PERCENT) {
+      await get().grantBigReward('firstTryVocab', { right: grade.right, total: grade.total, title: 'vocabulary test' });
+    }
     return row;
   },
 
@@ -2280,7 +2295,39 @@ export const useAppStore = create((set, get) => ({
    * 'pass' 70–89%, 'star' 90%+, 'comeback' a re-take that passed after misses.
    * Dr. Marigold names them on the celebration (marigoldPassLine).
    */
+  /**
+   * A bigger reward (lib/bigRewards.js): petals, plus a note Dr. Marigold reads
+   * her at the top of Today until she taps Thanks.
+   */
+  async grantBigReward(kind, info = {}) {
+    const petals = BIG_REWARDS[kind];
+    if (!petals) return null;
+    await get().addLedgerEntry(
+      makeEntry({ currency: 'petal', amount: petals, kind: 'grant', source: `bonus-${kind}`, note: info.title ? `Bonus: ${info.title}` : `Bonus: ${kind}` })
+    );
+    const note = { id: newEntryId(), kind, petals, at: new Date().toISOString(), text: rewardLine(kind, { ...info, petals }) };
+    const next = [...(get().rewardNotes || []), note].slice(-10);
+    set({ rewardNotes: next });
+    await writeMeta('rewardNotes', next);
+    return note;
+  },
+
+  async dismissRewardNotes() {
+    set({ rewardNotes: [] });
+    await writeMeta('rewardNotes', []);
+  },
+
   async grantPassPetals(attempt) {
+    // A topic week (round 2) finished: its Friday test passed for the first time.
+    if (attempt?.kind === 'weekly' && (attempt.celebration === 'pass' || attempt.celebration === 'star' || attempt.celebration === 'comeback')) {
+      const wk = weekById(attempt.testId);
+      const earlierPass = (get().attempts || []).some(
+        (a) => a.testId === attempt.testId && a.attemptId !== attempt.attemptId && Number(a.percent) >= 70
+      );
+      if (wk && !earlierPass && topicWeeksOn(wk.course, new Date(attempt.at || Date.now()))) {
+        await get().grantBigReward('topicWeek', { title: wk.title });
+      }
+    }
     const amount = PASS_PETALS[attempt?.celebration];
     if (!amount) return;
     await get().addLedgerEntry(
