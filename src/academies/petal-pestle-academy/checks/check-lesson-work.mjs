@@ -232,7 +232,7 @@ function screens(src) {
 
   if (!/import \{ cleanAllWork, cleanWork \} from '\.\.\/lib\/lessonWork\.js';/.test(store)) fail('the store does not use lessonWork.js');
   if (!/const lessonWork = cleanAllWork\(await readMeta\('lessonWork', \{\}\)\);/.test(store)) fail('the store does not clean the lesson work it loads');
-  if (!/^\s+lessonWork,$/m.test(store)) fail('the store does not put the loaded lesson work into state');
+  if (!/^\s+lessonWork(: liveLessonWork)?,$/m.test(store)) fail('the store does not put the loaded lesson work into state');
   if (!/set\(\{ lessonWork: next \}\);\s*try \{ await writeMeta\('lessonWork', next\); \}/.test(store)) fail('the store does not write her lesson work to the database');
   return out;
 }

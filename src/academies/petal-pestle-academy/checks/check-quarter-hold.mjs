@@ -43,6 +43,8 @@ for (const w of herb.filter((x) => x.quarter <= 2)) {
   for (const l of w.lessons) lessonReads[l] = { lessonId: l, ...passedRead };
   attemptsByTest[w.id] = [{ kind: 'weekly', at: '2026-12-10', percent: 90 }];
 }
+// Dec 28 2026: from Jan 4 each quarter waits on its exam (check-quarter-exam-gate.mjs).
+for (const q of [1, 2]) attemptsByTest[`herbalism-q${q}-final`] = [{ kind: 'quarter', at: '2026-12-10', percent: 80 }];
 
 function run({ files = {}, opens = quarterIsOpen } = {}) {
   const fails = [];
@@ -50,12 +52,16 @@ function run({ files = {}, opens = quarterIsOpen } = {}) {
   const src = (p) => files[p] ?? read(p);
 
   ok(QUARTER_OPENS[3] === '2027-01-04', 'Quarter 3 opens Monday Jan 4 2027');
-  ok(!opens(3, '2027-01-03') && opens(3, '2027-01-04') && opens(2, '2026-12-28'), 'quarterIsOpen reads the date');
+  // Dec 28 2026: round 2 (lib/round2.js). From Jan 4 she does Quarters 1 and 2
+  // again, so the Quarter 3 lessons wait until Aug 2 2027 (ROUND2_OPENS).
+  ok(!opens(3, '2027-01-03') && !opens(3, '2027-01-04') && opens(3, '2027-08-02') && opens(2, '2026-12-28'), 'quarterIsOpen reads the date (round 2: Q3 lessons from Aug 2 2027)');
 
   const dec = nextStepFor('herbalism', { lessonReads, attemptsByTest, today: '2026-12-28' });
   ok(dec?.kind === 'hold' && dec.quarter === 3, 'Dec 28: Herbalism after Q2 is held, not a Q3 lesson');
   const jan = nextStepFor('herbalism', { lessonReads, attemptsByTest, today: '2027-01-04' });
-  ok(jan?.kind === 'lesson' && jan.week.id === firstQ3.id, 'Jan 4: the first Q3 lesson opens');
+  ok(jan?.kind === 'hold' && jan.quarter === 3, 'Jan 4: round 2 starts, the Q3 lessons stay held');
+  const aug = nextStepFor('herbalism', { lessonReads, attemptsByTest, today: '2027-08-02' });
+  ok(aug?.kind === 'lesson' && aug.week.id === firstQ3.id, 'Aug 2 2027: the first Q3 lesson opens');
 
   const args = {
     lessonsRead: Object.keys(lessonReads),
@@ -68,8 +74,8 @@ function run({ files = {}, opens = quarterIsOpen } = {}) {
   ok(!d.lessons.some((l) => inQ3(l.lessonId)), 'Dec 28: Finish Up lists no new Q3 lesson');
   ok(!d.redo.some((l) => inQ3(l.lessonId)), 'Dec 28: Finish Up lists no Q3 lesson to redo');
   ok(!d.tests.some((t) => t.testId === firstQ3.id), 'Dec 28: Finish Up lists no Q3 test');
-  const j = catchUpList({ ...args, today: new Date(2027, 0, 4, 12) });
-  ok(j.redo.some((l) => inQ3(l.lessonId)) && j.lessons.some((l) => inQ3(l.lessonId)), 'Jan 4: Q3 work comes back');
+  const j = catchUpList({ ...args, today: new Date(2027, 7, 2, 12) });
+  ok(j.redo.some((l) => inQ3(l.lessonId)) && j.lessons.some((l) => inQ3(l.lessonId)), 'Aug 2 2027: Q3 work comes back');
   ok(Boolean(lastQ2), 'Herbalism has a Quarter 2');
 
   // 6. Quarter 3 starts over.
@@ -88,8 +94,10 @@ function run({ files = {}, opens = quarterIsOpen } = {}) {
   ok(r.kept.attemptRows.some((a) => a.testId === 'sciencelab-q3-w2'), 'Science Lab "q3" ids are Quarter 2 and are kept');
   ok(r.setAside.projectRows.length === 1 && r.setAside.projectRows[0].projectId === 'pj-m9', 'early Q3 project undone; Q2 project kept');
   const store = src('store/useAppStore.js');
-  ok(/for \(const row of restart\.kept\.lessonReadRows\)/.test(store) && /attempts: \[\.\.\.restart\.kept\.attemptRows\]/.test(store)
-    && /restart\.kept\.projectRows/.test(store) && /restart\.kept\.reviewRows/.test(store), 'hydrate loads only the kept rows');
+  // Round 2 (Dec 28) splits the kept rows once more, so hydrate loads round.live.
+  ok(/lessonReadRows: restart\.kept\.lessonReadRows/.test(store) && /attemptRows: restart\.kept\.attemptRows/.test(store)
+    && /projectRows: restart\.kept\.projectRows/.test(store) && /restart\.kept\.reviewRows/.test(store)
+    && /for \(const row of round\.live\.lessonReadRows\)/.test(store) && /attempts: \[\.\.\.round\.live\.attemptRows\]/.test(store), 'hydrate loads only the kept rows');
   ok(/addToRecycleBin\(\[\{[\s\S]*?table: 'q3-restart-snapshot'/.test(store), 'the set-aside rows are copied to the recycle bin');
   ok(!/delete|clear\(/.test(src('lib/q3Restart.js').replace(/deleted/g, '')), 'the restart deletes nothing');
 
@@ -111,7 +119,7 @@ if (process.argv.includes('--self-test')) {
     'list opens held lessons': { files: { 'components/Lessons/LessonsView.jsx':
       read('components/Lessons/LessonsView.jsx').replace('const open = !quarterHeld && lessonIsOpen', 'const open = lessonIsOpen') } },
     'hydrate loads everything': { files: { 'store/useAppStore.js':
-      read('store/useAppStore.js').replace('attempts: [...restart.kept.attemptRows]', 'attempts: [...(attemptRows || [])]') } },
+      read('store/useAppStore.js').replace('attemptRows: restart.kept.attemptRows', 'attemptRows: attemptRows || []') } },
     'garden unfiltered': { files: { 'components/Schedule/CatchUpView.jsx':
       read('components/Schedule/CatchUpView.jsx').replace('openQuartersOnly(useAppStore.getState().attemptsByTest())', 'useAppStore.getState().attemptsByTest()') } }
   };

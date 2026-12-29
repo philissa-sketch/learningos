@@ -9,13 +9,15 @@ import {
   strandLabel,
   READ_ALOUD_CHANGES_CONSTRUCT
 } from '../../config/strands.js';
-import { getItem, itemsForStrand } from '../../data/diagnostic/index.js';
+import { itemsForStrand } from '../../data/diagnostic/index.js';
 import { exportAll } from '../../db/db.js';
 import { RewardsPanel } from './RewardsPanel.jsx';
 import { MessagesPanel } from './MessagesPanel.jsx';
 import { SchedulePanel } from './SchedulePanel.jsx';
 import { AnnualReportPanel } from './AnnualReportPanel.jsx';
 import { GradebookPanel } from './GradebookPanel.jsx';
+import { MomOkPanel } from './MomOkPanel.jsx';
+import { MaterialsPanel } from './MaterialsPanel.jsx';
 import { WritingPiecesPanel } from './WritingPiecesPanel.jsx';
 import { GoalsPanel } from './GoalsPanel.jsx';
 import { JournalMarkPanel } from './JournalMarkPanel.jsx';
@@ -2156,51 +2158,8 @@ export function ParentDashboard({ onExit }) {
           </div>
         )}
 
-        {tab === 'history' && (
-          <div className="panel px-4 py-3">
-            <p className="text-xs text-ink-500">
-              {answers.length} answers, newest first. Every question she has been asked, with what
-              she picked.
-            </p>
-            <div className="mt-3 max-h-[28rem] space-y-2 overflow-y-auto pr-1">
-              {[...answers].reverse().map((a, i) => {
-                const item = getItem(a.itemId);
-                const strand = getStrand(a.strandId);
-                return (
-                  <div
-                    key={`${a.itemId}-${a.at}-${i}`}
-                    className="rounded-xl border border-cream-300 bg-white px-3 py-2"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="text-xs font-700 text-ink-900">
-                        {a.correct ? '✅' : '❌'} {strand?.label}
-                      </p>
-                      <p className="tnum text-[0.65rem] text-ink-500">
-                        level {a.level?.toFixed(1)} · {new Date(a.at).toLocaleString()}
-                      </p>
-                    </div>
-                    {item && (
-                      <>
-                        <p className="mt-1 text-xs leading-snug text-ink-700">{item.prompt}</p>
-                        <p className="mt-1 text-[0.7rem] text-ink-500">
-                          She picked: <span className="text-ink-900">{item.choices[a.submitted]}</span>
-                          {!a.correct && (
-                            <>
-                              {' · '}Correct: <span className="text-sage-700">{item.choices[item.answer]}</span>
-                            </>
-                          )}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                );
-              })}
-              {answers.length === 0 && (
-                <p className="py-6 text-center text-sm text-ink-500">Nothing answered yet.</p>
-              )}
-            </div>
-          </div>
-        )}
+        {/* Dec 28 2026 (owner): the Answer history screen was removed. Every
+            answer is still saved and still in her exported work. */}
 
         {/* LearningOS (Sept 23, 2026): this school's add-only loader replaces the
             standalone app's merge — see screens/GrownUpCorner/GrownUpCorner.jsx. */}
@@ -2223,6 +2182,8 @@ export function ParentDashboard({ onExit }) {
         {tab === 'schedule' && <SchedulePanel />}
         {tab === 'courses' && <AllCoursesPanel />}
         {tab === 'skillsblock' && <SkillsBlockPanel />}
+        {tab === 'momok' && <MomOkPanel />}
+        {tab === 'materials' && <MaterialsPanel />}
         {tab === 'journal' && <JournalReview />}
         {tab === 'rewards' && <RewardsPanel />}
 

@@ -436,6 +436,15 @@ export function ThisWeeksStep() {
         <p className="label-caps text-sage-700">
           Your book report · Quarter {now.quarter} · step {now.stepNumber} of {now.of}
         </p>
+        {/* Dec 28 2026 (owner): a finished round 2 report waits for Mom's OK. */}
+        {draft.awaitingOk && (
+          <p className="mt-2 rounded-lg bg-lavender-300/20 px-3 py-2 text-xs font-700 text-lavender-700" data-waiting-ok>
+            Finished! Waiting for Mom’s OK. Read it to her.
+          </p>
+        )}
+        {!draft.awaitingOk && !draft.okAt && draft.okNote && (
+          <p className="mt-2 rounded-lg bg-gold-300/25 px-3 py-2 text-xs text-ink-900">Mom says: {draft.okNote}</p>
+        )}
 
         {/* The four steps as dots, so she can see how far she is. Not buttons. */}
         <div className="mt-2 flex items-center gap-2" aria-hidden="true">

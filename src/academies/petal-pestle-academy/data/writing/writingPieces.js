@@ -267,19 +267,20 @@ export const BOOK_REPORT = {
         'perfect. Tick this step when all four are written.',
       example: 'Four short days, and the whole report is done.',
       box: 'draft',
+      // Dec 28 2026 (owner): sentence starters, so a blank box never stops her.
       starters: [
-        'WHAT THE BOOK IS: the name, the writer, and what it is about.',
-        'THE PERSON: who they are and what they wanted.',
-        'MY FAVORITE PART: what happened and why you liked it.',
-        'WOULD I TELL A FRIEND: yes or no, and one reason.'
+        'WHAT THE BOOK IS: "The book I read is called ___ by ___. It is about ___. At the start, ___."',
+        'THE PERSON: "The person I want to talk about is ___. They wanted ___. To get it, they ___."',
+        'MY FAVORITE PART: "My favorite part is when ___. I liked it because ___. It made me feel ___."',
+        'WOULD I TELL A FRIEND: "I would / would not tell a friend to read this book because ___."'
       ]
     },
     {
       n: 4,
       id: 'polish',
-      step: 'Read it to Gigi and finish',
+      step: 'Read it to Mom and finish',
       ask:
-        'Read your report out loud to Gigi. Listen for the places where you stumble ' +
+        'Read your report out loud to Mom. Listen for the places where you stumble ' +
         'and fix them. Copy the finished report into the last box, check the list, ' +
         'and tick this step.',
       example: 'Reading out loud finds more than your eyes do.',

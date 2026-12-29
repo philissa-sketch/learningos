@@ -18,9 +18,10 @@
 // Carried words are just words on her list. A catch-up day is just "catch-up".
 // ---------------------------------------------------------------------------
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
+import { MatchGame } from '../Lessons/TopicWeekView.jsx';
 import {
   wordWeek,
   todaysTask,
@@ -36,6 +37,7 @@ import { gradeSpelling } from '../../lib/wordStudy.js';
 import { speechSupported, speakChunks, stopSpeaking } from '../../lib/speech.js';
 
 const btn = 'rounded-full px-5 py-2 text-sm font-700';
+const dayTaskKeyFor = () => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()];
 const primary = `${btn} bg-sage-700 text-white hover:bg-sage-500 disabled:cursor-not-allowed disabled:opacity-40`;
 
 function say(text) {
@@ -73,9 +75,38 @@ export function WordWeekView({ onExit }) {
     vocabulary: todaysTask('vocabulary', new Date(), results)
   };
 
-  async function saveActivity(skill, task, right, total) {
-    await recordWordActivity({ skill, weekOf: week.weekOf, task, right, total });
+  const leaveRef = useRef(null);
+  async function saveActivity(skill, task, right, total, ownWords = null) {
+    await recordWordActivity({ skill, weekOf: week.weekOf, task, right, total, ownWords });
     setOpen(null);
+  }
+  function leave() {
+    const fn = leaveRef.current;
+    leaveRef.current = null;
+    if (fn) fn();
+    else setOpen(null);
+  }
+
+  // Dec 28 2026 (owner): a DAILY 5-MINUTE WORD GAME, part of school. It uses
+  // this week's vocabulary list, which in round 2 is the week's topic words.
+  const todayKey = new Date().toDateString();
+  const gameDoneToday = (results || []).some((r) => r && r.kind === 'word-activity' && r.skill === 'game' && r.at && new Date(r.at).toDateString() === todayKey);
+  const gameWords = week.vocabulary.list.filter((w) => w.meaning).map((w) => ({ word: w.word, plain: w.meaning }));
+  if (open === 'game') {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-8" data-daily-word-game>
+        <button type="button" onClick={() => setOpen(null)} className="text-xs font-700 text-ink-700">
+          ← Spelling & Vocabulary
+        </button>
+        <p className="label-caps mt-3">🎲 5-minute word game</p>
+        <div className="mt-3">
+          <MarigoldMessage text="Match your words to what they mean. Quick and fun!" size="sm" />
+        </div>
+        <div className="mt-5">
+          <MatchGame keyWords={gameWords} seed={`${week.weekOf}|game|${todayKey}`} size={Math.min(8, gameWords.length)} onDone={(r) => (gameDoneToday ? setOpen(null) : saveActivity('game', dayTaskKeyFor(), r.total - r.misses, r.total))} />
+        </div>
+      </main>
+    );
   }
 
   if (open) {
@@ -108,7 +139,18 @@ export function WordWeekView({ onExit }) {
     } else {
       if (task.type === 'read') body = <ReadVocabulary {...common} onDone={() => saveActivity('vocabulary', 'mon', list.length, list.length)} />;
       if (['meaning', 'blank', 'recall'].includes(task.type))
-        body = <VocabPractice {...common} onDone={(r) => saveActivity('vocabulary', task.dayKey, r, list.length)} />;
+        body = (
+          <VocabPractice
+            {...common}
+            registerLeave={(fn) => {
+              leaveRef.current = fn;
+            }}
+            onDone={(r, ownWords) => {
+              leaveRef.current = null;
+              saveActivity('vocabulary', task.dayKey, r, list.length, ownWords);
+            }}
+          />
+        );
       if (task.type === 'test')
         body = (
           <VocabTestActivity
@@ -127,7 +169,7 @@ export function WordWeekView({ onExit }) {
     }
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
-        <button type="button" onClick={() => setOpen(null)} className="text-xs font-700 text-ink-700">
+        <button type="button" onClick={leave} className="text-xs font-700 text-ink-700">
           ← Spelling & Vocabulary
         </button>
         <p className="label-caps mt-3">
@@ -183,6 +225,16 @@ export function WordWeekView({ onExit }) {
           );
         })}
       </div>
+
+      {tasks.spelling.type !== 'weekend' && gameWords.length >= 3 && (
+        <div className="panel mt-4 px-5 py-5" data-word-game-card>
+          <p className="label-caps text-ink-500">🎲 5-minute word game</p>
+          <p className="mt-1 font-display text-lg text-ink-900">{gameDoneToday ? '✓ Played today' : 'Match your words'}</p>
+          <button type="button" onClick={() => setOpen('game')} className={`${primary} mt-3`}>
+            {gameDoneToday ? 'Play again' : 'Play'}
+          </button>
+        </div>
+      )}
 
       <button type="button" onClick={onExit} className="mt-7 text-xs font-700 text-lavender-700">
         ← Back to my day
@@ -481,22 +533,101 @@ function Question({ q, picked, onPick, reveal }) {
   );
 }
 
-function VocabPractice({ task, list, seed, onDone }) {
-  const round = useMemo(() => vocabRound(task.type, list, seed), [task.type, list, seed]);
+// Dec 28 2026 (owner, vocab fix). Her practice was 79-100% but Friday was
+// 33%: practice showed the answer and could be backed out of and done again
+// until it was 10 of 10. Now THE FIRST TRY COUNTS: once she has answered one
+// question, leaving saves what she has (the rest count as not right), and the
+// order is shuffled again each time it opens. On Thursday she also says three
+// words IN HER OWN WORDS.
+export const OWN_WORDS_COUNT = 3;
+
+function VocabPractice({ task, list, seed, onDone, registerLeave }) {
+  const [shuffle] = useState(() => `${seed}|${Date.now()}`);
+  const round = useMemo(() => vocabRound(task.type, list, shuffle), [task.type, list, shuffle]);
   const [picked, setPicked] = useState({});
+  const [own, setOwn] = useState(null); // Thursday: { [word]: text }
   const answered = Object.keys(picked).length;
   const right = round.filter((q, i) => picked[i] === q.answer).length;
+  const ownWords = task.type === 'recall' ? list.slice(0, OWN_WORDS_COUNT) : [];
+  registerLeave?.(answered > 0 ? () => onDone(right, null) : null);
+  if (own) {
+    const ready = ownWords.every((w) => (own[w.word] || '').trim().split(/\s+/).filter(Boolean).length >= 3);
+    return (
+      <div data-own-words>
+        <p className="font-display text-lg text-ink-900">Say it in your own words</p>
+        <p className="mt-1 text-sm text-ink-700">Write what each word means, the way you would tell a friend. Use at least 3 words.</p>
+        <div className="mt-3 space-y-3">
+          {ownWords.map((w) => (
+            <label key={w.word} className="block">
+              <span className="font-700 text-ink-900">{w.word}</span>
+              <textarea
+                rows={2}
+                value={own[w.word] || ''}
+                onChange={(e) => setOwn((o) => ({ ...o, [w.word]: e.target.value }))}
+                className="mt-1 w-full rounded-petal border border-cream-300 px-3 py-2 text-sm"
+              />
+            </label>
+          ))}
+        </div>
+        <button type="button" disabled={!ready} onClick={() => onDone(right, own)} className={`${primary} mt-5`}>
+          Finish
+        </button>
+      </div>
+    );
+  }
   return (
     <>
+      <p className="mb-3 rounded-petal bg-cream-200 px-4 py-2 text-xs text-ink-700">Your first answer is the one that counts. Read each one carefully.</p>
       <div className="space-y-3">
         {round.map((q, i) => (
-          <Question key={q.word} q={q} picked={picked[i]} onPick={(o) => setPicked((p) => ({ ...p, [i]: o }))} reveal />
+          <Question key={q.word} q={q} picked={picked[i]} onPick={(o) => setPicked((p) => (p[i] !== undefined ? p : { ...p, [i]: o }))} reveal />
         ))}
       </div>
-      <button type="button" disabled={answered < round.length} onClick={() => onDone(right)} className={`${primary} mt-5`}>
-        Finish ({answered} of {round.length})
+      <button
+        type="button"
+        disabled={answered < round.length}
+        onClick={() => (ownWords.length ? setOwn({}) : onDone(right, null))}
+        className={`${primary} mt-5`}
+      >
+        {ownWords.length ? 'Next: say it in your own words' : 'Finish'} ({answered} of {round.length})
       </button>
     </>
+  );
+}
+
+// The Friday test, ONE QUESTION ON EACH SCREEN. The answers can be picked only
+// after a short wait (TEST_WAIT_MS), so she reads the question first (Nov 20:
+// 0 of 10 in about a minute).
+export const TEST_WAIT_MS = 4000;
+
+function OneAtATime({ questions, picked, setPicked, onFinish, saving }) {
+  const [i, setI] = useState(0);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(false);
+    const t = setTimeout(() => setReady(true), TEST_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [i]);
+  const q = questions[i];
+  const last = i === questions.length - 1;
+  return (
+    <div data-one-at-a-time>
+      <p className="label-caps text-ink-500">
+        Question {i + 1} of {questions.length}
+      </p>
+      <div className="mt-2">
+        <Question q={q} picked={picked[i]} onPick={(o) => ready && setPicked((p) => ({ ...p, [i]: o }))} reveal={false} />
+      </div>
+      {!ready && <p className="mt-2 text-xs text-ink-500">Read the question first. The answers open in a moment.</p>}
+      <button
+        type="button"
+        disabled={picked[i] === undefined || saving}
+        onClick={() => (last ? onFinish() : setI(i + 1))}
+        className={`${primary} mt-5`}
+      >
+        {last ? (saving ? 'Saving…' : 'I have finished') : 'Next question'}
+      </button>
+    </div>
   );
 }
 
@@ -534,18 +665,8 @@ function VocabTestActivity({ list, seed, onSave, onDone }) {
       </>
     );
   }
-  return (
-    <>
-      <div className="space-y-3">
-        {questions.map((q, i) => (
-          <Question key={q.word} q={q} picked={picked[i]} onPick={(o) => setPicked((p) => ({ ...p, [i]: o }))} reveal={false} />
-        ))}
-      </div>
-      <button type="button" disabled={answered < questions.length || saving} onClick={finish} className={`${primary} mt-5`}>
-        {saving ? 'Saving…' : `I have finished (${answered} of ${questions.length})`}
-      </button>
-    </>
-  );
+  void answered;
+  return <OneAtATime questions={questions} picked={picked} setPicked={setPicked} onFinish={finish} saving={saving} />;
 }
 
 export default WordWeekView;

@@ -273,8 +273,11 @@ if (!cu.catchUpCard(6)?.big || !cu.catchUpCard(7)?.big) fails.push('the weekend 
 if (cu.catchUpCard(2)?.big) fails.push('a school day gets the big card, crowding her timetable');
 if (/grown-up|blocks/i.test(cu.catchUpCard(6)?.text || '')) fails.push('the weekend card talks about blocks or a grown-up, as if something were broken');
 const today = readFileSync(join(root, 'components/Schedule/TodayView.jsx'), 'utf8');
-if (!today.includes("const catchUp = catchUpCard(isoWeekdayOf(new Date()), ordered.some((b) => b.subject === 'catchup'));")) fails.push('Today does not work out the Catch-Up card from the day and its blocks');
-if (!today.includes('{catchUp && (') || !today.includes("onClick={() => onNavigate?.('friday')}")) fails.push('Today does not show the Catch-Up card, or it does not open Catch-Up');
+// Dec 28 2026 (owner): Finish Up is no longer its own screen. Its list sits at
+// the bottom of Today ("Still to do this week"); old links to `friday` open Today there.
+if (!today.includes('<CatchUpView onNavigate={onNavigate} />')) fails.push('Today does not show the "Still to do this week" list');
+const school = readFileSync(join(root, 'screens/HerSchool/HerSchool.jsx'), 'utf8');
+if (!school.includes(`{view === 'friday' && <TodayView onNavigate={navigate} focus="stillToDo" />}`)) fails.push('an old Finish Up link no longer lands on Today’s list');
 if (!today.includes('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && (') && !today.includes('{ordered.length === 0 && isoWeekdayOf(new Date()) <= 4 && !specialDayBlocks(new Date()) && (')) fails.push('the "a grown-up can add blocks" note shows on the weekend, when no blocks is normal');
 
 if (fails.length) {
@@ -285,6 +288,6 @@ console.log(
   'PASS: Friday lists only lessons a timetable block set this week and she has not read — the next unread ones, ' +
   'in course order; lessons done this week count; a course with every block done lists nothing; today is not ' +
   'counted as missed; lessons read but not passed are their own list, every one, oldest first, with the day she read ' +
-  'it, and they use up their course’s slots; a row opens its course’s first owed lesson, redo before new; Today offers the ' +
-  'Catch-Up card every day, Monday to Sunday (not twice on a Friday that has its own Catch-Up block).\nNOT TESTED HERE: how the screen looks.'
+  'it, and they use up their course’s slots; a row opens its course’s first owed lesson, redo before new; Today carries the ' +
+  '"Still to do this week" list at the bottom, every day.\nNOT TESTED HERE: how the screen looks.'
 );

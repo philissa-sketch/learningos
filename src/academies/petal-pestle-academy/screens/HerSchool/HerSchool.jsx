@@ -32,7 +32,6 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { NavBar } from '../../components/Navigation/NavBar.jsx';
 import { SeedsLanding } from '../../components/Rewards/SeedsLanding.jsx';
-import { HomeDashboard } from '../../components/Home/HomeDashboard.jsx';
 import { ErrorBoundary } from '../../components/ErrorBoundary.jsx';
 import { currentReadingCheck } from '../../lib/readingCheck.js';
 import { GrownUpCorner } from '../GrownUpCorner/GrownUpCorner.jsx';
@@ -53,7 +52,6 @@ const ReadingLessonView = lazy(() => import('../../components/Assess/ReadingLess
 const WordWeekView = lazy(() => import('../../components/Assess/WordWeekView.jsx').then(pick('WordWeekView')));
 const AcademicCenterView = lazy(() => import('../../components/Academic/AcademicCenterView.jsx').then(pick('AcademicCenterView')));
 const MorningCircleView = lazy(() => import('../../components/Schedule/MorningCircleView.jsx').then(pick('MorningCircleView')));
-const CatchUpView = lazy(() => import('../../components/Schedule/CatchUpView.jsx').then(pick('CatchUpView')));
 const LessonsView = lazy(() => import('../../components/Lessons/LessonsView.jsx').then(pick('LessonsView')));
 const JournalView = lazy(() => import('../../components/Journal/JournalView.jsx').then(pick('JournalView')));
 const WordStudyView = lazy(() => import('../../components/Assess/WordStudyView.jsx').then(pick('WordStudyView')));
@@ -162,8 +160,11 @@ export function HerSchool({ onSignOut }) {
       <SeedsLanding />
       <ErrorBoundary>
         <Suspense fallback={<ScreenLoading />}>
-          {view === 'home' && <HomeDashboard onNavigate={navigate} />}
+          {/* Dec 28 2026 (owner): Home is gone and Finish Up lives at the
+              bottom of Today as "Still to do this week". `friday` opens Today
+              scrolled to that list, so every old link still lands. */}
           {view === 'today' && <TodayView onNavigate={navigate} />}
+          {view === 'friday' && <TodayView onNavigate={navigate} focus="stillToDo" />}
           {view === 'circle' && <MorningCircleView onNavigate={navigate} />}
           {/* Sept 24 2026: Today's book report button opens the Academic Center
               on its Book Reports tab: her book report, not a list to search. */}
@@ -175,7 +176,6 @@ export function HerSchool({ onSignOut }) {
           {view === 'lessons' && <LessonsView onNavigate={navigate} courseId={viewCourse} lessonId={viewLesson} testId={viewTest} />}
           {view === 'reading' && <ReadingCheckView unitId={readingUnitId} onExit={() => navigate('today')} />}
           {view === 'words' && <WordStudyView onExit={() => navigate('today')} />}
-          {view === 'friday' && <CatchUpView onNavigate={navigate} />}
           {view === 'journal' && <JournalView />}
           {view === 'diagnostic' && <DiagnosticView onNavigate={navigate} />}
           {view === 'levels' && <LevelsView onNavigate={navigate} />}

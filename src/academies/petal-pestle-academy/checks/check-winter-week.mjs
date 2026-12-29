@@ -25,7 +25,10 @@ ok(orderedBlocksForDay(DEFAULT_SCHEDULE, new Date(2026, 11, 28, 10)).some((b) =>
 
 const tv = readFileSync(join(root, 'components/Schedule/TodayView.jsx'), 'utf8');
 ok(!/cardsOn/.test(tv), 'Today does not hide its cards');
-for (const x of ["bookNow.state === 'open'", '{projectNow && (', '{monitorNow && (', '{catchUp && (']) ok(tv.includes(x), `Today still shows: ${x}`);
+// Dec 28 2026 (owner): the cards moved inside her day — the book report step in
+// the writing block, the project step in Herbalism, the watch in the first
+// block — and Finish Up became "Still to do this week" at the bottom of Today.
+for (const x of ["bookStep.state === 'open'", '{b.id === projectBlockId && projectStep}', '{b.id === ordered[0]?.id && watchLine}', '<CatchUpView onNavigate={onNavigate} />']) ok(tv.includes(x), `Today still shows: ${x}`);
 ok(/specialDayBlocks\(new Date\(\)\) && \(/.test(tv) && tv.includes('{BREAK_DAY_NOTE}'), 'a break day shows the winter-week note');
 const ww = readFileSync(join(root, 'config/winterWeek.js'), 'utf8');
 ok(!/\bbehind\b|catch[ -]?up/i.test(ww.match(/BREAK_DAY_NOTE = '([^']*)'/)[1]), 'the note she reads has no "behind"/"catch up"');

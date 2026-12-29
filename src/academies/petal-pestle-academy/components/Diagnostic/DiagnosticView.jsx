@@ -190,7 +190,7 @@ export function DiagnosticView({ onNavigate }) {
   }, []);
 
   if (progress.complete && !currentItem) {
-    return <Complete onOpenPlan={() => onNavigate('plan')} onExit={() => onNavigate('home')} />;
+    return <Complete onOpenPlan={() => onNavigate('plan')} onExit={() => onNavigate('today')} />;
   }
 
   if (!sittingId) {
@@ -348,7 +348,7 @@ export function DiagnosticView({ onNavigate }) {
             type="button"
             onClick={async () => {
               await endSittingAction();
-              onNavigate('home');
+              onNavigate('today');
             }}
             className="text-sm text-ink-500 underline-offset-2 hover:underline"
           >

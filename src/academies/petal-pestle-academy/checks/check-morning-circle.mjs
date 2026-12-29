@@ -68,14 +68,12 @@ const SRC = {
   speech: 'lib/speech.js',
   message: 'components/Mentor/MarigoldMessage.jsx',
   nameLib: 'lib/marigoldName.js',
-  home: 'components/Home/HomeDashboard.jsx',
   gateLib: 'lib/testGate.js',
   engine: 'lib/assessmentEngine.js',
   links: 'lib/blockLinks.js',
   store: 'store/useAppStore.js',
   today: 'components/Schedule/TodayView.jsx',
   circleView: 'components/Schedule/MorningCircleView.jsx',
-  home: 'components/Home/HomeDashboard.jsx',
   school: 'screens/HerSchool/HerSchool.jsx',
   lessons: 'components/Lessons/LessonsView.jsx',
   test: 'components/Assess/TestView.jsx',
@@ -209,7 +207,9 @@ function checkWiring(ctx, fail) {
   if (!/view === 'circle' && <MorningCircleView/.test(s.school)) fail('her school has no route to the Circle screen');
   // one place for the warm-up
   if (!/<WarmUpCard\s*\/>/.test(s.circleView)) fail('the warm-up is not in Morning Circle');
-  if (/<WarmUpCard\s*\/>/.test(s.home)) fail('the warm-up is on Home as well as in Circle');
+  if (/<WarmUpCard\s*\/>/.test(s.today)) fail('the warm-up is on Today as well as in Circle');
+  // Dec 28 2026 (owner): Home is gone; Gigi and Mom's notes sit on Today, under Dr. Marigold.
+  if (!/<NotesPanel\b/.test(s.today)) fail('the notes from Gigi and Mom are not on Today');
   if (!/if \(!canFinish\) return;/.test(s.circleView)) fail('Circle can be finished without the warm-up and watering');
   if (!/circleTickAction\(isDone\) === 'open'\) onNavigate\?\.\('circle'\)/.test(s.today)) {
     fail('the Circle tick on Today ticks it instead of opening Circle');
@@ -232,7 +232,6 @@ function checkWiring(ctx, fail) {
   if (!/export const HER_NAME = 'Azianna';/.test(s.nameLib)) fail('Dr. Marigold does not call her Azianna');
   if (!/circleLine\('greeting', \{ name: marigoldCallsHer\(\)/.test(s.today)) fail('the Today greeting uses the saved nickname, not Azianna');
   if (!/circleLine\('greeting', \{ name: marigoldCallsHer\(\)/.test(s.circleView)) fail('the Morning Circle greeting uses the saved nickname, not Azianna');
-  if (!/greetingFor\(\{ progress, answered, streak, name: marigoldCallsHer\(\) \}\)/.test(s.home)) fail('the Home greeting uses the saved nickname, not Azianna');
   if (!/setMarigoldSpeaksAloud\(/.test(s.parent)) fail('the Grown-Up Corner has no switch for Dr. Marigold speaking');
   // tests
   if (/retakeStatus\(\s*[wq]Attempts/.test(s.lessons)) fail('LessonsView still gates a test with retakeStatus alone');
@@ -482,7 +481,8 @@ const BUGS = [
   ['said every time', 'circleLib', 'return (saidOn || {})[kind] !== todayKey;', 'return true;'],
   ['Circle block opens Home again', 'links', "if (block?.id === 'blk-open') {", "if (block?.id === 'blk-open-x') {"],
   ['no route to Circle', 'school', "{view === 'circle' && <MorningCircleView onNavigate={navigate} />}", ''],
-  ['warm-up back on Home', 'home', '<NotesPanel />', '<NotesPanel /><WarmUpCard />'],
+  ['warm-up on Today', 'today', '<NotesPanel limit={2} />', '<NotesPanel limit={2} /><WarmUpCard />'],
+  ['notes gone from Today', 'today', '<NotesPanel limit={2} />', ''],
   ['finish without the steps', 'circleView', 'if (!canFinish) return;', ''],
   ['Today ticks Circle', 'today', "if (circleTickAction(isDone) === 'open') onNavigate?.('circle');", "if (false) onNavigate?.('x');"],
   ['ticks skip the reminder', 'today', 'throughCircle(b.id, () => toggleBlock(day, b.id));', 'toggleBlock(day, b.id);'],
@@ -492,7 +492,6 @@ const BUGS = [
   ['switch ignored', 'voiceLib', 'if (!marigoldSpeaksAloud() || !speechSupported()) return false;', 'if (!speechSupported()) return false;'],
   ['marked said while still waiting', 'voiceLib', 'if (pending.length < MAX_WAITING) pending.push(item);', 'if (pending.length < MAX_WAITING) pending.push(item); if (item.kind) markSaid(item.kind, item.dayKey);'],
   ['nickname on Today', 'today', "circleLine('greeting', { name: marigoldCallsHer(), hour", "circleLine('greeting', { name, hour"],
-  ['nickname on Home', 'home', 'name: marigoldCallsHer() });', 'name });'],
   ['wrong name', 'nameLib', "export const HER_NAME = 'Azianna';", "export const HER_NAME = 'PrettyGlow';"],
   ['messages not spoken', 'message', 'sayMessage([text, quoteText]);', ''],
   ['repeats herself', 'voiceLib', 'const repeat = lastSpoken && lastSpoken.key === key && now - lastSpoken.at < REPEAT_WINDOW_MS;', 'const repeat = false;'],

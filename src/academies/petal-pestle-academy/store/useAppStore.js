@@ -99,7 +99,7 @@ import {
 } from '../lib/economy.js';
 import { getPetalItem } from '../data/rewards/petalCatalog.js';
 import { readingAttemptsFor } from '../lib/readingProgress.js';
-import { celebrationFor } from '../lib/celebration.js';
+import { celebrationFor, PASS_PETALS } from '../lib/celebration.js';
 import { rewardRequiresGrownUp } from '../data/rewards/seedRewards.js';
 import { STRAND_IDS, STRANDS } from '../config/strands.js';
 import {
@@ -118,6 +118,7 @@ import { HUMANBODY_MODULES } from '../data/lessons/humanbodyCourse.js';
 import { getCurrentRank } from '../lib/ranks.js';
 import { DEFAULT_SCHEDULE } from '../config/schedule.js';
 import { setAsideEarlyLaterQuarters, setAsideCount } from '../lib/q3Restart.js';
+import { splitRound1, round1Count, round2On } from '../lib/round2.js';
 import { addToRecycleBin } from '../../../lib/recycleBin.js';
 import { wordCount } from '../data/journal/journalPrompts.js';
 import { WRITING_FINAL_STEP } from '../data/writing/writingPieces.js';
@@ -204,11 +205,14 @@ export const useAppStore = create((set, get) => ({
   // Dec 4 2026 — reading lessons she has read AGAIN before a reading re-take:
   // { lessonId: lastReadAtIso }. See readingRetakeStatus in lib/readingProgress.js.
   readingRereads: {},
+  topicWork: {},
   // Dec 4 2026 — the last test attempt's celebration ('pass' | 'comeback'),
   // so the seeds that land a moment later can land bigger. Not saved.
   lastCelebration: null,
   // Her taps inside each lesson, kept on THIS computer only (not in the backup file).
   lessonWork: {},
+  // Dec 28 2026 — round 1 of Quarters 1 and 2 (lib/round2.js), Gradebook only.
+  round1: { attempts: [], lessonReads: [] },
 
   // Lessons, tests and the spaced-review boxes. lessonReads and reviewItems are
   // maps keyed by lessonId / questionId; attempts is an append-only list.
@@ -338,16 +342,47 @@ export const useAppStore = create((set, get) => ({
 
       const gameEntries = cleanEntries(await readMeta('gameEntries', {}));
       const readingRereads = (await readMeta('readingRereads', {})) || {};
+      const topicWork = (await readMeta('topicWork', {})) || {};
+
+      // Dec 28 2026 — ROUND 2 from Jan 4 2027 (lib/round2.js). Her Quarter 1
+      // and 2 work from before Jan 4 is round 1: it leaves live progress so the
+      // lessons open again, and is kept — attempts stay in her database, and
+      // the first time, lesson reads and answers (which a re-read overwrites)
+      // are saved in meta `round1` and a full copy goes to the recycle bin.
       const lessonWork = cleanAllWork(await readMeta('lessonWork', {}));
+      const round = splitRound1({
+        lessonReadRows: restart.kept.lessonReadRows,
+        attemptRows: restart.kept.attemptRows,
+        projectRows: restart.kept.projectRows,
+        lessonWork
+      });
+      let round1Saved = await readMeta('round1', null);
+      if (!round1Saved && round1Count(round.round1) > 0) {
+        round1Saved = { savedAt: new Date().toISOString(), ...round.round1 };
+        try {
+          await writeMeta('round1', round1Saved);
+          await addToRecycleBin([{
+            label: 'Round 2 starts Jan 4 2027 — her first try at Quarters 1 and 2 (also kept in the Gradebook)',
+            table: 'round1-snapshot',
+            row: round1Saved
+          }]);
+          // Her answers for round 1 lessons are kept in `round1` above, so the
+          // lessons open clean for round 2.
+          await writeMeta('lessonWork', round.live.lessonWork);
+        } catch {
+          /* the attempts are still in her database either way */
+        }
+      }
+      const liveLessonWork = round.live.lessonWork;
 
       const scheduleDays = {};
       for (const row of scheduleDayRows || []) scheduleDays[row.dayKey] = row;
 
       const lessonReads = {};
-      for (const row of restart.kept.lessonReadRows) lessonReads[row.lessonId] = row;
+      for (const row of round.live.lessonReadRows) lessonReads[row.lessonId] = row;
 
       const projectStatus = {};
-      for (const row of restart.kept.projectRows) projectStatus[row.projectId] = row;
+      for (const row of round.live.projectRows) projectStatus[row.projectId] = row;
 
       const baselines = {};
       for (const row of baselineRows || []) baselines[row.trackId] = row;
@@ -394,11 +429,17 @@ export const useAppStore = create((set, get) => ({
         scheduleDays,
         gameEntries,
         readingRereads,
-        lessonWork,
+        topicWork,
+        lessonWork: liveLessonWork,
         lessonReads,
         projectStatus,
         reviewItems,
-        attempts: [...restart.kept.attemptRows].sort((a, b) => (a.at < b.at ? -1 : 1)),
+        attempts: [...round.live.attemptRows].sort((a, b) => (a.at < b.at ? -1 : 1)),
+        // Round 1 (her first try at Quarters 1 and 2), for the Gradebook only.
+        round1: {
+          attempts: [...round.round1.attemptRows].sort((a, b) => (a.at < b.at ? -1 : 1)),
+          lessonReads: round1Saved?.lessonReadRows || round.round1.lessonReadRows
+        },
         lastWarmUpDay,
         roomLook: roomLook || null,
         skillsBlockState: skillsBlockState || DEFAULT_SKILLS_BLOCK_STATE,
@@ -1263,35 +1304,79 @@ export const useAppStore = create((set, get) => ({
     const now = new Date().toISOString();
     const existing = get().projectStatus[projectId] || { projectId, startedAt: now };
     const wasDone = Boolean(existing.doneAt);
+    // Dec 28 2026 (owner): "Her mother will be doing the grownup check." In
+    // round 2 a finished project waits for Mom's OK in the Grown-Up Corner
+    // (approveWork) before it counts and before its petals and seeds are paid.
+    const needsOk = round2On();
     const row = {
       ...existing,
       projectId,
       doneAt: done ? existing.doneAt || now : null,
+      awaitingOk: done ? (wasDone ? Boolean(existing.awaitingOk) : needsOk) : false,
+      okAt: done ? existing.okAt || null : null,
       note: note ?? existing.note ?? null
     };
     await putProject(row);
     set({ projectStatus: { ...get().projectStatus, [projectId]: row } });
-    if (done && !wasDone) {
-      await get().addLedgerEntry(
-        makeEntry({
-          currency: 'petal',
-          amount: PETALS.project,
-          kind: 'grant',
-          source: 'project-finished',
-          note: `Finished a project: ${projectId}`
-        })
-      );
-      await get().addLedgerEntry(
-        makeEntry({
-          currency: 'seed',
-          amount: SEEDS.project,
-          kind: 'grant',
-          source: 'project-finished',
-          note: `Finished a project: ${projectId}`
-        })
-      );
-    }
+    if (done && !wasDone && !needsOk) await get().payProject(projectId);
     return row;
+  },
+
+  /** A finished project's petals and seeds — on finishing, or in round 2 on Mom's OK. */
+  async payProject(projectId) {
+    await get().addLedgerEntry(
+      makeEntry({
+        currency: 'petal',
+        amount: PETALS.project,
+        kind: 'grant',
+        source: 'project-finished',
+        note: `Finished a project: ${projectId}`
+      })
+    );
+    await get().addLedgerEntry(
+      makeEntry({
+        currency: 'seed',
+        amount: SEEDS.project,
+        kind: 'grant',
+        source: 'project-finished',
+        note: `Finished a project: ${projectId}`
+      })
+    );
+  },
+
+  /**
+   * MOM'S OK (Dec 28 2026, owner). The Grown-Up Corner, behind its passcode,
+   * lists round 2 projects and book reports she has finished. OK makes it
+   * count (a project is paid then); Send back reopens it with a note.
+   * kind: 'project' (id = projectId) | 'report' (id = writing slot id).
+   */
+  async approveWork(kind, id, ok, note = '') {
+    const now = new Date().toISOString();
+    if (kind === 'project') {
+      const existing = get().projectStatus[id];
+      if (!existing) return null;
+      const row = ok
+        ? { ...existing, awaitingOk: false, okAt: now, okNote: note || null }
+        : { ...existing, awaitingOk: false, doneAt: null, okAt: null, okNote: note || 'Mom sent it back. Have another go.' };
+      await putProject(row);
+      set({ projectStatus: { ...get().projectStatus, [id]: row } });
+      if (ok) await get().payProject(id);
+      return row;
+    }
+    if (kind === 'report') {
+      const existing = get().writingDrafts[id];
+      if (!existing) return null;
+      const patch = ok
+        ? { awaitingOk: false, okAt: now, okNote: note || null }
+        : {
+            awaitingOk: false,
+            okAt: null,
+            okNote: note || 'Mom sent it back. Have another go.',
+            steps: (existing.steps || []).filter((n) => n !== WRITING_FINAL_STEP)
+          };
+      return get().saveWritingDraft(id, patch);
+    }
+    return null;
   },
 
   /**
@@ -1796,7 +1881,14 @@ export const useAppStore = create((set, get) => ({
     }
     if (have.has(n)) have.delete(n);
     else have.add(n);
-    await get().saveWritingDraft(slotId, { steps: [...have] });
+    // Dec 28 2026 (owner): in round 2 a finished book report waits for Mom's
+    // OK (approveWork) before it counts.
+    const patch = { steps: [...have] };
+    if (n === finalStep && String(slotId).startsWith('book-report')) {
+      patch.awaitingOk = have.has(n) && round2On();
+      patch.okAt = null;
+    }
+    await get().saveWritingDraft(slotId, patch);
     return { ok: true };
   },
 
@@ -1900,7 +1992,7 @@ export const useAppStore = create((set, get) => ({
    * Filed in spellingResults with kind 'word-activity' and no `percent`, so it
    * marks the day done and never reaches a grade. lib/wordWeek.js reads it.
    */
-  async recordWordActivity({ skill, weekOf, task, right, total }) {
+  async recordWordActivity({ skill, weekOf, task, right, total, ownWords = null }) {
     const row = {
       resultId: newEntryId(),
       kind: 'word-activity',
@@ -1910,7 +2002,8 @@ export const useAppStore = create((set, get) => ({
       dayKey: dayKeyOf(),
       at: new Date().toISOString(),
       right: right ?? null,
-      total: total ?? null
+      total: total ?? null,
+      ...(ownWords ? { ownWords } : {})
     };
     await putSpellingResult(row);
     set({ spellingResults: [...get().spellingResults, row] });
@@ -2021,6 +2114,20 @@ export const useAppStore = create((set, get) => ({
    * Read-aloud is saved per answer; on a test it is always false because the
    * test screen has no button.
    */
+  /**
+   * Topic-week work (round 2, lib/topicWeek.js): key words seen, game played,
+   * explain-back written. Saved in meta `topicWork`, merged per week.
+   */
+  async saveTopicWork(weekId, patch) {
+    const all = get().topicWork || {};
+    const was = all[weekId] || {};
+    const row = { ...was, ...patch, explain: { ...(was.explain || {}), ...(patch.explain || {}) } };
+    const next = { ...all, [weekId]: row };
+    set({ topicWork: next });
+    await writeMeta('topicWork', next);
+    return row;
+  },
+
   /** "I have read it again" — before a reading re-take (Dec 4 2026). */
   async markReadingReread(lessonId) {
     const next = { ...get().readingRereads, [lessonId]: new Date().toISOString() };
@@ -2087,6 +2194,7 @@ export const useAppStore = create((set, get) => ({
         note: `Reading: ${form.title}`
       })
     );
+    await get().grantPassPetals(attempt);
     return attempt;
   },
 
@@ -2163,7 +2271,27 @@ export const useAppStore = create((set, get) => ({
         note: `Sat ${form.title}`
       })
     );
+    await get().grantPassPetals(attempt);
     return attempt;
+  },
+
+  /**
+   * Dec 28 2026 (owner): petals for PASSING, on top of what sitting paid.
+   * 'pass' 70–89%, 'star' 90%+, 'comeback' a re-take that passed after misses.
+   * Dr. Marigold names them on the celebration (marigoldPassLine).
+   */
+  async grantPassPetals(attempt) {
+    const amount = PASS_PETALS[attempt?.celebration];
+    if (!amount) return;
+    await get().addLedgerEntry(
+      makeEntry({
+        currency: 'petal',
+        amount,
+        kind: 'grant',
+        source: 'test-passed',
+        note: attempt.celebration === 'comeback' ? `Came back and passed ${attempt.title}` : `Passed ${attempt.title}`
+      })
+    );
   },
 
   /** Warm-up done. Petals for showing up, and the boxes move. */

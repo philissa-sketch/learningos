@@ -70,6 +70,7 @@
 
 import { WEEKS } from '../config/assessment.js';
 import { BOOK_REPORT } from '../data/writing/writingPieces.js';
+import { round2On } from './round2.js';
 
 /** The course whose weeks the writing calendar hangs on. */
 export const SPINE_COURSE = 'herbalism';
@@ -140,9 +141,14 @@ export function weekWithinQuarter(week) {
  * child who works ahead is not dragged back to a step she has finished. The
  * WEEK proposes; what she has actually done wins.
  */
-export function bookReportNow(lessonsRead = [], stepsDoneBySlot = {}, weeks = WEEKS) {
+export function bookReportNow(lessonsRead = [], stepsDoneBySlot = {}, weeks = WEEKS, today = new Date()) {
   const week = spineWeek(lessonsRead, weeks);
-  const nowQuarter = quarterOfWeek(week);
+  // Dec 28 2026 — ROUND 2 (lib/round2.js): from Jan 4 2027 the Quarter 1 and 2
+  // lessons are her third and fourth quarters, so the report she writes while
+  // in them is her Quarter 3 or 4 report: a new book, in slot q3 / q4. Her
+  // round 1 reports (q1, q2) stay as they are and are not asked for again.
+  const shift = round2On(today) ? 2 : 0;
+  const nowQuarter = Math.min(4, quarterOfWeek(week) + shift);
   const inQuarter = weekWithinQuarter(week);
   const total = BOOK_REPORT.steps.length;
 
@@ -153,7 +159,7 @@ export function bookReportNow(lessonsRead = [], stepsDoneBySlot = {}, weeks = WE
   // A quarter's report opens at week 5 of that quarter, and every quarter
   // before the one she is in has already opened.
   let q = null;
-  for (let c = 1; c <= nowQuarter; c += 1) {
+  for (let c = 1 + shift; c <= nowQuarter; c += 1) {
     const opened = c < nowQuarter || inQuarter >= OPENS_AT_WEEK_IN_QUARTER;
     if (!opened) continue;
     const have = new Set(stepsDoneBySlot[`book-report-q${c}`] || []);

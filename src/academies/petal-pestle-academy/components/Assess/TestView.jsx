@@ -277,7 +277,7 @@ export function TestView({ form, onExit, onOpenLesson, canOpenLesson }) {
   if (phase === 'done' && grade) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
-        {celebration && <Celebration kind={celebration} onDone={() => setCelebration(null)} />}
+        {celebration && <Celebration kind={celebration} title={form.title} onDone={() => setCelebration(null)} />}
         <p className="label-caps">{form.title}</p>
         <div className={`mt-3 rounded-petal border-2 px-5 py-5 ${TONE_RING[grade.band.tone]}`}>
           <p className="font-display text-2xl text-ink-900">

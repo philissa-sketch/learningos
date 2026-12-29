@@ -41,6 +41,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+// Round 1 rules (before round 2 starts Jan 4 2027, check-round2.mjs covers round 2).
+const ROUND1_DAY = new Date(2026, 11, 29, 12);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argRoot = process.argv.find((a) => a.startsWith('--root='));
@@ -127,11 +129,11 @@ ok(q2.options.length >= 4 && q2.fromQuarter === false, '   a quarter with no wri
 const added = AC.reportBookChoices(1, { 'academic-setup': { library: [{ id: 'x', title: 'Added Book', author: 'A' }] } });
 ok(added.options.some((b) => b.title === 'Added Book'), '   a book a grown-up added to her library is offered');
 
-const onQ1 = BR.bookReportNow(HER, {});
+const onQ1 = BR.bookReportNow(HER, {}, undefined, ROUND1_DAY);
 ok(onQ1.state === 'open' && onQ1.quarter === 1 && onQ1.carriedOver === true, '3. in Quarter 2 with Quarter 1 not done, she is on the QUARTER 1 report');
-const q1done = BR.bookReportNow(HER, { 'book-report-q1': [1, 2, 3, 4] });
+const q1done = BR.bookReportNow(HER, { 'book-report-q1': [1, 2, 3, 4] }, undefined, ROUND1_DAY);
 ok(q1done.state === 'open' && q1done.quarter === 2 && !q1done.carriedOver, '   with Quarter 1 finished she moves to Quarter 2');
-const allDone = BR.bookReportNow(HER, { 'book-report-q1': [1, 2, 3, 4], 'book-report-q2': [1, 2, 3, 4] });
+const allDone = BR.bookReportNow(HER, { 'book-report-q1': [1, 2, 3, 4], 'book-report-q2': [1, 2, 3, 4] }, undefined, ROUND1_DAY);
 ok(allDone.allDone === true, '   with both finished it says all done');
 
 ok(BOOK_REPORT.steps.length === 4 && BOOK_REPORT.steps.every((s) => 'starters' in s && 'box' in s), '4. every step says which box it uses and has its starters');

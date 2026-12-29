@@ -48,6 +48,7 @@ import { WEEKS } from '../config/assessment.js';
 import { lessonById } from '../data/lessons/appCourses.js';
 import { letterForPercent, percentFromFraction } from './khanGrade.js';
 
+import { round2On, ROUND2_STARTS } from './round2.js';
 export { WORDS_PER_WEEK };
 
 export const SKILLS = ['spelling', 'vocabulary'];
@@ -124,8 +125,14 @@ function isTestOf(skill, r) {
  * One skill's ten words for a word week.
  * `lessonsRead` and `results` must already be cut off at the week's Monday.
  */
-export function listFor(skill, lessonsRead = [], results = [], weeks = WEEKS) {
-  const week = spineWeek(lessonsRead, weeks);
+// Dec 28 2026 (owner, vocab fix): in round 2 vocabulary is THE WEEK'S TOPIC
+// WORDS. Before, missed words from earlier weeks went first and could fill all
+// ten places, so her Friday words did not match the week's lessons. Now this
+// week's words go first and at most CARRY_MAX_TOPIC_FIRST old words fill room.
+export const CARRY_MAX_TOPIC_FIRST = 3;
+
+export function listFor(skill, lessonsRead = [], results = [], weeks = WEEKS, { topicFirst = false, weekOffset = 0 } = {}) {
+  const week = Math.min(32, spineWeek(lessonsRead, weeks) + weekOffset);
   const quarter = quarterOfWeek(week);
   const n = weekWithinQuarter(week);
   const tests = (results || []).filter((r) => isTestOf(skill, r));
@@ -147,9 +154,16 @@ export function listFor(skill, lessonsRead = [], results = [], weeks = WEEKS) {
   }
   const e = entryFor(week);
   const freshPool = e ? e[skill].filter((i) => !correct.has(i.word.toLowerCase())) : [];
-  const kept = carried.slice(0, WORDS_PER_WEEK);
-  const room = WORDS_PER_WEEK - kept.length;
-  const fresh = room > 0 ? freshPool.slice(0, room) : [];
+  let kept;
+  let fresh;
+  if (topicFirst) {
+    fresh = freshPool.slice(0, WORDS_PER_WEEK);
+    kept = carried.slice(0, Math.min(CARRY_MAX_TOPIC_FIRST, WORDS_PER_WEEK - fresh.length));
+  } else {
+    kept = carried.slice(0, WORDS_PER_WEEK);
+    const room = WORDS_PER_WEEK - kept.length;
+    fresh = room > 0 ? freshPool.slice(0, room) : [];
+  }
   return {
     skill,
     week,
@@ -159,7 +173,7 @@ export function listFor(skill, lessonsRead = [], results = [], weeks = WEEKS) {
     carried: kept,
     carriedTotal: carried.length,
     fresh,
-    list: [...kept, ...fresh].map((i) => ({ ...i, ...extrasFor(skill, i) })),
+    list: (topicFirst ? [...fresh, ...kept] : [...kept, ...fresh]).map((i) => ({ ...i, ...extrasFor(skill, i) })),
     stalled: kept.length >= WORDS_PER_WEEK
   };
 }
@@ -186,11 +200,17 @@ export function wordWeek({ date = new Date(), lessonReads = {}, results = [] } =
   const readBefore = Object.values(lessonReads || {})
     .filter((r) => r && r.firstReadAt && localKey(new Date(r.firstReadAt)) < weekOf)
     .map((r) => r.lessonId);
+  // Round 2 (lib/round2.js): only round 2 results decide what is done, so a
+  // word she got right in round 1 comes back with its week.
+  // Spelling does NOT start over (97%, owner: unchanged): in round 2 it goes on
+  // to the Quarter 3 and 4 lists, 16 weeks on, with every result counted.
+  const r2 = round2On(date);
   const before = (results || []).filter((r) => r && r.dayKey && r.dayKey < weekOf);
+  const before2 = r2 ? before.filter((r) => r.dayKey >= ROUND2_STARTS) : before;
   return {
     weekOf,
-    spelling: listFor('spelling', readBefore, before),
-    vocabulary: listFor('vocabulary', readBefore, before)
+    spelling: listFor('spelling', readBefore, before, WEEKS, { weekOffset: r2 ? 16 : 0 }),
+    vocabulary: listFor('vocabulary', readBefore, before2, WEEKS, { topicFirst: r2 })
   };
 }
 

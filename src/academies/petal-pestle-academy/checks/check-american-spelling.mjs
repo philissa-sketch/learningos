@@ -129,7 +129,7 @@ function run(sources) {
 const BUGS = [
   ['mould back in a lesson question', 'data/lessons/herbalismM7.js', "'It goes moldy'", "'It goes mouldy'"],
   ['centimetres back in a question', 'data/assessments/herbalismM14Bank.js', 'Your mulched pots grew four centimeters. Nothing', 'Your mulched pots grew four centimetres. Nothing'],
-  ['towards on her home screen', 'components/Home/GoalLine.jsx', 'What I am working toward<', 'What I am working towards<'],
+  ['towards in her Market', 'components/Rewards/MarketView.jsx', 'Pick one big thing to save toward.', 'Pick one big thing to save towards.'],
   ['organised in social studies', 'data/lessons/socialM1.js', 'would not pay organized themselves', 'would not pay organised themselves'],
   ['grey on the test screen', 'components/Assess/TestView.jsx', 'Tap a gray dot', 'Tap a grey dot'],
   ['torch back for a flashlight', 'data/lessons/sciencelabM6.js', "prep: 'A flashlight, a small", "prep: 'A torch, a small"],

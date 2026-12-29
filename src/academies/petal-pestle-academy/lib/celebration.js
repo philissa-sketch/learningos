@@ -14,9 +14,29 @@
 //
 // Pure, so the store can attach it to the attempt it saves and a check can
 // test it without a screen.
+//
+// ---- DEC 28 2026 (owner): A PASS IS A PASS ----
+//
+// Only 90%+ was celebrated, so 18 of her passing tries (70–89%) got nothing.
+// For a child who is struggling, passing should feel like a win. Now:
+//
+//   'pass'     — 70–89%. Confetti and "You passed!"
+//   'star'     — 90%+. Bigger confetti and a longer chime.
+//   'comeback' — a RE-TAKE that passed (70%+) when no earlier try had.
+//                Fireworks. The biggest one.
+//
+// And a pass now pays petals for her greenhouse (PASS_PETALS), which Dr.
+// Marigold names out loud with what she did. The owner chose this; sitting a
+// test still pays the same as before, pass or not.
 // ---------------------------------------------------------------------------
 
 import { bandFor } from '../config/assessment.js';
+
+/** The pass mark — the same 70% that clears a week (lib/rotatingBlock.js). */
+export const PASS_PERCENT = 70;
+
+/** Petals for passing, on top of what sitting the test pays (owner, Dec 28 2026). */
+export const PASS_PETALS = { pass: 20, star: 30, comeback: 40 };
 
 /** An attempt's score as a fraction, from `fraction` or `percent`. */
 export function fractionOf(attempt) {
@@ -31,16 +51,36 @@ export function reachedGotIt(attempt) {
   return bandFor(fractionOf(attempt)).id === 'got-it';
 }
 
+/** 70% or better: a pass. */
+export function passed(attempt) {
+  return Math.round(fractionOf(attempt) * 100) >= PASS_PERCENT;
+}
+
 /**
  * @param earlier  this test's earlier attempts (oldest first), not including `attempt`
  * @param attempt  the attempt just finished
- * @returns 'pass' | 'comeback' | null
+ * @returns 'pass' | 'star' | 'comeback' | null
  */
 export function celebrationFor(earlier, attempt) {
-  if (!reachedGotIt(attempt)) return null;
+  if (!passed(attempt)) return null;
   const before = earlier || [];
-  if (before.length && !before.some(reachedGotIt)) return 'comeback';
-  return 'pass';
+  if (before.length && !before.some(passed)) return 'comeback';
+  return reachedGotIt(attempt) ? 'star' : 'pass';
+}
+
+/**
+ * What Dr. Marigold says after a pass: what she did, and the petals it earned.
+ * Never a bare "great job" — she should know exactly what earned it.
+ */
+export function marigoldPassLine(kind, testTitle = '') {
+  const petals = PASS_PETALS[kind];
+  if (!petals) return null;
+  const title = testTitle ? `“${testTitle}”` : 'this test';
+  if (kind === 'comeback') {
+    return `You came back and beat ${title}! You read it again and tried again, and it worked. +${petals} petals for your greenhouse.`;
+  }
+  if (kind === 'star') return `You got ${title} almost all right! +${petals} petals for your greenhouse.`;
+  return `You passed ${title}! +${petals} petals for your greenhouse.`;
 }
 
 /**
@@ -48,12 +88,20 @@ export function celebrationFor(earlier, attempt) {
  * comeback can never end up looking like an ordinary pass.
  */
 export const CELEBRATION_STYLE = {
-  pass: { pieces: 60, seconds: 2.6, colors: ['#f4b6c2', '#f7d774', '#a8c8a0', '#c9b6e4'], title: 'Got it!', notes: [523, 659, 784] },
+  pass: { pieces: 60, seconds: 2.6, colors: ['#f4b6c2', '#f7d774', '#a8c8a0', '#c9b6e4'], title: 'You passed!', notes: [523, 659, 784] },
+  star: {
+    pieces: 110,
+    seconds: 3.2,
+    colors: ['#f4b6c2', '#f7d774', '#a8c8a0', '#c9b6e4', '#e8a33d'],
+    title: 'Got it!',
+    notes: [523, 659, 784, 1047]
+  },
   comeback: {
     pieces: 160,
     seconds: 4.2,
     colors: ['#f7d774', '#e8a33d', '#f4b6c2', '#a8c8a0', '#c9b6e4', '#ffffff'],
-    title: 'You came back and got it!',
+    title: 'You came back and beat it!',
+    fireworks: true,
     notes: [392, 523, 659, 784, 1047]
   }
 };
