@@ -52,6 +52,7 @@ import { getSchoolWeekNumber as slotGetSchoolWeekNumber } from '../content/slots
 import { optionalContent } from '../content/slots/optional.js';
 import { QUARTER_SPANS } from './yearPlan.js';
 import { findProjectById } from '../content/slots/projects.js';
+import { openWorkOnly } from './openWork.js';
 
 const { gardenBriefs = [], gardenBuildTrack = [], gardenCalendar = [] } = optionalContent(academyContent(), 'electives');
 // Read at call time from the school that is open now — see
@@ -412,13 +413,17 @@ export function gardenCalendarItems({ gardenLog = [], writingEntries = [], year 
  * Mission Report comes round seven times, and "due Aug 14" is the wrong answer
  * in December.
  */
-export function scheduleForItem(itemId, { writingEntries = [], gardenLog = [], today = todayDateStr(), year = 2026 } = {}) {
+export function scheduleForItem(itemId, { writingEntries = [], gardenLog = [], today = todayDateStr(), year = 2026, openOnly = false } = {}) {
   const writing = writingScheduleCalendarItems({ writingEntries })
     .filter((i) => i.key.startsWith('writing::' + itemId + '::'));
   const builds = gardenCalendarItems({ gardenLog, year })
     .filter((i) => i.key === 'garden-build::' + itemId);
-  const all = [...writing, ...builds].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-  if (all.length === 0) return null;
+  const scheduled = [...writing, ...builds].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  if (scheduled.length === 0) return null;
+  // `openOnly` leaves out turns in a quarter that has not opened. An item with
+  // no other turn says so, and the learner's list drops its card.
+  const all = openOnly ? openWorkOnly(scheduled, parseDateStr(today)) : scheduled;
+  if (all.length === 0) return { laterOnly: true };
 
   const next = all.find((i) => i.dueDate >= today && !i.done) || null;
   const missed = all.filter((i) => i.dueDate < today && !i.done);

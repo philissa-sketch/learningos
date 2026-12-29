@@ -356,22 +356,6 @@ export const assignmentRecommendations = {
       dueHint: { slotId: 'asg::science::Q1::1' }
     }
   ],
-  'asg::science::Q2::1': [
-    {
-      id: 'arec-sci-q2-1',
-      title: 'Lab report: Solar Oven',
-      about: 'Build it, measure the temperature over time, and explain how energy is being trapped.',
-      why: 'Energy transfer, and it connects to the Khan Academy matter-and-energy units this quarter.',
-      dueHint: { slotId: 'asg::science::Q2::1' }
-    },
-    {
-      id: 'arec-sci-q2-2',
-      title: 'Lab report: Homemade Compass',
-      about: 'Build the compass, test it against a real one, and explain what is actually making the needle move.',
-      why: 'Short and self-contained — good for the shorter Q2.',
-      dueHint: { slotId: 'asg::science::Q2::1' }
-    }
-  ],
   'asg::science::Q3::1': [
     {
       id: 'arec-sci-q3-1',

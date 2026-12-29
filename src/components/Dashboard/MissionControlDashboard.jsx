@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore, totalMasteredCount } from '../../store/useAppStore.js';
 import { guardianWord } from '../../lib/schoolWords.js';
 import { RocketProgressMeter } from './RocketProgressMeter.jsx';
@@ -169,6 +170,7 @@ export function MissionControlDashboard({
   const unlogBookReading = useAppStore((s) => s.unlogBookReading);
   const getTodaysWordTask = useAppStore((s) => s.getTodaysWordTask);
   const academicAssignments = useAppStore((s) => s.academicAssignments);
+  const gate = useLessonGate();
   const writingEntries = useAppStore((s) => s.writingEntries);
   const morningMeetings = useAppStore((s) => s.morningMeetings);
   /**
@@ -192,7 +194,7 @@ export function MissionControlDashboard({
   const makeupWeek = makeupWeekFor(academyContent(), new Date());
   const makeupToday = todayDateStr();
   const overdueAssignments = makeupWeek
-    ? (academicAssignments || [])
+    ? gate.list(academicAssignments || [])
         // Late work AND work re-dated into this make-up week (Dec 20, 2026):
         // late work moved to Tue/Wed/Thu must still be on Monday's list.
         .filter((a) => a.dueDate && (a.dueDate < makeupToday || a.dueDate <= makeupWeek.end) && !a.completedAt && a.status !== 'completed')
@@ -600,7 +602,8 @@ export function MissionControlDashboard({
       .filter((e) => e.completedAt && toDateStr(new Date(e.completedAt)) >= weekStart)
       .map((e) => e.promptId)
   );
-  const scheduledPromptIds = getThisWeeksScheduledIds();
+  // A build whose lesson is not done waits (lib/lessonFirst.js).
+  const scheduledPromptIds = getThisWeeksScheduledIds().filter(gate.ready);
   // Journal prompts only — the same weekly list also carries hands-on science
   // and aerospace builds, which already have their own home on this screen.
   const weeksJournalPrompts = scheduledPromptIds
@@ -617,7 +620,7 @@ export function MissionControlDashboard({
    * structured format scientists use" does not tell him WHICH experiment, and
    * the answer is two rows above his thumb.
    */
-  const journalPairedBuild = nextJournalPrompt ? pairedBuildFor(nextJournalPrompt.id) : null;
+  const journalPairedBuild = nextJournalPrompt ? pairedBuildFor(nextJournalPrompt.id, new Date(), gate.ready) : null;
 
   /**
    * This week's hands-on build, resolved to a REAL prompt object.

@@ -153,6 +153,7 @@ import {
 } from '../db/db.js';
 import { profileFromRows, sectionRecord } from '../lib/learnerProfile.js';
 import { autoRepairDelete } from '../lib/protectedWork.js';
+import { withoutEmptyRetired, withoutRetiredSlots } from '../lib/retiredSlots.js';
 import { getCurrentRank as computeRankFromGates, RANKS } from '../lib/ranks.js';
 import { CRATE_COST, crateMonthKey, crateOfferFor, crateOpenedIn, crateSourceKey } from '../lib/supplyCrate.js';
 import {
@@ -6051,7 +6052,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       typingLog: [...typingLogRows].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
       grammarLog: [...grammarLogRows].sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')),
       academicBooks,
-      academicAssignments,
+      academicAssignments: withoutRetiredSlots(academicAssignments, RETIRED_ASSIGNMENT_SLOTS),
       diagnostics: [...diagnosticRows].sort((a, b) => (b.takenAt || '').localeCompare(a.takenAt || '')),
       adminRecords: [...adminRecordRows].sort((a, b) => (b.date || '').localeCompare(a.date || '')),
       courseDescriptions: Object.fromEntries(
@@ -9070,7 +9071,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     );
     const assignmentMerge = mergeBySlot(
       state.academicAssignments,
-      decodeBlobFields(importedData.academicAssignments || [], ['photoFile']),
+      // A dropped assignment with nothing turned in must not come back in a file.
+      withoutEmptyRetired(decodeBlobFields(importedData.academicAssignments || [], ['photoFile']), academyRepairs().RETIRED_ASSIGNMENT_SLOTS),
       updateAcademicAssignmentRecord,
       addAcademicAssignmentRecord
     );
@@ -9665,7 +9667,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       readingLog,
       portfolio,
       academicBooks: bookMerge.merged,
-      academicAssignments: assignmentMerge.merged,
+      academicAssignments: withoutRetiredSlots(assignmentMerge.merged, academyRepairs().RETIRED_ASSIGNMENT_SLOTS),
       peDailyLog,
       peWorkoutLog: [...state.peWorkoutLog, ...newWorkouts].sort((a, b) =>
         (a.date || '').localeCompare(b.date || '')
@@ -9844,7 +9846,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         .filter((a) => !a.deletedAt)
         .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || '')),
       academicBooks: freshBooks,
-      academicAssignments: freshAcademicAssignments
+      academicAssignments: withoutRetiredSlots(freshAcademicAssignments, academyRepairs().RETIRED_ASSIGNMENT_SLOTS)
     });
 
     /**

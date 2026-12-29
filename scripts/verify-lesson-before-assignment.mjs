@@ -102,7 +102,10 @@ ok('...and every one names a lesson that exists',
   unknown.length === 0,
   unknown.map((r) => `${r.slotId} -> ${r.needsLesson}`).join(', '));
 
-const noQuarter = withLesson.filter((r) => lessons.has(r.needsLesson) && !lessons.get(r.needsLesson).quarter);
+// Reading and writing lessons are open all year and declare no quarter.
+const ALL_YEAR = new Set(['reading7', 'writing7']);
+const noQuarter = withLesson.filter((r) => lessons.has(r.needsLesson) && !lessons.get(r.needsLesson).quarter
+  && !ALL_YEAR.has(lessons.get(r.needsLesson).file));
 ok('...and every needed lesson declares its quarter',
   noQuarter.length === 0,
   noQuarter.map((r) => `${r.needsLesson}`).join(', ')

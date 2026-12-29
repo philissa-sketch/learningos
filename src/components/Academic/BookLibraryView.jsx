@@ -3,6 +3,7 @@ import { useAppStore } from '../../store/useAppStore.js';
 import { matchReadingLogToBooks } from '../../lib/academicPortfolio.js';
 import { BlackExcellenceShelf } from './BlackExcellenceShelf.jsx';
 import { getCurrentQuarter } from '../../lib/schoolQuarter.js';
+import { showsBook } from '../../lib/openWork.js';
 import { buildReadingPlan, currentReadingWeek, readingStatus } from '../../lib/readingPlan.js';
 import { formatDueDate } from './academicUi.js';
 import { orderBooks } from '../../lib/academicOrder.js';
@@ -48,7 +49,9 @@ const { BOOK_RANGE_LABELS = {}, nextRecommendationForBook = () => null, rational
  * books across six subjects.
  */
 export function BookLibraryView({ focusBookId = null }) {
-  const academicBooks = useAppStore((s) => s.academicBooks);
+  const allBooks = useAppStore((s) => s.academicBooks);
+  const academicAssignments = useAppStore((s) => s.academicAssignments);
+  const academicBooks = allBooks.filter((b) => showsBook(b, academicAssignments));
   const readingLog = useAppStore((s) => s.readingLog);
   const setAcademicBookStatus = useAppStore((s) => s.setAcademicBookStatus);
   const recordBookProgress = useAppStore((s) => s.recordBookProgress);
@@ -95,7 +98,7 @@ export function BookLibraryView({ focusBookId = null }) {
                 />
               ))}
             </div>
-            <BlackExcellenceShelf subject={subject} academicBooks={academicBooks} />
+            <BlackExcellenceShelf subject={subject} academicBooks={allBooks} />
           </div>
         );
       })}

@@ -329,6 +329,7 @@ export const gardenProjects = [
   },
   {
     id: 'gd7-project-moisture-capstone',
+    quarter: 'Q4 2026-2027',
     subject: 'gardening',
     tier: 2,
     category: 'experiment',

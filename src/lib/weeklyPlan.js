@@ -167,9 +167,10 @@ export const BUILD_DOCUMENTATION_PROMPTS = new Set(documentingPrompts().map((p) 
  *
  * Null is a real answer and a common one: many weeks schedule writing with no
  * build, and on those the prompt keeps its own general instructions. Nothing
- * here invents a pairing that the schedule did not make.
+ * here invents a pairing that the schedule did not make. `ready` leaves out a
+ * build still waiting for its lesson (lib/lessonFirst.js).
  */
-export function pairedBuildFor(promptId, date = new Date()) {
+export function pairedBuildFor(promptId, date = new Date(), ready = () => true) {
   const prompt = (writingPrompts || []).find((p) => p.id === promptId);
   const documents = Array.isArray(prompt?.documents) ? prompt.documents : null;
   if (!documents || !documents.length) return null;
@@ -179,7 +180,7 @@ export function pairedBuildFor(promptId, date = new Date()) {
   // The prompt's own order decides which build wins on a week holding several.
   for (const subject of documents) {
     const pool = pools.find((p) => p.subject === subject);
-    const hit = (pool?.items || []).find((p) => ids.includes(p.id));
+    const hit = (pool?.items || []).find((p) => ids.includes(p.id) && ready(p.id));
     if (hit) return hit;
   }
   return null;

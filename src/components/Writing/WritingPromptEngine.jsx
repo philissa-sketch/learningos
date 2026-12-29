@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { outlineText, outlineStatus } from '../../lib/writingOutline.js';
 import { guardianWord } from '../../lib/schoolWords.js';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { WritingCheckerLink } from './WritingCheckerLink.jsx';
 import { shrinkImage } from '../../lib/imageShrink.js';
@@ -189,7 +190,8 @@ export function WritingPromptEngine({ prompt, onExit }) {
    * IS the subject. `pairedBuildFor` returns null on every other week and the
    * prompt keeps its own instructions and its topicPool cycling untouched.
    */
-  const pairedBuild = pairedBuildFor(prompt.id);
+  const gate = useLessonGate();
+  const pairedBuild = pairedBuildFor(prompt.id, new Date(), gate.ready);
   const activeInstructions =
     pairedBuild && prompt.pairedInstructions
       ? prompt.pairedInstructions.replace('{build}', pairedBuild.title)

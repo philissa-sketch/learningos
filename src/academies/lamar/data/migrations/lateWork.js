@@ -20,8 +20,6 @@
 export const LATE_WORK_DATES = {
   // Make-up week. Monday is placement tests, so only the 5-minute demo.
   'asg::technology::Q2::2':   { fromDueDate: '2026-12-11', dueDate: '2026-12-21' },
-  'asg::science::Q2::1':      { fromDueDate: '2026-12-02', dueDate: '2026-12-22' },
-  'asg::aerospace::Q2::2':    { fromDueDate: '2026-12-04', dueDate: '2026-12-23' },
   'asg::reading::Q2::2':      { fromDueDate: '2026-12-11', dueDate: '2026-12-24' },
   // The two research papers: first two Fridays after the break.
   'asg::socialStudies::Q2::2':{ fromDueDate: '2026-12-04', dueDate: '2027-01-08' },

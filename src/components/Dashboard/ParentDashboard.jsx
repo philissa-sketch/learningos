@@ -5,6 +5,7 @@ import { OwnWordsFacts } from '../Writing/OwnWordsFacts.jsx';
 import { useState, useEffect, useMemo } from 'react';
 import { KhanImportPanel } from './KhanImportPanel.jsx';
 import { guardianWord, learnerWord, stateWord } from '../../lib/schoolWords.js';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore, totalMasteredCount, khanStrandFor } from '../../store/useAppStore.js';
 import { XP_PER_COIN, XP_PER_CREDIT, CREDIT_AUTO_APPROVE_MAX } from '../../lib/economy.js';
 import { CurrencyControlsSection } from './CurrencyControlsSection.jsx';
@@ -1216,10 +1217,18 @@ function ComingUpSection({ onOpenAcademicCenter = null, onGoTo = null, onOpenVie
   // Plus the work that carries no assignment record: the week-numbered writing
   // journal and hands-on projects, and the garden's own calendar. Both were
   // scheduled and undated until Aug 14 2026, which made them invisible here.
-  const items = [
+  const gate = useLessonGate();
+  const everything = [
     ...buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations }),
     ...derivedPlannerItems({ writingEntries, gardenLog })
   ];
+  // A project whose lesson is not done is off the learner's list, so it is not
+  // past due either. It is named below with the lesson it is waiting for.
+  const items = gate.list(everything);
+  const waiting = everything
+    .filter((i) => !i.setAside && i.dueDate <= through)
+    .map((i) => ({ item: i, on: gate.waitingOn(i) }))
+    .filter((x) => x.on);
   const upcoming = getUpcomingCalendarItems(items, today, through).filter((i) => !i.done);
   const overdue = getOverdueCalendarItems(items, today);
   // What sits just past the horizon. See getNextCalendarItemsBeyond — an empty
@@ -1252,6 +1261,22 @@ function ComingUpSection({ onOpenAcademicCenter = null, onGoTo = null, onOpenVie
           </p>
         )}
       </div>
+
+      {waiting.length > 0 && (
+        <div className="rounded-xl border border-space-700 bg-space-800 p-5 shadow-panel">
+          <p className="text-xs font-display uppercase tracking-widest text-signal-cyan">Waiting for a lesson</p>
+          <p className="mt-2 text-sm text-ink-300">
+            Hidden from the learner until the lesson is done. The due date becomes a Friday at least a week after that.
+          </p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {waiting.map(({ item, on }) => (
+              <li key={item.key} className="text-ink-100">
+                {item.title} <span className="text-ink-500">· opens after {on}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {overdue.length > 0 && (
         <div className="rounded-xl border border-signal-red/40 bg-signal-red/5 p-5 shadow-panel">

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { scheduleForItem } from '../../lib/plannerFeeds.js';
 import { orderScheduledCards, scheduleSortDate } from '../../lib/academicOrder.js';
@@ -7,6 +8,8 @@ import { pairedBuildFor, BUILD_DOCUMENTATION_PROMPTS } from '../../lib/weeklyPla
 import { academyContent } from '../../content/academyContent.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 import { projectPools } from '../../content/slots/projects.js';
+import { showsQuarter } from '../../lib/openWork.js';
+import { hidesLaterQuarters } from '../../lib/schoolQuarter.js';
 import { drillById } from '../../lib/dailyWriting.js';
 import { WritingFeedbackCard } from './WritingFeedbackCard.jsx';
 
@@ -113,6 +116,7 @@ export function WritingJournal({ onStartPrompt }) {
   const writingEntries = useAppStore((s) => s.writingEntries);
   const gardenLog = useAppStore((s) => s.gardenLog);
   const today = todayDateStr();
+  const gate = useLessonGate();
 
   const entryCountFor = (promptId) => writingEntries.filter((e) => e.promptId === promptId).length;
 
@@ -128,11 +132,11 @@ export function WritingJournal({ onStartPrompt }) {
       items.map((item) => ({
         item,
         kind: label,
-        schedule: scheduleForItem(item.id, { writingEntries, gardenLog, today })
+        schedule: scheduleForItem(item.id, { writingEntries, gardenLog, today, openOnly: true })
       }))
-    );
+    ).filter((row) => !row.schedule?.laterOnly && showsQuarter(row.item.quarter) && gate.ready(row.item.id));
     return orderScheduledCards(rows);
-  }, [writingEntries, gardenLog, today]);
+  }, [writingEntries, gardenLog, today, gate]);
 
   const overdueRows = cards.filter((c) => c.schedule && !c.schedule.next && c.schedule.missed > 0);
   const upcomingRows = cards.filter((c) => c.schedule && c.schedule.next).slice(0, 5);
@@ -182,7 +186,9 @@ export function WritingJournal({ onStartPrompt }) {
             ))}
           </div>
           <p className="mt-2 text-[11px] text-ink-600">
-            Everything below is the full year, in the order it comes due.
+            {hidesLaterQuarters()
+              ? 'Everything below is this quarter and any back work, in the order it comes due.'
+              : 'Everything below is the full year, in the order it comes due.'}
           </p>
         </div>
       )}
@@ -240,7 +246,7 @@ export function WritingJournal({ onStartPrompt }) {
                     * close.
                     */}
                   {BUILD_DOCUMENTATION_PROMPTS.has(item.id) && schedule?.show?.dueDate && (() => {
-                    const build = pairedBuildFor(item.id, parseDateStr(schedule.show.dueDate));
+                    const build = pairedBuildFor(item.id, parseDateStr(schedule.show.dueDate), gate.ready);
                     return build ? (
                       <p className="mt-1 text-xs text-signal-green">
                         Reports on {build.title} — built the same week

@@ -206,6 +206,7 @@ export function buildCalendarItems({ assignments = [], academicAssignments = [],
       done: a.status === 'completed',
       source: 'academic',
       recordId: a.id,
+      quarter: a.quarter || null,
       /**
        * WHEN IT HAS TO BE UNDERWAY, not just when it is due. (Aug 14, 2026.)
        *

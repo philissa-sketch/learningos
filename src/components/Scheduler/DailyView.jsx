@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 // ROTATING_BLOCK_ID's "Rotating block" caption retired Nov 3, 2026 — nothing
 // on this screen rotates any more (see MissionControlDashboard.jsx's
@@ -92,6 +93,7 @@ export function DailyView({ date, onChangeDate }) {
   const classBellEnabled = useAppStore((s) => s.classBellEnabled);
   const classBellWarningMinutes = useAppStore((s) => s.classBellWarningMinutes);
   const setClassBellSettings = useAppStore((s) => s.setClassBellSettings);
+  const gate = useLessonGate();
   const assignments = useAppStore((s) => s.assignments);
   const academicAssignments = useAppStore((s) => s.academicAssignments);
   // The evidence the writing and garden feeds decide `done` from. Omitting
@@ -145,8 +147,8 @@ export function DailyView({ date, onChangeDate }) {
   // Book Report appears on every day he should be working on it and not only
   // on the day it is already too late to start.
   const { due: dueToday, steps: stepsToday } = useMemo(
-    () => splitPlannerItems(buildPlannerItemsByDate({ assignments, academicAssignments, writingEntries, gardenLog }).get(dateStr) ?? []),
-    [assignments, academicAssignments, writingEntries, gardenLog, dateStr]
+    () => splitPlannerItems(buildPlannerItemsByDate({ assignments, academicAssignments, writingEntries, gardenLog }, gate).get(dateStr) ?? []),
+    [assignments, academicAssignments, writingEntries, gardenLog, dateStr, gate]
   );
 
   /**

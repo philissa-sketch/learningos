@@ -28,7 +28,8 @@ import { academyContent } from '../content/academyContent.js';
 import {
   schoolYearStart, hasSchoolStarted as slotHasSchoolStarted, currentPeriod,
   isSpanLabel, isCalendarYearLabel, groupByPeriod, periodRank, periodSchoolYear,
-  absolutePeriodRank, periodDateRange, periodOpensOn, isPeriodOpen
+  absolutePeriodRank, periodDateRange, periodOpensOn, isPeriodOpen,
+  heldDate, hidesLaterPeriods
 } from '../content/slots/schoolYear.js';
 
 /** The open school's first day, as a fresh local-midnight Date, or null. */
@@ -42,13 +43,22 @@ export function schoolYearStartKey() {
 }
 
 export const hasSchoolStarted = (...args) => slotHasSchoolStarted(academyContent(), ...args);
-export const getCurrentQuarter = (...args) => currentPeriod(academyContent(), ...args);
+/**
+ * Dec 28, 2026: a school can hold a quarter back past the first of its month
+ * (schoolYear.OPENS_ON). Every answer below that depends on "today" goes
+ * through `heldDate`, so no screen can be in the next quarter early.
+ */
+const held = (date) => heldDate(academyContent(), date);
+export const getCurrentQuarter = (date) => currentPeriod(academyContent(), held(date));
+/** The quarter a date falls in by the calendar alone, ignoring any hold. */
+export const calendarQuarter = (date) => currentPeriod(academyContent(), date);
+export const hidesLaterQuarters = () => hidesLaterPeriods(academyContent());
 export const isQuarterlyBatchLabel = (...args) => isSpanLabel(academyContent(), ...args);
 export const isCalendarYearBatchLabel = (...args) => isCalendarYearLabel(academyContent(), ...args);
 export const groupByQuarter = (...args) => groupByPeriod(academyContent(), ...args);
 export const quarterRank = (...args) => periodRank(academyContent(), ...args);
 export const quarterSchoolYear = (...args) => periodSchoolYear(academyContent(), ...args);
 export const absoluteQuarterRank = (...args) => absolutePeriodRank(academyContent(), ...args);
-export const getQuarterDateRange = (...args) => periodDateRange(academyContent(), ...args);
+export const getQuarterDateRange = (date) => periodDateRange(academyContent(), held(date));
 export const quarterOpensOn = (...args) => periodOpensOn(academyContent(), ...args);
-export const isQuarterAvailable = (...args) => isPeriodOpen(academyContent(), ...args);
+export const isQuarterAvailable = (label, date) => isPeriodOpen(academyContent(), label, held(date));

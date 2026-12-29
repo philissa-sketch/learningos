@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { openWorkOnly, showsDay } from '../../lib/openWork.js';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { NovaMessage } from '../Mentor/NovaMessage.jsx';
 import {
@@ -112,10 +114,11 @@ export function NovaScheduleGuide({ mode = 'daily', date = new Date() }) {
   // an exam and carried no date at all until Aug 29, 2026.
   const missionEvaluations = useAppStore((s) => s.missionEvaluations);
 
+  const gate = useLessonGate();
   const view = useMemo(() => {
     const today = todayDateStr();
     const { from, to, label } = rangeFor(mode, date);
-    const items = buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations });
+    const items = gate.list(openWorkOnly(buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations })));
 
     const due = getUpcomingCalendarItems(items, from, to).filter((i) => !i.done);
     // Always as of TODAY — see rule 1 above.
@@ -134,14 +137,14 @@ export function NovaScheduleGuide({ mode = 'daily', date = new Date() }) {
      * month it is four or five plans, which is an inventory rather than an
      * orientation.
      */
-    const weekPlan = mode === 'weekly' ? getWeeklyPlanItems(date) : [];
-    const weekWriting = mode === 'weekly' ? getWeeklyWritingItem(date) : null;
+    const weekPlan = mode === 'weekly' && showsDay(date) ? getWeeklyPlanItems(date).filter((p) => gate.ready(p.id)) : [];
+    const weekWriting = mode === 'weekly' && showsDay(date) ? getWeeklyWritingItem(date) : null;
 
     return {
       label, due, overdue, weekPlan, weekWriting,
       seed: `${mode}:${toDateStr(date)}:${due.length}:${overdue.length}`
     };
-  }, [mode, date, assignments, academicAssignments]);
+  }, [mode, date, assignments, academicAssignments, gate]);
 
   const { label, due, overdue, weekPlan, weekWriting, seed } = view;
 

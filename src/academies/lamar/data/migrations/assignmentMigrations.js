@@ -105,7 +105,6 @@ export const ASSIGNMENT_CORRECTIONS = {
   // row an older database still holds was corrected on an earlier hydrate
   // and keeps that format. Caught by verify-academic-schedule.
   'asg::aerospace::Summer::2':{ format: 'build', fromNote: 'Summer engineering project write-up — project TBD', note: 'Pick one: a glider you can launch the same way ten times, or a small wind tunnel. Build it, then test it — ten launches with the distance measured, or at least 3 shapes compared in the tunnel. Write down every number, including the runs that went wrong. Photograph the build. Finish with what you changed after the first tests and what that did to the numbers.' },
-  'asg::science::Q2::1':      { fromDueDate: '2026-11-25', dueDate: '2026-12-02', format: 'investigation', fromNote: 'Lab-report write-up of a hands-on Science experiment actually run this quarter — experiment selected from the Writing Journal', note: 'Follow one oxygen molecule from the air you breathe to a muscle cell doing work. Name every structure it passes through, in order — at least 8 — and what happens at each one. Draw the path as a labelled diagram. Finish with what changes when you run, and why your body does that.' },
   'asg::science::Q4::1':      { format: 'investigation', fromNote: 'Lab-report write-up of a hands-on Science experiment actually run this quarter — experiment selected from the Writing Journal', note: 'Pick one spot outside — the garden, a creek, a patch of woods. Visit it once a week for four weeks, same day and time. Each visit write the date, the weather, the temperature, and what is living there with counts, and photograph the same view. At the end, write what changed across the four weeks and give one reason you think it changed.' },
   'asg::technology::Q2::1':   { fromDueDate: '2026-11-25', dueDate: '2026-12-02', format: 'investigation', fromNote: 'Real built artifact from the Q2 automation/robotics-programming lessons — project TBD', note: 'Take one of your CAD designs and pick a single number in it — a length, a hole size, a wall thickness. Change it 3 times, screenshot the result each time, and write down what else moved when it did. Finish by naming the one number you would make the master measurement if you rebuilt the design, and why.' },
   // --- notes that promised a report nothing scheduled ----------------
@@ -219,8 +218,12 @@ export const ASSIGNMENT_CORRECTIONS = {
  * the cleanup deleted that rocket assignment and the seeder built it again
  * with no due date. The parent's Sept 28 export caught it: id 125,
  * `dueDate: null`, created five seconds before she pressed Export.
+ *
+ * It is back on the list from Dec 28, 2026, with the slot removed from
+ * placeholders.js in the same change: the parent dropped the second launch.
  */
 export const RETIRED_ASSIGNMENT_SLOTS = [
+  'asg::aerospace::Q2::2',
   'asg::socialStudies::Q2::3',
   'asg::aerospace::Q1::2',
   // Oct 5, 2026. The Hatchet reading, later swapped to Red-Tail Angels and
@@ -243,7 +246,11 @@ export const RETIRED_ASSIGNMENT_SLOTS = [
   'asg::aerospace::Q3::1',
   'asg::socialStudies::Q4::1',
   'asg::aerospace::Q4::1',
-  'asg::aerospace::Summer::1'
+  'asg::aerospace::Summer::1',
+  // Dec 28, 2026. Body systems: trace one path from breath to working muscle.
+  // The parent: he "hasn't learned about this so it shouldn't be a project."
+  // True: the unit that teaches it left the science sequence on Aug 9, 2026.
+  'asg::science::Q2::1'
 ];
 
 export const BOOK_SWAPS = {
