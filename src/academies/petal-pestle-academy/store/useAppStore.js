@@ -205,6 +205,7 @@ export const useAppStore = create((set, get) => ({
   // Dec 4 2026 — reading lessons she has read AGAIN before a reading re-take:
   // { lessonId: lastReadAtIso }. See readingRetakeStatus in lib/readingProgress.js.
   readingRereads: {},
+  topicWork: {},
   // Dec 4 2026 — the last test attempt's celebration ('pass' | 'comeback'),
   // so the seeds that land a moment later can land bigger. Not saved.
   lastCelebration: null,
@@ -341,6 +342,7 @@ export const useAppStore = create((set, get) => ({
 
       const gameEntries = cleanEntries(await readMeta('gameEntries', {}));
       const readingRereads = (await readMeta('readingRereads', {})) || {};
+      const topicWork = (await readMeta('topicWork', {})) || {};
 
       // Dec 28 2026 — ROUND 2 from Jan 4 2027 (lib/round2.js). Her Quarter 1
       // and 2 work from before Jan 4 is round 1: it leaves live progress so the
@@ -427,6 +429,7 @@ export const useAppStore = create((set, get) => ({
         scheduleDays,
         gameEntries,
         readingRereads,
+        topicWork,
         lessonWork: liveLessonWork,
         lessonReads,
         projectStatus,
@@ -2111,6 +2114,20 @@ export const useAppStore = create((set, get) => ({
    * Read-aloud is saved per answer; on a test it is always false because the
    * test screen has no button.
    */
+  /**
+   * Topic-week work (round 2, lib/topicWeek.js): key words seen, game played,
+   * explain-back written. Saved in meta `topicWork`, merged per week.
+   */
+  async saveTopicWork(weekId, patch) {
+    const all = get().topicWork || {};
+    const was = all[weekId] || {};
+    const row = { ...was, ...patch, explain: { ...(was.explain || {}), ...(patch.explain || {}) } };
+    const next = { ...all, [weekId]: row };
+    set({ topicWork: next });
+    await writeMeta('topicWork', next);
+    return row;
+  },
+
   /** "I have read it again" — before a reading re-take (Dec 4 2026). */
   async markReadingReread(lessonId) {
     const next = { ...get().readingRereads, [lessonId]: new Date().toISOString() };

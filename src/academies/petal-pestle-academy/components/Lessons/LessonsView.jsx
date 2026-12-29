@@ -3,6 +3,7 @@ import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 import { LessonReader } from './LessonReader.jsx';
 import { TestView } from '../Assess/TestView.jsx';
+import { TopicWeekView } from './TopicWeekView.jsx';
 import {
   APP_COURSES,
   courseById,
@@ -113,6 +114,7 @@ export function LessonsView({
   // last one. Subscribing to the arrays and deriving from getState() costs
   // nothing and re-renders exactly when the underlying data moves.
   const lessonReads = useAppStore((s) => s.lessonReads);
+  const topicWork = useAppStore((s) => s.topicWork);
   const attempts = useAppStore((s) => s.attempts);
   const reviewItems = useAppStore((s) => s.reviewItems);
 
@@ -126,6 +128,7 @@ export function LessonsView({
 
   const [openLesson, setOpenLesson] = useState(null);
   const [activeForm, setActiveForm] = useState(null);
+  const [topicOpen, setTopicOpen] = useState(null); // { week, step } — topic weeks, round 2
   // v3.42 — THE COURSE THE LINK MEANT, when a link sent her here.
   //
   // This used to be APP_COURSES[0].id unconditionally, which is Herbalism. That
@@ -243,12 +246,16 @@ export function LessonsView({
   // Dec 4 2026: progress (lesson rows + test attempts) is what the gate reads
   // now — a lesson counts only once its practice is passed, and a week's test
   // must reach 70% before the next week opens. See lib/rotatingBlock.js.
-  const progress = { lessonReads, attemptsByTest };
+  const progress = { lessonReads, attemptsByTest, topicWork };
   const canOpenLesson = (lid) => {
     const c = courseOfLesson(lid);
     const q = weekForLesson(lid)?.quarter;
     return Boolean(c) && (!q || quarterIsOpen(q)) && lessonIsOpen(lid, c, lessonsRead, undefined, progress);
   };
+
+  if (topicOpen) {
+    return <TopicWeekView week={topicOpen.week} step={topicOpen.step} onExit={() => setTopicOpen(null)} />;
+  }
 
   if (activeForm) {
     return (
@@ -294,9 +301,14 @@ export function LessonsView({
     });
   const qRetake = gateFor(qAttempts);
   const qOfficial = officialAttempt(qAttempts);
+  // Topic weeks (round 2): the game and explain-back come before the test.
+  const topicBeforeTest = (week) => {
+    const st = nextStepFor(course.id, progress);
+    return st?.kind === 'topic' && st.week.id === week.id ? st.step : null;
+  };
   const weekTestClearedFor = (week) => {
     const st = nextStepFor(course.id, progress);
-    return !(st?.kind === 'test' && st.week.id === week.id);
+    return !((st?.kind === 'test' || st?.kind === 'topic') && st.week.id === week.id);
   };
   const weeksOfQuarter = (WEEKS[course.id] || []).filter((w) => w.quarter === shownQuarter);
 
@@ -438,6 +450,30 @@ export function LessonsView({
               ) : (
                 <span className="mt-1.5 block text-xs text-ink-700">{eGate.reason}</span>
               )}
+            </div>
+          );
+        }
+        // Dec 28 2026 — topic weeks (round 2, lib/topicWeek.js).
+        if (step.kind === 'topic') {
+          const what = {
+            keywords: ['🔑 Key words and video', 'Start the week: learn the words, watch, then match.'],
+            game: ['🎲 Word game', 'Match this week’s words. Then explain it back.'],
+            explain: ['💬 Explain it back', 'Read each lesson again and tell it in your own words. Then your test opens.']
+          }[step.step];
+          return (
+            <div className="mt-4 rounded-petal border-2 border-sage-500 bg-sage-300/15 px-4 py-3.5" data-up-to-topic={step.step}>
+              <span className="label-caps text-ink-700">You are up to</span>
+              <span className="mt-0.5 block font-display text-lg text-ink-900">
+                {what[0]} · Week {step.week.n}: {step.week.title}
+              </span>
+              <span className="block text-[0.7rem] text-ink-700">{what[1]}</span>
+              <button
+                type="button"
+                onClick={() => setTopicOpen({ week: step.week, step: step.step })}
+                className="mt-2 rounded-full bg-sage-700 px-4 py-1.5 text-xs font-700 text-white hover:bg-sage-500"
+              >
+                Start →
+              </button>
             </div>
           );
         }
@@ -697,6 +733,10 @@ export function LessonsView({
                       ) : quarterHeld ? (
                         <p className="mt-2.5 text-xs text-ink-700">
                           This test opens {quarterOpensLabel(shownQuarter)}, when Quarter {shownQuarter} starts.
+                        </p>
+                      ) : topicBeforeTest(week) ? (
+                        <p className="mt-2.5 text-xs text-ink-700" data-test-waits-topic>
+                          The test opens after the word game and Explain it back. Look for “You are up to” at the top.
                         </p>
                       ) : wRetake.allowed ? (
                         <button

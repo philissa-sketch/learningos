@@ -95,6 +95,7 @@
 
 import { WEEKS } from '../config/assessment.js';
 import { quarterIsOpen, examGateOn } from '../config/quarterOpens.js';
+import { topicWeeksOn, topicStepFor } from './topicWeek.js';
 
 /**
  * Which course a rotating block holds, by ISO weekday (1 = Monday).
@@ -397,6 +398,9 @@ export function weekTestCleared(attemptsForTest = []) {
  *                                               quarter is cleared, the next
  *                                               quarter waits on its exam
  *                                               (from EXAM_GATE_FROM)
+ *   { kind: 'topic', step, week }             — Dec 28 2026, round 2: a topic-week
+ *                                               step ('keywords' | 'game' |
+ *                                               'explain', lib/topicWeek.js)
  *   { kind: 'hold', week, quarter }           — Dec 28 2026: the next step is in
  *                                               a quarter that has not opened yet
  *                                               (config/quarterOpens.js)
@@ -430,15 +434,30 @@ export function nextStepFor(courseId, progress = {}, weeks = WEEKS) {
     }
     prevQuarter = w.quarter;
     const held = !quarterIsOpen(w.quarter, today);
+    // Dec 28 2026 — TOPIC WEEKS (lib/topicWeek.js): in round 2, key words and
+    // the video come before the week's first lesson, and the game and
+    // explain-back come before the Friday test. Only when the caller passes
+    // `topicWork` (her saved topic-week work).
+    const topic = progress.topicWork !== undefined && topicWeeksOn(courseId, today) && !held;
+    const work = topic ? (progress.topicWork || {})[w.id] : null;
+    const anyCounts = (w.lessons || []).some((id) => lessonCounts(reads[id]));
     for (const lessonId of w.lessons || []) {
       if (!lessonCounts(reads[lessonId])) {
         if (held) return { kind: 'hold', week: w, quarter: w.quarter };
+        if (topic && !anyCounts) {
+          const t = topicStepFor(w, work, 'start');
+          if (t) return { kind: 'topic', step: t, week: w };
+        }
         return { kind: 'lesson', lessonId, week: w, redo: Boolean(reads[lessonId]) };
       }
     }
     const written = (w.lessons || []).length > 0 && (w.planned == null || w.lessons.length === w.planned);
     if (written && !weekTestCleared(attemptsByTest[w.id])) {
       if (held) return { kind: 'hold', week: w, quarter: w.quarter };
+      if (topic) {
+        const t = topicStepFor(w, work, 'beforeTest');
+        if (t) return { kind: 'topic', step: t, week: w };
+      }
       return { kind: 'test', week: w, attempts: (attemptsByTest[w.id] || []).length };
     }
   }

@@ -91,6 +91,7 @@ export function TodayView({ onNavigate, focus = null }) {
   // omitting it silently restores the pre-v3.31 behaviour, so
   // check-curriculum-volume asserts by reading this file that it is passed.
   const lessonReads = useAppStore((s) => s.lessonReads);
+  const topicWork = useAppStore((s) => s.topicWork);
   const lessonsRead = Object.keys(lessonReads || {});
   // v3.91 — her sat spelling tests. The carry-over rule reads them to decide
   // what follows her into this week, so the button and the screen agree.
@@ -527,7 +528,8 @@ export function TodayView({ onNavigate, focus = null }) {
           // is opened again, and an unpassed week test comes before next week.
           const target = resolveBlockTarget(b, strands, khanGrades, lessonsRead, new Date(), {
             lessonReads,
-            attemptsByTest: useAppStore.getState().attemptsByTest()
+            attemptsByTest: useAppStore.getState().attemptsByTest(),
+            topicWork
           });
           const reading = b.subject === 'reading' ? readingToday(allAttempts, new Date(), undefined, readingRereads) : null;
           const khanWatch = reading ? khanWatchFor(reading.next) : null;

@@ -21,6 +21,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
+import { MatchGame } from '../Lessons/TopicWeekView.jsx';
 import {
   wordWeek,
   todaysTask,
@@ -36,6 +37,7 @@ import { gradeSpelling } from '../../lib/wordStudy.js';
 import { speechSupported, speakChunks, stopSpeaking } from '../../lib/speech.js';
 
 const btn = 'rounded-full px-5 py-2 text-sm font-700';
+const dayTaskKeyFor = () => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()];
 const primary = `${btn} bg-sage-700 text-white hover:bg-sage-500 disabled:cursor-not-allowed disabled:opacity-40`;
 
 function say(text) {
@@ -83,6 +85,28 @@ export function WordWeekView({ onExit }) {
     leaveRef.current = null;
     if (fn) fn();
     else setOpen(null);
+  }
+
+  // Dec 28 2026 (owner): a DAILY 5-MINUTE WORD GAME, part of school. It uses
+  // this week's vocabulary list, which in round 2 is the week's topic words.
+  const todayKey = new Date().toDateString();
+  const gameDoneToday = (results || []).some((r) => r && r.kind === 'word-activity' && r.skill === 'game' && r.at && new Date(r.at).toDateString() === todayKey);
+  const gameWords = week.vocabulary.list.filter((w) => w.meaning).map((w) => ({ word: w.word, plain: w.meaning }));
+  if (open === 'game') {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-8" data-daily-word-game>
+        <button type="button" onClick={() => setOpen(null)} className="text-xs font-700 text-ink-700">
+          ← Spelling & Vocabulary
+        </button>
+        <p className="label-caps mt-3">🎲 5-minute word game</p>
+        <div className="mt-3">
+          <MarigoldMessage text="Match your words to what they mean. Quick and fun!" size="sm" />
+        </div>
+        <div className="mt-5">
+          <MatchGame keyWords={gameWords} seed={`${week.weekOf}|game|${todayKey}`} size={Math.min(8, gameWords.length)} onDone={(r) => (gameDoneToday ? setOpen(null) : saveActivity('game', dayTaskKeyFor(), r.total - r.misses, r.total))} />
+        </div>
+      </main>
+    );
   }
 
   if (open) {
@@ -201,6 +225,16 @@ export function WordWeekView({ onExit }) {
           );
         })}
       </div>
+
+      {tasks.spelling.type !== 'weekend' && gameWords.length >= 3 && (
+        <div className="panel mt-4 px-5 py-5" data-word-game-card>
+          <p className="label-caps text-ink-500">🎲 5-minute word game</p>
+          <p className="mt-1 font-display text-lg text-ink-900">{gameDoneToday ? '✓ Played today' : 'Match your words'}</p>
+          <button type="button" onClick={() => setOpen('game')} className={`${primary} mt-3`}>
+            {gameDoneToday ? 'Play again' : 'Play'}
+          </button>
+        </div>
+      )}
 
       <button type="button" onClick={onExit} className="mt-7 text-xs font-700 text-lavender-700">
         ← Back to my day

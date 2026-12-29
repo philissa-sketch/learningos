@@ -109,6 +109,17 @@ function lessonTarget(courseId, label, detail, lessonsRead, progress = null) {
         detail: `${detail} · the exam opens Quarter ${step.quarter + 1}`
       };
     }
+    // Dec 28 2026 — topic weeks (lib/topicWeek.js).
+    if (step?.kind === 'topic') {
+      const what = { keywords: 'Key words and video', game: 'Word game', explain: 'Explain it back' }[step.step];
+      return {
+        kind: 'view',
+        label: `${what}: ${step.week.title}`,
+        view: 'lessons',
+        course: courseId,
+        detail: `${detail} · Week ${step.week.n} topic`
+      };
+    }
     if (step?.kind === 'test') {
       return {
         kind: 'view',
