@@ -47,3 +47,18 @@ export function quarterOpensLabel(quarter) {
   const [y, m, d] = key.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 }
+
+/**
+ * Dec 28 2026 (owner): "at the end of the qtr there are qtr exams. Azianna was
+ * able to move forward to the next qtr without completing them. That needs to
+ * be fixed." From this day, a course's next quarter does not open until its
+ * quarter exam is cleared — 70%+, or all three tries used, the same rule as a
+ * week test. It starts with round 2 on Jan 4 rather than today, so the change
+ * does not drop four exams on her in the last week of the break.
+ */
+export const EXAM_GATE_FROM = '2027-01-04';
+
+/** Is the quarter-exam gate on, on `day`? */
+export function examGateOn(day = new Date()) {
+  return dayKeyFor(day) >= EXAM_GATE_FROM;
+}

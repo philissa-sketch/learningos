@@ -43,6 +43,8 @@ for (const w of herb.filter((x) => x.quarter <= 2)) {
   for (const l of w.lessons) lessonReads[l] = { lessonId: l, ...passedRead };
   attemptsByTest[w.id] = [{ kind: 'weekly', at: '2026-12-10', percent: 90 }];
 }
+// Dec 28 2026: from Jan 4 each quarter waits on its exam (check-quarter-exam-gate.mjs).
+for (const q of [1, 2]) attemptsByTest[`herbalism-q${q}-final`] = [{ kind: 'quarter', at: '2026-12-10', percent: 80 }];
 
 function run({ files = {}, opens = quarterIsOpen } = {}) {
   const fails = [];

@@ -60,7 +60,7 @@ export function NavBar({ view, onNavigate, onSignOut }) {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
         <button
           type="button"
-          onClick={() => onNavigate('home')}
+          onClick={() => onNavigate('today')}
           className="flex items-center gap-2 text-left"
         >
           <span className="text-2xl">🌸</span>

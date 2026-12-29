@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { lessonCounts } from '../../lib/rotatingBlock.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { allWeeks, BANDS } from '../../config/assessment.js';
 import { officialAttempt } from '../../lib/assessmentEngine.js';
-import { reviewSummary, troubleSpots, dayKeyOf, daysBetween } from '../../lib/reviewQueue.js';
-import { bankItemById, itemsForLessons } from '../../data/assessments/appBank.js'; // v3.25 — every course
-import { APP_COURSES, lessonById } from '../../data/lessons/appCourses.js'; // v3.95 — every course, at last
-import { testLoadByDay, retakeState } from '../../lib/gradebook.js';
+import { troubleSpots, dayKeyOf, daysBetween } from '../../lib/reviewQueue.js';
+import { bankItemById } from '../../data/assessments/appBank.js'; // v3.25 — every course
+import { lessonById } from '../../data/lessons/appCourses.js'; // v3.95 — every course, at last
+import { retakeState } from '../../lib/gradebook.js';
 import { reportCard, cellText, progressText, CELL } from '../../lib/reportCard.js';
 
 // ---------------------------------------------------------------------------
@@ -41,14 +42,23 @@ import { reportCard, cellText, progressText, CELL } from '../../lib/reportCard.j
 //      used to be first on this screen by an earlier decision; Gigi moved it
 //      to its own tab so the grades come first.
 //
+// ---- DEC 28 2026: ONE PAGE, NO TABS ----
+//
+// Gigi: "what is sticking, every test, and lesson checks is confusing. there is
+// so many things to look at." She took the cleanup as recommended. Now:
+//
+//   1. The report card.
+//   2. "Go over these with her": the questions she keeps missing, with the
+//      right answer and why. The Solid / Settling / Slipping counts are gone.
+//   3. A card per subject, each quarter a dropdown: the week tests with every
+//      try's score, the quarter exam, and the lessons she needs to redo. Only
+//      those three things.
+//
+// The Every test and Lesson checks tabs were removed. Nothing she did was
+// deleted: every attempt opens question by question from its week row.
+//
 // check-gradebook-uniform.mjs holds all of this.
 // ---------------------------------------------------------------------------
-
-const BAND_STYLE = {
-  'got-it': 'border-sage-500 bg-sage-300/25',
-  nearly: 'border-gold-500 bg-gold-300/25',
-  'go-back': 'border-clay-500 bg-clay-500/10'
-};
 
 const PROGRESS_STYLE = {
   up: 'font-700 text-sage-700',
@@ -56,13 +66,6 @@ const PROGRESS_STYLE = {
   same: 'text-ink-700',
   none: 'text-ink-500'
 };
-
-export const GRADEBOOK_TABS = [
-  { id: 'grades', label: 'Grades' },
-  { id: 'sticking', label: 'What is sticking' },
-  { id: 'tests', label: 'Every test' },
-  { id: 'lessons', label: 'Lesson checks' }
-];
 
 function lessonLabel(lessonId) {
   const l = lessonById(lessonId);
@@ -88,7 +91,6 @@ export function GradebookPanel() {
   const writingMarks = useAppStore((s) => s.writingMarks);
   const spellingResults = useAppStore((s) => s.spellingResults);
   const attemptsByTest = useAppStore.getState().attemptsByTest();
-  const [tab, setTab] = useState('grades');
 
   const lessonsRead = Object.keys(lessonReads || {});
   const card = reportCard({ attempts, khanGrades, writingMarks, spellingResults });
@@ -105,37 +107,14 @@ export function GradebookPanel() {
     );
   }
 
-  return (
-    <div className="space-y-4">
-      <nav className="flex flex-wrap gap-2" aria-label="Gradebook sections">
-        {GRADEBOOK_TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            aria-current={tab === t.id ? 'true' : undefined}
-            className={`rounded-full border-2 px-4 py-1.5 text-sm font-700 ${
-              tab === t.id ? 'border-sage-500 bg-sage-300/30 text-ink-900' : 'border-cream-300 bg-white text-ink-700'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
-      {tab === 'grades' && <GradesTab card={card} attemptsByTest={attemptsByTest} />}
-      {tab === 'sticking' && <StickingTab reviewItems={reviewItems} lessonsRead={lessonsRead} />}
-      {tab === 'tests' && <TestsTab attempts={attempts} />}
-      {tab === 'lessons' && <LessonChecksTab lessonReads={lessonReads} />}
-    </div>
-  );
+  return <GradesPage card={card} attemptsByTest={attemptsByTest} reviewItems={reviewItems} lessonReads={lessonReads} />;
 }
 
 // ---------------------------------------------------------------------------
 // GRADES
 // ---------------------------------------------------------------------------
 
-function GradesTab({ card, attemptsByTest }) {
+function GradesPage({ card, attemptsByTest, reviewItems, lessonReads }) {
   return (
     <div className="space-y-4">
       <section className="panel px-5 py-5">
@@ -191,11 +170,13 @@ function GradesTab({ card, attemptsByTest }) {
         </p>
       </section>
 
+      <GoOverThese reviewItems={reviewItems} />
+
       {card.groups.map((g) => (
         <section key={g.id} className="space-y-3">
           <p className="label-caps px-1 text-ink-500">{g.label}</p>
           {g.rows.map((r) => (
-            <SubjectCard key={r.id} row={r} attemptsByTest={attemptsByTest} />
+            <SubjectCard key={r.id} row={r} attemptsByTest={attemptsByTest} lessonReads={lessonReads} />
           ))}
         </section>
       ))}
@@ -207,7 +188,7 @@ function GradesTab({ card, attemptsByTest }) {
  * ONE SUBJECT, THE SAME SHAPE FOR EVERY SUBJECT: its Year grade, one line of
  * what counts, and a row per quarter that opens into the work behind it.
  */
-function SubjectCard({ row, attemptsByTest }) {
+function SubjectCard({ row, attemptsByTest, lessonReads }) {
   const [openQuarter, setOpenQuarter] = useState(null);
   const weeks = allWeeks();
   return (
@@ -244,7 +225,7 @@ function SubjectCard({ row, attemptsByTest }) {
               </button>
               {open &&
                 (row.detail === 'course' ? (
-                  <QuarterWeeks subject={row.subject} quarter={c.quarter} weeks={weeks} attemptsByTest={attemptsByTest} />
+                  <QuarterWeeks subject={row.subject} quarter={c.quarter} weeks={weeks} attemptsByTest={attemptsByTest} lessonReads={lessonReads} />
                 ) : (
                   <QuarterList items={row.itemsByQuarter[c.quarter] || []} />
                 ))}
@@ -286,165 +267,46 @@ function QuarterList({ items }) {
 }
 
 // ---------------------------------------------------------------------------
-// WHAT IS STICKING — moved here unchanged from the top of the old screen.
+// GO OVER THESE WITH HER (Dec 28 2026) — the questions she keeps missing.
+// What was "What is sticking", without the Solid / Settling / Slipping counts.
 // ---------------------------------------------------------------------------
 
-function StickingTab({ reviewItems, lessonsRead }) {
-  const readQuestionIds = itemsForLessons(lessonsRead).map((q) => q.id);
-  const summary = reviewSummary(reviewItems, readQuestionIds);
+function GoOverThese({ reviewItems }) {
   const trouble = troubleSpots(reviewItems, 8);
   const today = dayKeyOf();
+  if (!trouble.length) return null;
   return (
-    <section className="panel px-5 py-5">
-      <h2 className="font-display text-lg text-ink-900">What is sticking</h2>
+    <section className="panel px-5 py-5" data-go-over>
+      <h2 className="font-display text-lg text-ink-900">Go over these with her</h2>
       <p className="mt-1 text-xs text-ink-700">
-        Across the {summary.total} questions from the {lessonsRead.length} lessons she has read,
-        from her daily warm-ups as well as her tests.
+        The questions she misses most, from her tests and her daily warm-ups. Ten minutes on these is worth more
+        than another test.
       </p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-4">
-        <Stat n={summary.solid} label="Solid" hint="Answered right at long gaps" tone="sage" />
-        <Stat n={summary.settling} label="Settling" hint="Still on short gaps" tone="gold" />
-        <Stat n={summary.slipping} label="Slipping" hint="Missed more often than not" tone="clay" />
-        <Stat n={summary.unseen} label="Not yet met" hint="Waiting in the bank" tone="plain" />
-      </div>
-
-      {trouble.length > 0 && (
-        <div className="mt-4">
-          <p className="label-caps">Worth sitting down with her about</p>
-          <div className="mt-2 space-y-1.5">
-            {trouble.map((it) => {
-              const q = bankItemById(it.questionId);
-              if (!q) return null;
-              const overdue = daysBetween(it.dueOn, today);
-              return (
-                <div key={it.questionId} className="rounded-petal border border-cream-300 bg-white px-3.5 py-2.5">
-                  <p className="text-sm text-ink-900">{q.prompt}</p>
-                  <p className="mt-0.5 text-[0.7rem] text-ink-500">
-                    {lessonLabel(q.lesson)} · seen {it.seen}, missed {it.missed} ·{' '}
-                    {overdue >= 0 ? 'due now' : `back in ${-overdue} day${overdue === -1 ? '' : 's'}`}
-                  </p>
-                  <p className="mt-1 text-[0.7rem] text-ink-700">
-                    Right answer: <span className="font-700">{q.choices[q.answer]}</span> — {q.why}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// EVERY TEST — how much she sat each day, then every attempt, newest first.
-// ---------------------------------------------------------------------------
-
-function TestsTab({ attempts }) {
-  const [openAttempt, setOpenAttempt] = useState(null);
-  const load = testLoadByDay(attempts);
-  return (
-    <div className="space-y-4">
-      {load.length > 0 && <TestLoad load={load} />}
-      <section className="panel px-5 py-5">
-        <h2 className="font-display text-lg text-ink-900">Every attempt, question by question</h2>
-        {attempts.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-700">No tests sat yet.</p>
-        ) : (
-          <div className="mt-3 space-y-2">
-            {[...attempts].reverse().map((a) => (
-              <div key={a.attemptId} className={`rounded-petal border-2 ${BAND_STYLE[a.bandId] || 'border-cream-300 bg-white'}`}>
-                <button
-                  type="button"
-                  onClick={() => setOpenAttempt(openAttempt === a.attemptId ? null : a.attemptId)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                >
-                  <span>
-                    <span className="block text-sm font-700 text-ink-900">{a.title}</span>
-                    <span className="block text-[0.7rem] text-ink-700">
-                      {a.dayKey} · attempt {a.attempt} · {bandLabel(a.bandId)}
-                    </span>
-                  </span>
-                  <span className="tnum text-sm font-700 text-ink-900">
-                    {a.right}/{a.total} · {a.percent}%
-                  </span>
-                </button>
-                {openAttempt === a.attemptId && <AttemptDetail attempt={a} />}
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// LESSON CHECKS — the quick check at the end of each lesson.
-// ---------------------------------------------------------------------------
-
-function LessonChecksTab({ lessonReads }) {
-  const any = Object.keys(lessonReads || {}).length > 0;
-  return (
-    <section className="panel px-5 py-5">
-      <h2 className="font-display text-lg text-ink-900">Lesson checks</h2>
-      <p className="mt-1 text-xs text-ink-700">
-        Each lesson ends in a quick check. Miss more than one and she gets extra practice from that
-        lesson before she finishes. It never blocks her. Each row shows her latest try.
-      </p>
-      {!any && <p className="mt-3 text-sm text-ink-700">No lessons read yet.</p>}
-      {APP_COURSES.map((course) => {
-        const read = course.lessons.filter((l) => lessonReads[l.id]);
-        if (!read.length) return null;
-        return (
-          <div key={course.id} className="mt-4">
-            <p className="label-caps">
-              {course.emoji} {course.label}
-            </p>
-            <div className="mt-2 overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-cream-300 text-[0.7rem] uppercase tracking-wide text-ink-500">
-                    <th className="py-2 pr-3">Lesson</th>
-                    <th className="py-2 pr-3">Check</th>
-                    <th className="py-2 pr-3">Extra practice</th>
-                    <th className="py-2">Reads</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {read.map((l) => {
-                    const row = lessonReads[l.id];
-                    const p = row.practice;
-                    return (
-                      <tr key={l.id} className={`border-b border-cream-200 ${p && p.passed === false ? 'bg-gold-300/20' : ''}`}>
-                        <td className="py-2.5 pr-3 font-700 text-ink-900">
-                          {l.n}. {l.title}
-                        </td>
-                        <td className="tnum py-2.5 pr-3">
-                          {p ? `${p.correct}/${p.asked}${p.passed === false ? ' · shaky' : ''}` : '—'}
-                        </td>
-                        <td className="tnum py-2.5 pr-3">{p?.extraServed ? `${p.extraCorrect}/${p.extraServed}` : '—'}</td>
-                        <td className="tnum py-2.5">{row.reads}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+      <div className="mt-3 space-y-1.5">
+        {trouble.map((it) => {
+          const q = bankItemById(it.questionId);
+          if (!q) return null;
+          const overdue = daysBetween(it.dueOn, today);
+          return (
+            <div key={it.questionId} className="rounded-petal border border-cream-300 bg-white px-3.5 py-2.5">
+              <p className="text-sm text-ink-900">{q.prompt}</p>
+              <p className="mt-0.5 text-[0.7rem] text-ink-500">
+                {lessonLabel(q.lesson)} · seen {it.seen}, missed {it.missed} ·{' '}
+                {overdue >= 0 ? 'due now' : `back in ${-overdue} day${overdue === -1 ? '' : 's'}`}
+              </p>
+              <p className="mt-1 text-[0.7rem] text-ink-700">
+                Right answer: <span className="font-700">{q.choices[q.answer]}</span> — {q.why}
+              </p>
             </div>
-          </div>
-        );
-      })}
-      {any && (
-        <p className="mt-3 text-[0.7rem] text-ink-500">
-          A dash under Check means the lesson was finished without the check.
-        </p>
-      )}
+          );
+        })}
+      </div>
     </section>
   );
 }
 
 /** The weeks inside one quarter of one subject, each opening to its questions. */
-function QuarterWeeks({ subject, quarter, weeks, attemptsByTest }) {
+function QuarterWeeks({ subject, quarter, weeks, attemptsByTest, lessonReads = {} }) {
   const [openWeek, setOpenWeek] = useState(null);
 
   // A blended subject has no weekly tests — it lists what it does have.
@@ -467,6 +329,15 @@ function QuarterWeeks({ subject, quarter, weeks, attemptsByTest }) {
   const inQuarter = weeks.filter((w) => w.course === subject.id && w.quarter === quarter);
   const examId = `${subject.id}-q${quarter}-final`;
   const exam = officialAttempt(attemptsByTest[examId]);
+  // Read, but the practice at the end not passed: the lessons to redo.
+  const redo = inQuarter.flatMap((w) =>
+    (w.lessons || [])
+      .filter((id) => lessonReads[id] && !lessonCounts(lessonReads[id]))
+      .map((id) => {
+        const p = lessonReads[id].practice;
+        return { id, week: w.n, check: p ? `${p.correct}/${p.asked}` : null };
+      })
+  );
 
   return (
     <div className="border-t border-cream-200 px-3.5 py-3">
@@ -513,6 +384,19 @@ function QuarterWeeks({ subject, quarter, weeks, attemptsByTest }) {
       <p className="mt-2 text-[0.65rem] text-ink-500">
         The score is her latest attempt. Every re-take is counted in Attempts.
       </p>
+      {redo.length > 0 && (
+        <div className="mt-3 rounded-petal border border-gold-500/50 bg-gold-300/15 px-3 py-2" data-quarter-redo>
+          <p className="text-[0.7rem] font-700 text-ink-900">Lessons to redo ({redo.length})</p>
+          <ul className="mt-1 space-y-0.5 text-[0.7rem] text-ink-700">
+            {redo.map((r) => (
+              <li key={r.id}>
+                Week {r.week} · {lessonLabel(r.id)}
+                {r.check && <span className="text-ink-500"> · check {r.check}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -619,80 +503,4 @@ function AttemptDetail({ attempt }) {
 function bestOf(list) {
   const scored = (list || []).filter((a) => Number.isFinite(a.percent));
   return scored.length ? Math.max(...scored.map((a) => a.percent)) : null;
-}
-
-/**
- * HOW MUCH WAS ASKED OF HER, BY DAY.
- *
- * Gigi, Aug 29: "I don't want to overwhelm her. Her grades aren't doing so
- * well." Her record held eleven assessments in ten days — four on Aug 26
- * (75, 63, 60, 50, falling through the day) and three on Aug 28 (38, 38, 38).
- * Every re-take she sat on a LIGHT day went up.
- *
- * Nothing was counting this, so the only story the screen could tell was the
- * one about her. This tells the other one.
- */
-function TestLoad({ load }) {
-  const heavy = load.filter((d) => d.heavy);
-  return (
-    <section className="panel px-5 py-5">
-      <h2 className="font-display text-lg text-ink-900">How much was asked of her</h2>
-      <p className="mt-1 text-xs text-ink-700">
-        Everything she sat, by day. A low score on a heavy day says as much about the day as about her.
-      </p>
-
-      {heavy.length > 0 && (
-        <p className="mt-2 rounded-petal border border-gold-500/50 bg-gold-300/20 px-3.5 py-2.5 text-xs text-ink-900">
-          <span className="font-700">
-            {heavy.length} day{heavy.length === 1 ? '' : 's'} with three or more.
-          </span>{' '}
-          Worth knowing before reading the scores.
-        </p>
-      )}
-
-      <div className="mt-3 space-y-1">
-        {load.slice(0, 14).map((d) => (
-          <div key={d.day} className="flex items-center gap-3 text-xs">
-            <span className="tnum w-24 flex-none text-ink-500">{d.day}</span>
-            <span className="flex flex-none gap-1" aria-hidden="true">
-              {Array.from({ length: d.count }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`inline-block h-2.5 w-2.5 rounded-full ${
-                    d.heavy ? 'bg-gold-500' : 'bg-sage-500'
-                  }`}
-                />
-              ))}
-            </span>
-            <span className={`flex-none ${d.heavy ? 'font-700 text-ink-900' : 'text-ink-700'}`}>
-              {d.count} sat
-            </span>
-            {d.low !== null && (
-              <span className="tnum text-ink-500">
-                {d.low === d.high ? `${d.low}%` : `${d.low}–${d.high}%`}
-              </span>
-            )}
-          </div>
-        ))}
-      </div>
-
-    </section>
-  );
-}
-
-const STAT_TONE = {
-  sage: 'border-sage-500/50 bg-sage-300/20',
-  gold: 'border-gold-500/50 bg-gold-300/20',
-  clay: 'border-clay-500/50 bg-clay-500/10',
-  plain: 'border-cream-300 bg-white'
-};
-
-function Stat({ n, label, hint, tone }) {
-  return (
-    <div className={`rounded-petal border-2 px-3.5 py-3 ${STAT_TONE[tone]}`}>
-      <p className="tnum font-display text-2xl text-ink-900">{n}</p>
-      <p className="text-xs font-700 text-ink-900">{label}</p>
-      <p className="mt-0.5 text-[0.65rem] leading-snug text-ink-700">{hint}</p>
-    </div>
-  );
 }

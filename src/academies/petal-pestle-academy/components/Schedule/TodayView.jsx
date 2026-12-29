@@ -28,12 +28,13 @@ import { sayOncePerDay, saidOnRecord } from '../../lib/marigoldVoice.js';
 import { marigoldCallsHer } from '../../lib/marigoldName.js';
 import { readingToday, khanWatchFor, READING_MINUTES } from '../../lib/readingProgress.js';
 import { DayRecap } from './DayRecap.jsx';
-import { catchUpCard } from '../../lib/catchUp.js';
 import { unitUrl } from '../../data/khan/khanUnits.js';
 import { SendWorkCard } from './SendWorkCard.jsx';
 import { workDoneToday } from '../../lib/autoTick.js';
 import { specialDayBlocks, BREAK_DAY_NOTE } from '../../config/winterWeek.js';
 import { projectBoard, projectToday, monitorToday } from '../../lib/academicCenter.js';
+import { NotesPanel } from '../Messages/NotesPanel.jsx';
+import { CatchUpView } from './CatchUpView.jsx';
 
 // ---------------------------------------------------------------------------
 // TODAY — her school day, with a bell.
@@ -75,7 +76,7 @@ function todayKey(d = new Date()) {
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-export function TodayView({ onNavigate }) {
+export function TodayView({ onNavigate, focus = null }) {
   const blocks = useAppStore((s) => s.scheduleBlocks);
   const toggleBlock = useAppStore((s) => s.toggleScheduleBlock);
   const name = useAppStore((s) => s.learnerName);
@@ -128,9 +129,6 @@ export function TodayView({ onNavigate }) {
   // about which monitor project is active), independent of projectNow above.
   const monitorNow = monitorToday(projectBoardNow, projectStatus || {});
   const toggleMonitorCheckIn = useAppStore((s) => s.toggleMonitorCheckIn);
-  // Same function the book report screen asks, so the knock and the screen it
-  // opens can never disagree about which report, or which step.
-  const bookNow = bookReportNow(lessonsRead, stepsBySlot);
 
   const day = todayKey();
   const done = useAppStore((s) => s.scheduleDays[day]?.done || {});
@@ -214,8 +212,14 @@ export function TodayView({ onNavigate }) {
   const rungRef = useRef(new Set());
 
   const ordered = orderedBlocksForDay(blocks, new Date());
-  // Dec 5 2026: the Catch-Up card is on Today every day (lib/catchUp.js).
-  const catchUp = catchUpCard(isoWeekdayOf(new Date()), ordered.some((b) => b.subject === 'catchup'));
+  // Dec 28 2026 (owner): the Catch-Up card is gone. Finish Up's list now sits
+  // at the bottom of this page as "Still to do this week" (CatchUpView).
+  // A link to the old Finish Up screen (`friday`) opens Today scrolled to it.
+  useEffect(() => {
+    if (focus !== 'stillToDo') return undefined;
+    const t = setTimeout(() => document.getElementById('still-to-do')?.scrollIntoView({ behavior: 'smooth' }), 150);
+    return () => clearTimeout(t);
+  }, [focus]);
   const current = ordered.find((b) => now >= b.startMin && now < b.endMin) || null;
   const next = ordered.find((b) => b.startMin > now) || null;
   // Dec 20 2026 — AUTO-TICK (lib/autoTick.js). A block whose work the app
@@ -305,6 +309,70 @@ export function TodayView({ onNavigate }) {
     ringBell({ strikes: 1 });
   }
 
+  // ---- THE PROJECT AND THE WATCH, INSIDE HER DAY (Dec 28 2026, owner) ----
+  // They were cards above the schedule, which made them feel like extra
+  // homework on top of the day. Now each step sits inside a class with its own
+  // time, the way her spelling words do: the project step in Herbalism & Botany
+  // (her hands-on class), the watch check-in as a line in her first block.
+  const projectStep = projectNow ? (
+    <div className="mt-2 rounded-petal border border-sage-500 bg-sage-300/15 px-3.5 py-2.5" data-block-project>
+      <span className="label-caps text-ink-500">
+        Project · {projectNow.allStepsDone ? 'every step done' : `step ${projectNow.stepNumber} of ${projectNow.of}`}
+      </span>
+      <span className="mt-0.5 block text-sm font-700 text-ink-900">🌱 {projectNow.project.title}</span>
+      <span className="mt-0.5 block text-[0.7rem] text-ink-700">
+        {projectNow.allStepsDone ? 'Open it and press “I finished it”.' : projectNow.step}
+      </span>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {!projectNow.allStepsDone && (
+          <button
+            type="button"
+            onClick={() => toggleProjectStep(projectNow.project.id, projectNow.stepNumber)}
+            className="rounded-full border border-sage-700 bg-white px-3 py-1 text-xs font-700 text-sage-700 hover:bg-sage-300/25"
+          >
+            I did this step ✓
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => throughCircle('blk-projects', () => onNavigate?.('projects'))}
+          className="rounded-full bg-sage-700 px-3 py-1 text-xs font-700 text-white hover:bg-sage-500"
+        >
+          Open my project
+        </button>
+      </div>
+    </div>
+  ) : null;
+  const watchLine = monitorNow ? (
+    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-petal border border-lavender-500 bg-lavender-300/15 px-3.5 py-2" data-block-watch>
+      <span className="text-xs text-ink-900">
+        🔎 Keep watching: <span className="font-700">{monitorNow.project.title}</span> · {monitorNow.checkInCount} of{' '}
+        {monitorNow.minCheckIns} days
+      </span>
+      <button
+        type="button"
+        onClick={() => toggleMonitorCheckIn(monitorNow.project.id)}
+        className={`rounded-full border px-3 py-1 text-xs font-700 ${monitorNow.checkedToday ? 'border-lavender-500 bg-lavender-500 text-white' : 'border-lavender-500 bg-white text-lavender-700 hover:bg-lavender-300/25'}`}
+      >
+        {monitorNow.checkedToday ? 'Checked today ✓' : 'I checked it today ✓'}
+      </button>
+      {monitorNow.readyToFinish && (
+        <button
+          type="button"
+          onClick={() => throughCircle('blk-projects', () => onNavigate?.('projects'))}
+          className="rounded-full bg-lavender-500 px-3 py-1 text-xs font-700 text-white hover:bg-lavender-700"
+        >
+          Write it up and finish
+        </button>
+      )}
+    </div>
+  ) : null;
+  // Where the project step goes: Herbalism & Botany when it is on today's
+  // timetable, otherwise the first class of the day, so it is never lost.
+  const projectBlockId =
+    (ordered.find((b) => b.subject === 'herbalism') || ordered.find((b) => b.subject && b.subject !== 'notes') || ordered[0])?.id;
+  const allBlocksDone = ordered.length > 0 && doneCount === ordered.length;
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -319,8 +387,9 @@ export function TodayView({ onNavigate }) {
         </p>
       </header>
 
-      {/* Morning Circle first. Gone once Circle is finished. */}
-      {!circleDone && (
+      {/* Dec 28 2026 (owner): Dr. Marigold first, then the notes from Gigi
+          and Mom, then the bell and her day. */}
+      {!circleDone ? (
         <section className="mt-5 space-y-2">
           <MarigoldMessage text={pendingGo ? reminderLine.text : greeting.text} tone="start" />
           <div className="flex flex-wrap gap-2">
@@ -346,7 +415,37 @@ export function TodayView({ onNavigate }) {
             )}
           </div>
         </section>
+      ) : (
+      <section className="mt-5">
+        {current ? (
+          <MarigoldMessage
+            text={`Right now it is ${current.label}. ${current.note || ''}`.trim()}
+            tone="start"
+          />
+        ) : next ? (
+          <MarigoldMessage
+            text={`Nothing is scheduled this minute. Next up is ${next.label} at ${toClock(next.startMin)}.`}
+          />
+        ) : ordered.length > 0 && now >= Math.max(...ordered.map((b) => b.endMin)) ? (
+          // Dec 4 2026: the school day is over — the recap (lib/dayRecap.js):
+          // what she did, seeds today, all her seeds, and how close the reward
+          // she wants (or is nearest to) is. TODAY's last block, not
+          // schoolDayEndsAt(blocks): that reads every day's blocks, so on a
+          // Friday (done by late morning) it would wait for Monday's end time.
+          <DayRecap onNavigate={onNavigate} />
+        ) : (
+          <MarigoldMessage
+            text="School is finished for today. Go and look at something growing."
+            tone="done"
+          />
+        )}
+      </section>
       )}
+
+      {/* Notes from Gigi and Mom — they lived on Home, which she never opened. */}
+      <section className="mt-5" data-today-notes>
+        <NotesPanel limit={2} />
+      </section>
 
       {/* The bell */}
       <section className="mt-5 rounded-petal border-2 border-gold-500 bg-gold-300/20 px-4 py-4">
@@ -400,143 +499,8 @@ export function TodayView({ onNavigate }) {
         )}
       </section>
 
-      {/* THE BOOK REPORT, every school day until it is finished (Oct 27 2026).
-          It used to be a small button inside the writing block that she never
-          pressed. This is the knock: one step, today, one tap to start it. */}
-      {bookNow.state === 'open' && !bookNow.allDone && (
-        <section className="mt-5 rounded-petal border-2 border-gold-300 bg-gold-300/15 px-4 py-4">
-          <p className="font-display text-base text-ink-900">📖 Your book report</p>
-          <p className="mt-0.5 text-xs text-ink-700">
-            Step {bookNow.stepNumber} of {bookNow.of}: <span className="font-700">{bookNow.step.step}</span>. Today is about 15 minutes.
-          </p>
-          <button
-            type="button"
-            onClick={() => throughCircle('blk-writing', () => onNavigate?.('bookReport'))}
-            className="mt-2 rounded-full bg-sage-700 px-4 py-1.5 text-xs font-700 text-white hover:bg-sage-500"
-          >
-            Do today’s step
-          </button>
-        </section>
-      )}
-
-      {/* Her project: ONE, with today's step. The next one waits. */}
-      {projectNow && (
-        <section className="mt-5 rounded-petal border-2 border-sage-500 bg-sage-300/15 px-4 py-4">
-          <p className="font-display text-base text-ink-900">🌱 Your project: {projectNow.project.title}</p>
-          {projectNow.allStepsDone ? (
-            <p className="mt-0.5 text-xs text-ink-700">
-              Every step is ticked. Open it and press “I finished it”.
-            </p>
-          ) : (
-            <p className="mt-0.5 text-xs text-ink-700">
-              Step {projectNow.stepNumber} of {projectNow.of}: {projectNow.step}
-            </p>
-          )}
-          <div className="mt-2 flex flex-wrap gap-2">
-            {!projectNow.allStepsDone && (
-              <button
-                type="button"
-                onClick={() => toggleProjectStep(projectNow.project.id, projectNow.stepNumber)}
-                className="rounded-full border border-sage-700 bg-white px-4 py-1.5 text-xs font-700 text-sage-700 hover:bg-sage-300/25"
-              >
-                I did this step ✓
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => throughCircle('blk-projects', () => onNavigate?.('projects'))}
-              className="rounded-full bg-sage-700 px-4 py-1.5 text-xs font-700 text-white hover:bg-sage-500"
-            >
-              Open my project
-            </button>
-          </div>
-          {projectNow.next && (
-            <p className="mt-2 text-[0.7rem] text-ink-500">
-              Your next project starts when this one is finished.
-            </p>
-          )}
-        </section>
-      )}
-
-      {/* Her monitor project: a daily nudge, separate from the project above. */}
-      {monitorNow && (
-        <section className="mt-5 rounded-petal border-2 border-lavender-500 bg-lavender-300/15 px-4 py-4">
-          <p className="font-display text-base text-ink-900">🔎 Keep watching: {monitorNow.project.title}</p>
-          <p className="mt-0.5 text-xs text-ink-700">{monitorNow.watch}</p>
-          <p className="mt-1 text-[0.7rem] text-ink-500">
-            Checked {monitorNow.checkInCount} of {monitorNow.minCheckIns} days needed
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => toggleMonitorCheckIn(monitorNow.project.id)}
-              className={`rounded-full border px-4 py-1.5 text-xs font-700 ${monitorNow.checkedToday ? 'border-lavender-500 bg-lavender-500 text-white' : 'border-lavender-500 bg-white text-lavender-700 hover:bg-lavender-300/25'}`}
-            >
-              {monitorNow.checkedToday ? 'Checked today ✓' : 'I checked it today ✓'}
-            </button>
-            <button
-              type="button"
-              onClick={() => throughCircle('blk-projects', () => onNavigate?.('projects'))}
-              className="rounded-full bg-lavender-500 px-4 py-1.5 text-xs font-700 text-white hover:bg-lavender-700"
-            >
-              Open my project
-            </button>
-          </div>
-          {monitorNow.readyToFinish && (
-            <p className="mt-2 text-[0.7rem] text-ink-500">
-              You've checked it enough days now — open it to write it up and finish.
-            </p>
-          )}
-        </section>
-      )}
-
-      {/* What is happening right now */}
-      <section className="mt-5">
-        {current ? (
-          <MarigoldMessage
-            text={`Right now it is ${current.label}. ${current.note || ''}`.trim()}
-            tone="start"
-          />
-        ) : next ? (
-          <MarigoldMessage
-            text={`Nothing is scheduled this minute. Next up is ${next.label} at ${toClock(next.startMin)}.`}
-          />
-        ) : ordered.length > 0 && now >= Math.max(...ordered.map((b) => b.endMin)) ? (
-          // Dec 4 2026: the school day is over — the recap (lib/dayRecap.js):
-          // what she did, seeds today, all her seeds, and how close the reward
-          // she wants (or is nearest to) is. TODAY's last block, not
-          // schoolDayEndsAt(blocks): that reads every day's blocks, so on a
-          // Friday (done by late morning) it would wait for Monday's end time.
-          <DayRecap onNavigate={onNavigate} />
-        ) : (
-          <MarigoldMessage
-            text="School is finished for today. Go and look at something growing."
-            tone="done"
-          />
-        )}
-      </section>
-
       {/* The day */}
       <section className="mt-6 space-y-2">
-        {catchUp && (
-          // Dec 5 2026: open every day, weekends too. It used to show only on a
-          // Friday with no blocks, so Saturday had no way in from her day.
-          <div
-            data-catchup-card
-            className={`rounded-petal border-2 border-lavender-300 bg-white text-center shadow-petal ${catchUp.big ? 'px-5 py-8' : 'px-4 py-4'}`}
-          >
-            <p className={`font-display text-ink-900 ${catchUp.big ? 'text-lg' : 'text-base'}`}>{catchUp.title}</p>
-            <p className="mt-2 text-sm text-ink-700">{catchUp.text}</p>
-            <button
-              type="button"
-              onClick={() => onNavigate?.('friday')}
-              className="mt-3 rounded-full bg-blush-500 px-5 py-2 text-sm font-700 text-white hover:bg-blush-700"
-            >
-              Open Finish Up →
-            </button>
-          </div>
-        )}
-
         {ordered.length === 0 && specialDayBlocks(new Date()) && (
           <p className="rounded-petal border border-dashed border-cream-300 px-4 py-8 text-center text-sm text-ink-500">
             {BREAK_DAY_NOTE}
@@ -849,12 +813,33 @@ export function TodayView({ onNavigate }) {
                       </span>
                     </button>
                   )}
+                  {b.id === projectBlockId && projectStep}
+                  {b.id === ordered[0]?.id && watchLine}
                 </div>
               </div>
             </div>
           );
         })}
       </section>
+
+      {/* Dec 28 2026 (owner): games come after the work. Once every block is
+          done, Dr. Marigold points her to the Play tab. Nothing else on Today
+          sends her there. */}
+      {allBlocksDone && (
+        <section className="mt-5 space-y-2" data-play-pointer>
+          <MarigoldMessage text="You finished today! Want to play a learning game?" tone="done" />
+          <button
+            type="button"
+            onClick={() => onNavigate?.('games')}
+            className="rounded-full bg-lavender-500 px-5 py-2 text-sm font-700 text-white hover:bg-lavender-700"
+          >
+            🎲 Go to Play
+          </button>
+        </section>
+      )}
+
+      {/* Dec 28 2026 (owner): Finish Up's list, at the bottom of her day. */}
+      <CatchUpView onNavigate={onNavigate} />
 
       <p className="mt-5 text-center text-xs text-ink-500">
         <span className="tnum">{instructionalMinutesForDay(blocks, new Date())}</span> minutes of school today, not

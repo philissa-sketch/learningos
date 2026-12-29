@@ -220,7 +220,7 @@ export function ReadingLessonView({ onExit }) {
   if (grade) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-8">
-        {celebration && <Celebration kind={celebration} onDone={() => setCelebration(null)} />}
+        {celebration && <Celebration kind={celebration} title={form.title} onDone={() => setCelebration(null)} />}
         <p className="label-caps">
           📖 Module {form.module} · {form.moduleTitle}
           {form.attempt > 1 ? ` · try ${form.attempt} of ${RETAKE.maxAttempts}` : ''}

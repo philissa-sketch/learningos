@@ -99,7 +99,7 @@ import {
 } from '../lib/economy.js';
 import { getPetalItem } from '../data/rewards/petalCatalog.js';
 import { readingAttemptsFor } from '../lib/readingProgress.js';
-import { celebrationFor } from '../lib/celebration.js';
+import { celebrationFor, PASS_PETALS } from '../lib/celebration.js';
 import { rewardRequiresGrownUp } from '../data/rewards/seedRewards.js';
 import { STRAND_IDS, STRANDS } from '../config/strands.js';
 import {
@@ -2087,6 +2087,7 @@ export const useAppStore = create((set, get) => ({
         note: `Reading: ${form.title}`
       })
     );
+    await get().grantPassPetals(attempt);
     return attempt;
   },
 
@@ -2163,7 +2164,27 @@ export const useAppStore = create((set, get) => ({
         note: `Sat ${form.title}`
       })
     );
+    await get().grantPassPetals(attempt);
     return attempt;
+  },
+
+  /**
+   * Dec 28 2026 (owner): petals for PASSING, on top of what sitting paid.
+   * 'pass' 70–89%, 'star' 90%+, 'comeback' a re-take that passed after misses.
+   * Dr. Marigold names them on the celebration (marigoldPassLine).
+   */
+  async grantPassPetals(attempt) {
+    const amount = PASS_PETALS[attempt?.celebration];
+    if (!amount) return;
+    await get().addLedgerEntry(
+      makeEntry({
+        currency: 'petal',
+        amount,
+        kind: 'grant',
+        source: 'test-passed',
+        note: attempt.celebration === 'comeback' ? `Came back and passed ${attempt.title}` : `Passed ${attempt.title}`
+      })
+    );
   },
 
   /** Warm-up done. Petals for showing up, and the boxes move. */

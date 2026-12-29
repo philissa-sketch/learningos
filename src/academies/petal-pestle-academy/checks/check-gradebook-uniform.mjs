@@ -169,9 +169,14 @@ function run(ctx) {
 
   // 6. THE SCREEN
   const p = ctx.src.panel;
-  if (!/export const GRADEBOOK_TABS = \[\s*\{ id: 'grades'/.test(p) || !/useState\('grades'\)/.test(p)) fail('the Gradebook does not open on Grades');
-  for (const t of ['sticking', 'tests', 'lessons']) if (!new RegExp(`\\{tab === '${t}' && <`).test(p)) fail(`the "${t}" tab shows nothing`);
-  for (const s of ['label="Solid"', 'label="Settling"', 'label="Slipping"', 'label="Not yet met"']) if (!p.includes(s)) fail(`What is sticking lost its ${s} count`);
+  // Dec 28 2026 (owner): one page, no tabs — report card, "Go over these with
+  // her", then subject cards whose quarters hold week tests, the exam and
+  // lessons to redo.
+  if (/GRADEBOOK_TABS|setTab\(|\{tab === '/.test(p)) fail('the Gradebook has tabs again');
+  if (/function (TestsTab|LessonChecksTab|StickingTab)\b/.test(p)) fail('the Every test / Lesson checks / What is sticking tabs are back');
+  if (/label="Solid"|label="Settling"/.test(p)) fail('the Solid / Settling counts are back');
+  if (!/<GoOverThese reviewItems=\{reviewItems\} \/>/.test(p)) fail('there is no "Go over these with her" box');
+  if (!/data-quarter-redo/.test(p) || !/!lessonCounts\(lessonReads\[id\]\)/.test(p)) fail('a quarter does not list the lessons to redo');
   if (/percentBest|letterBest|her best ·/.test(p)) fail('the screen prints a second number next to a grade');
   if ((p.match(/cellText\(/g) || []).length < 4) fail('the screen writes grades itself instead of through cellText()');
   if (/\{\s*\w+\.letter\s*\}\s*·/.test(p)) fail('the screen formats a grade by hand instead of through cellText()');
@@ -209,9 +214,8 @@ const BUGS = [
   ['card hides First → latest', 'panel', 'First → latest: {progressText(row.progress)}', 'Progress'],
   ['empty Khan rows hidden', 'card', "export const KHAN_ALWAYS = ['math2', 'grammar'];", 'export const KHAN_ALWAYS = [];'],
   ['quarters out of order', 'card', 'export const QUARTERS = [1, 2, 3, 4];', 'export const QUARTERS = [1, 2, 4, 3];'],
-  ['opens on What is sticking', 'panel', "const [tab, setTab] = useState('grades');", "const [tab, setTab] = useState('sticking');"],
-  ['sticking tab empty', 'panel', "{tab === 'sticking' && <StickingTab", "{tab === 'sticking-x' && <StickingTab"],
-  ['sticking loses Slipping', 'panel', '<Stat n={summary.slipping} label="Slipping" hint="Missed more often than not" tone="clay" />', ''],
+  ['go-over box dropped', 'panel', '<GoOverThese reviewItems={reviewItems} />', ''],
+  ['redo list counts passed lessons', 'panel', '.filter((id) => lessonReads[id] && !lessonCounts(lessonReads[id]))', '.filter((id) => lessonReads[id])'],
   ['grade typed by hand', 'panel', "<span className=\"tnum text-sm font-700 text-ink-900\">{row.year ? cellText(row.year) : '—'}</span>", "<span className=\"tnum text-sm font-700 text-ink-900\">{row.year ? `${row.year.letter} · ${row.year.percent}%` : '—'}</span>"],
   ['cards stop opening into weeks', 'panel', "row.detail === 'course' ? (", "row.detail === 'never' ? ("]
 ];

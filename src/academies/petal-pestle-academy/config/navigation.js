@@ -27,22 +27,23 @@
 // tab with the Market section open. Nothing had to be rewritten to be moved.
 // ---------------------------------------------------------------------------
 
+// Dec 28 2026 (owner): the Home tab is gone. She never opened it — the app
+// starts on Today — and what it held was already elsewhere: notes from Gigi and
+// Mom now sit at the top of Today, the Greenhouse and Market have their own
+// tab, and its "what to work on" list repeated Today's.
 export const NAV = [
-  {
-    id: 'home',
-    label: 'Home',
-    icon: '🌿',
-    sections: [{ id: 'home', label: 'Home' }]
-  },
   {
     id: 'today',
     label: 'Today',
     icon: '🔔',
     // Friday finally has a home. It was reachable only from its own top-level
     // tab, which meant the catch-up day sat outside the week it belongs to.
+    // Dec 28 2026 (owner): Finish Up is no longer its own screen. Its list
+    // ("Still to do this week") sits at the bottom of My day; `friday` stays a
+    // view id so every old link lands there, hidden from the menu.
     sections: [
       { id: 'today', label: 'My day' },
-      { id: 'friday', label: 'Finish Up' }
+      { id: 'friday', label: 'Still to do', hidden: true }
     ]
   },
   {
@@ -150,7 +151,7 @@ export function sectionsFor(view) {
 /** Where a tab opens when she taps it: its first section. */
 export function defaultViewFor(tabId) {
   const tab = NAV.find((t) => t.id === tabId);
-  return tab ? tab.sections[0].id : 'home';
+  return tab ? tab.sections[0].id : 'today';
 }
 
 /**
@@ -179,10 +180,16 @@ export const PARENT_NAV = [
   {
     id: 'report',
     label: 'Report',
+    // Dec 28 2026 (owner): the More tab is gone. Strand detail sits beside
+    // Re-measure, Goals (kept, owner's choice) and the Annual report join
+    // Report. The Answer history screen was removed; every answer is still saved.
     sections: [
       { id: 'report', label: 'One-page report' },
       { id: 'remeasure', label: 'Re-measure', badge: 'floor' },
-      { id: 'hours', label: 'Hours (Georgia)' }
+      { id: 'strands', label: 'Strand detail' },
+      { id: 'goals', label: 'Goals' },
+      { id: 'hours', label: 'Hours (Georgia)' },
+      { id: 'annual', label: 'Annual report' }
     ]
   },
   {
@@ -190,7 +197,7 @@ export const PARENT_NAV = [
     label: 'Gradebook',
     badge: 'attempts',
     sections: [
-      { id: 'gradebook', label: 'Tests' },
+      { id: 'gradebook', label: 'Grades' },
       { id: 'khan', label: 'Khan grades' },
       { id: 'writingpieces', label: 'Writing pieces' }
     ]
@@ -231,21 +238,6 @@ export const PARENT_NAV = [
     sections: [
       { id: 'import', label: 'Bring her work here' },
       { id: 'settings', label: 'Backup & settings' }
-    ]
-  },
-  {
-    // Dec 20 2026 (owner, declutter audit): screens not used yet, kept one
-    // tap away rather than on the main rows. Nothing in them is removed.
-    // Goals: 0 set. Annual report: Georgia's year-end document (v3.78), needed
-    // in May. Strand detail and Answer history: the deep views behind the
-    // one-page report.
-    id: 'more',
-    label: 'More',
-    sections: [
-      { id: 'strands', label: 'Strand detail' },
-      { id: 'history', label: 'Answer history' },
-      { id: 'goals', label: 'Goals' },
-      { id: 'annual', label: 'Annual report' }
     ]
   }
 ];

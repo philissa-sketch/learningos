@@ -390,15 +390,54 @@ export function LessonsView({
                 It opens {quarterOpensLabel(step.quarter)}
               </span>
               <span className="block text-[0.7rem] text-ink-700">
-                Until then, finish the work waiting in Finish Up.
+                Until then, finish the work in Still to do, at the bottom of Today.
               </span>
               <button
                 type="button"
                 onClick={() => onNavigate?.('friday')}
                 className="mt-2 rounded-full bg-sage-700 px-4 py-1.5 text-xs font-700 text-white hover:bg-sage-500"
               >
-                Go to Finish Up →
+                Go to Still to do →
               </button>
+            </div>
+          );
+        }
+        // Dec 28 2026 (owner): the quarter exam before the next quarter.
+        if (step.kind === 'exam') {
+          const eAttempts = attemptsByTest[step.examId] || [];
+          const eGate = gateFor(eAttempts);
+          const left = WEEK_TEST_MAX_ATTEMPTS - eAttempts.length;
+          return (
+            <div className="mt-4 rounded-petal border-2 border-gold-500 bg-gold-300/20 px-4 py-3.5" data-up-to-exam>
+              <span className="label-caps text-ink-700">You are up to</span>
+              <span className="mt-0.5 block font-display text-lg text-ink-900">
+                🏅 Quarter {step.quarter} Exam
+              </span>
+              <span className="block text-[0.7rem] text-ink-700">
+                Get {WEEK_TEST_PASS_PERCENT}% or more and Quarter {step.quarter + 1} opens.
+                {eAttempts.length > 0 && ` ${left} ${left === 1 ? 'try' : 'tries'} left.`}
+              </span>
+              {eGate.allowed ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuarter(step.quarter);
+                    const asked = eAttempts.flatMap((a) => a.rows.map((r) => r.questionId));
+                    setActiveForm(
+                      buildQuarterTest(`${course.id}-q${step.quarter}`, {
+                        attempt: eAttempts.length + 1,
+                        alreadyAsked: asked,
+                        answeredToday
+                      })
+                    );
+                  }}
+                  className="mt-2 rounded-full bg-gold-500 px-4 py-1.5 text-xs font-700 text-ink-900 hover:bg-gold-700"
+                >
+                  {eAttempts.length ? 'Take it again →' : 'Start the exam →'}
+                </button>
+              ) : (
+                <span className="mt-1.5 block text-xs text-ink-700">{eGate.reason}</span>
+              )}
             </div>
           );
         }

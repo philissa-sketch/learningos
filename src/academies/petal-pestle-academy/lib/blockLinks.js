@@ -94,9 +94,19 @@ function lessonTarget(courseId, label, detail, lessonsRead, progress = null) {
     if (step?.kind === 'hold') {
       return {
         kind: 'view',
-        label: 'Finish Up first',
+        label: 'Still to do first',
         view: 'friday',
         detail: `${detail} · Quarter ${step.quarter} opens ${quarterOpensLabel(step.quarter)}`
+      };
+    }
+    // Dec 28 2026 (owner): the quarter exam comes before the next quarter.
+    if (step?.kind === 'exam') {
+      return {
+        kind: 'view',
+        label: `Take your Quarter ${step.quarter} exam`,
+        view: 'lessons',
+        course: courseId,
+        detail: `${detail} · the exam opens Quarter ${step.quarter + 1}`
       };
     }
     if (step?.kind === 'test') {
@@ -563,7 +573,7 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
       // v3.31 a course she has FINISHED lands here too. Same answer, two
       // honest reasons — so they are told apart before it is given.
       return isoWeekday(date) >= 5
-        ? { kind: 'view', label: 'Open Finish Up', view: 'friday', detail: 'Finish Up' }
+        ? { kind: 'view', label: 'Open Still to do', view: 'friday', detail: 'Still to do this week' }
         : gardenTarget();
     }
     if (key === 'body') return bodyTarget(lessonsRead, progress);
@@ -635,7 +645,7 @@ export function resolveBlockTarget(block, strands = {}, grades = [], lessonsRead
   // Dec 4 2026 — Friday's Catch-Up block. Same destination the rotating
   // block has always given on a Friday.
   if (subject === 'catchup') {
-    return { kind: 'view', label: 'Open Finish Up', view: 'friday', detail: 'Finish anything from this week' };
+    return { kind: 'view', label: 'Open Still to do', view: 'friday', detail: 'Finish anything from this week' };
   }
   if (subject === 'body') {
     // v3.42: this used to open the HERB LIBRARY and say the course is "built

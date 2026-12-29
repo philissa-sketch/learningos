@@ -94,7 +94,7 @@
 // ---------------------------------------------------------------------------
 
 import { WEEKS } from '../config/assessment.js';
-import { quarterIsOpen } from '../config/quarterOpens.js';
+import { quarterIsOpen, examGateOn } from '../config/quarterOpens.js';
 
 /**
  * Which course a rotating block holds, by ISO weekday (1 = Monday).
@@ -393,6 +393,10 @@ export function weekTestCleared(attemptsForTest = []) {
  * What she must do next in this course:
  *   { kind: 'lesson', lessonId, week, redo }  — redo: read before, practice not passed
  *   { kind: 'test', week, attempts }          — every lesson done, test not cleared
+ *   { kind: 'exam', quarter, examId, attempts } — Dec 28 2026: every week of a
+ *                                               quarter is cleared, the next
+ *                                               quarter waits on its exam
+ *                                               (from EXAM_GATE_FROM)
  *   { kind: 'hold', week, quarter }           — Dec 28 2026: the next step is in
  *                                               a quarter that has not opened yet
  *                                               (config/quarterOpens.js)
@@ -406,7 +410,25 @@ export function nextStepFor(courseId, progress = {}, weeks = WEEKS) {
   const reads = progress.lessonReads || {};
   const attemptsByTest = progress.attemptsByTest || {};
   const today = progress.today || new Date();
+  const examGate = examGateOn(today);
+  // A quarter's exam, when every one of its weeks is written and it is not yet
+  // cleared (70%+, or three tries — weekTestCleared).
+  const examOwed = (q) => {
+    if (!examGate || q == null) return null;
+    const inQ = courseWeeks.filter((x) => x.quarter === q);
+    const allWritten = inQ.length > 0 && inQ.every((x) => (x.lessons || []).length > 0 && (x.planned == null || x.lessons.length === x.planned));
+    if (!allWritten) return null;
+    const examId = `${courseId}-q${q}-final`;
+    if (weekTestCleared(attemptsByTest[examId])) return null;
+    return { kind: 'exam', quarter: q, examId, attempts: (attemptsByTest[examId] || []).length };
+  };
+  let prevQuarter = null;
   for (const w of courseWeeks) {
+    if (prevQuarter != null && w.quarter !== prevQuarter) {
+      const owed = examOwed(prevQuarter);
+      if (owed) return owed;
+    }
+    prevQuarter = w.quarter;
     const held = !quarterIsOpen(w.quarter, today);
     for (const lessonId of w.lessons || []) {
       if (!lessonCounts(reads[lessonId])) {
@@ -420,7 +442,8 @@ export function nextStepFor(courseId, progress = {}, weeks = WEEKS) {
       return { kind: 'test', week: w, attempts: (attemptsByTest[w.id] || []).length };
     }
   }
-  return null;
+  // The last quarter's exam is owed too, before the course counts as finished.
+  return examOwed(prevQuarter);
 }
 
 /** Every rotation course she has finished, as keys. */

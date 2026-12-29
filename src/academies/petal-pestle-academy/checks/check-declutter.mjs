@@ -58,8 +58,11 @@ for (const v of ['diagnostic', 'plan', 'year', 'reading', 'levels']) ok(nav.tabF
 ok(nav.sectionsFor('lessons').every((s) => !s.hidden), 'hidden screens are not on her second row');
 const herLabels = JSON.stringify(nav.NAV) + read('config/schedule.js').match(/label: '[^']*'/g).join(' ');
 ok(!/Catch-Up/.test(herLabels), 'no "Catch-Up" label she reads');
-const more = nav.PARENT_NAV.find((t) => t.id === 'more');
-ok(more && ['strands', 'history', 'goals', 'annual'].every((id) => more.sections.some((s) => s.id === id)), 'Grown-Up Corner extras are under More');
-ok(nav.PARENT_NAV.filter((t) => t.id !== 'more').every((t) => t.sections.every((s) => !['strands', 'history', 'goals', 'annual'].includes(s.id))), 'and only there');
+// Dec 28 2026 (owner): the More tab is gone. Strand detail, Goals (kept) and the
+// Annual report live under Report; the Answer history screen was removed.
+ok(!nav.PARENT_NAV.some((t) => t.id === 'more'), 'there is no More tab');
+const report = nav.PARENT_NAV.find((t) => t.id === 'report');
+ok(report && ['strands', 'goals', 'annual'].every((id) => report.sections.some((s) => s.id === id)), 'Strand detail, Goals and the Annual report are under Report');
+ok(!nav.ALL_PARENT_VIEWS.includes('history'), 'the Answer history screen is gone');
 
 process.exit(fails.length ? 1 : 0);

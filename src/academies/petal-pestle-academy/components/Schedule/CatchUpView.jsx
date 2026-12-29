@@ -17,7 +17,11 @@ function openQuartersOnly(byTest) {
 }
 
 // ---------------------------------------------------------------------------
-// FRIDAY.
+// STILL TO DO THIS WEEK. (Was Friday's "Finish Up" screen.)
+//
+// Dec 28 2026 (owner): Finish Up is no longer its own screen. This list now
+// sits at the bottom of Today, under her schedule, so there is one place to
+// look and nothing slips. Same lists, same rules as below.
 //
 // Gigi: "if she didnt finish everything she will have to make it up friday."
 //
@@ -92,10 +96,10 @@ export function CatchUpView({ onNavigate }) {
   // ---- she has not started the year ----
   if (!work.started) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <section id="still-to-do" data-still-to-do className="mt-8 border-t-2 border-cream-300 pt-6">
         <header>
-          <p className="label-caps">Finish Up · open every day</p>
-          <h1 className="mt-1 font-display text-3xl text-ink-900">Nothing left to finish</h1>
+          <p className="label-caps">Still to do this week</p>
+          <h2 className="mt-1 font-display text-2xl text-ink-900">Nothing left to finish</h2>
         </header>
         <div className="mt-5">
           <MarigoldMessage
@@ -110,17 +114,17 @@ export function CatchUpView({ onNavigate }) {
         >
           🌱 Go to My Lessons
         </button>
-      </main>
+      </section>
     );
   }
 
   // ---- she is caught up ----
   if (work.total === 0) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <section id="still-to-do" data-still-to-do className="mt-8 border-t-2 border-cream-300 pt-6">
         <header>
-          <p className="label-caps">Finish Up · open every day</p>
-          <h1 className="mt-1 font-display text-3xl text-ink-900">You are all caught up</h1>
+          <p className="label-caps">Still to do this week</p>
+          <h2 className="mt-1 font-display text-2xl text-ink-900">You are all caught up</h2>
           <p className="mt-2 text-sm text-ink-700">
             Every lesson read, every test sat, every project finished, right up to Quarter{' '}
             {work.marker.quarter} Week {work.marker.week}.
@@ -149,20 +153,19 @@ export function CatchUpView({ onNavigate }) {
             🌱 Read ahead
           </button>
         </div>
-      </main>
+      </section>
     );
   }
 
   // ---- there is work open ----
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <section id="still-to-do" data-still-to-do className="mt-8 border-t-2 border-cream-300 pt-6">
       <header>
-        <p className="label-caps">Finish Up · open every day</p>
-        <h1 className="mt-1 font-display text-3xl text-ink-900">Finish the week</h1>
+        <p className="label-caps">Still to do this week</p>
+        <h2 className="mt-1 font-display text-2xl text-ink-900">Lessons and re-takes to finish</h2>
         <p className="mt-2 max-w-2xl text-sm text-ink-700">
-          No new lessons today. Lessons to try again, lessons your timetable set this week that you have
-          not done yet, and any tests or projects still open. Do what you can — nothing on this page is
-          scored.
+          Lessons to try again, lessons your timetable set this week that you have not done yet, your
+          re-take garden, and any projects still open. Do these when your day's blocks are finished.
         </p>
       </header>
 
@@ -333,20 +336,13 @@ export function CatchUpView({ onNavigate }) {
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         <button
           type="button"
-          onClick={() => onNavigate?.('today')}
-          className="rounded-full border border-cream-300 bg-white px-4 py-2 text-sm font-700 text-ink-700 hover:border-gold-500"
-        >
-          🔔 Today’s schedule
-        </button>
-        <button
-          type="button"
           onClick={() => onNavigate?.('lessons')}
           className="rounded-full border border-cream-300 bg-white px-4 py-2 text-sm font-700 text-ink-700 hover:border-sage-500"
         >
           🌱 My Lessons
         </button>
       </div>
-    </main>
+    </section>
   );
 }
 
