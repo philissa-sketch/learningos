@@ -51,10 +51,12 @@ export function GradingReviewImport() {
       }
       const r = await importGradingReview(data);
       const extra = [
+        r.missingGraded ? `${r.missingGraded} missing Journal piece${r.missingGraded === 1 ? '' : 's'} graded F` : null,
+        r.turnedIn ? `${r.turnedIn} marked missing but turned in on this computer (left alone)` : null,
         r.alreadyGraded ? `${r.alreadyGraded} already graded (left alone)` : null,
         r.notFound ? `${r.notFound} not on this computer yet (import his progress file first)` : null
       ].filter(Boolean).join(' · ');
-      setMessage({ warn: r.attached === 0, text: `${r.attached} grades entered${r.reopened ? `, ${r.reopened} late assignments reopened for him` : ''} (a backup was made first). Each one keeps the reason; you can change any grade the usual way.${extra ? ' ' + extra + '.' : ''}` });
+      setMessage({ warn: r.attached === 0 && !r.missingGraded, text: `${r.attached} grades entered${r.reopened ? `, ${r.reopened} late assignments reopened for him` : ''} (a backup was made first). Each one keeps the reason; you can change any grade the usual way.${extra ? ' ' + extra + '.' : ''}` });
     } catch {
       setMessage({ warn: true, text: 'That file could not be read.' });
     } finally {

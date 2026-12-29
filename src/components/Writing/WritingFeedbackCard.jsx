@@ -109,7 +109,7 @@ export function WritingFeedbackCard({ titleFor }) {
                         .join(' · ')}
                     </p>
                   )}
-                  <p className="max-h-72 overflow-y-auto whitespace-pre-wrap text-sm text-ink-300">{e.text}</p>
+                  <p className="max-h-72 overflow-y-auto whitespace-pre-wrap text-sm text-ink-300">{e.missing && !e.text ? "Not turned in by the deadline." : e.text}</p>
                 </div>
               )}
             </div>

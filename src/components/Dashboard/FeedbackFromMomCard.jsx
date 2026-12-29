@@ -109,7 +109,7 @@ export function FeedbackFromMomCard({ limit = 5 }) {
                   <p className="text-[10px] font-display uppercase tracking-widest text-ink-500">
                     What you wrote
                   </p>
-                  <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink-300">{e.text}</p>
+                  <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink-300">{e.missing && !e.text ? "Not turned in by the deadline." : e.text}</p>
                 </div>
               )}
 
