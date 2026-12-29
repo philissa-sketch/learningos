@@ -206,7 +206,10 @@ export const PARENT_NAV = [
     id: 'work',
     label: 'Her work',
     badge: 'pending',
+    // Dec 28 2026 (owner): Mom's OK comes first — round 2 projects and book
+    // reports wait here before they count.
     sections: [
+      { id: 'momok', label: 'Mom’s OK' },
       { id: 'journal', label: 'Her journal', badge: 'journal' },
       { id: 'rewards', label: 'Rewards', badge: 'pending' }
     ]
@@ -221,6 +224,8 @@ export const PARENT_NAV = [
     label: 'Her day',
     sections: [
       { id: 'schedule', label: 'Her day' },
+      // Dec 28 2026 (owner): the Sunday materials list for Mom.
+      { id: 'materials', label: 'Materials' },
       // Oct 27 2026: every course, reached or not, so a grown-up can confirm they are all there.
       { id: 'courses', label: 'All her courses' },
       // Sept 30 2026: the weekly Kahoot / Blooket / Gimkit routine. Gigi: "put it in the Grown-up corner."

@@ -91,6 +91,11 @@ export function GradebookPanel() {
   const writingMarks = useAppStore((s) => s.writingMarks);
   const spellingResults = useAppStore((s) => s.spellingResults);
   const attemptsByTest = useAppStore.getState().attemptsByTest();
+  // Dec 28 2026 — round 1 (her first try at Quarters 1 and 2, before Jan 4
+  // 2027), shown beside round 2. See lib/round2.js.
+  const round1 = useAppStore((s) => s.round1);
+  const round1ByTest = {};
+  for (const a of round1?.attempts || []) (round1ByTest[a.testId] ||= []).push(a);
 
   const lessonsRead = Object.keys(lessonReads || {});
   const card = reportCard({ attempts, khanGrades, writingMarks, spellingResults });
@@ -107,14 +112,23 @@ export function GradebookPanel() {
     );
   }
 
-  return <GradesPage card={card} attemptsByTest={attemptsByTest} reviewItems={reviewItems} lessonReads={lessonReads} />;
+  return (
+    <GradesPage
+      card={card}
+      attemptsByTest={attemptsByTest}
+      round1ByTest={round1ByTest}
+      round1Card={(round1?.attempts || []).length ? reportCard({ attempts: round1.attempts }) : null}
+      reviewItems={reviewItems}
+      lessonReads={lessonReads}
+    />
+  );
 }
 
 // ---------------------------------------------------------------------------
 // GRADES
 // ---------------------------------------------------------------------------
 
-function GradesPage({ card, attemptsByTest, reviewItems, lessonReads }) {
+function GradesPage({ card, attemptsByTest, round1ByTest = {}, round1Card = null, reviewItems, lessonReads }) {
   return (
     <div className="space-y-4">
       <section className="panel px-5 py-5">
@@ -170,13 +184,15 @@ function GradesPage({ card, attemptsByTest, reviewItems, lessonReads }) {
         </p>
       </section>
 
+      {round1Card && <Round1Card card={round1Card} />}
+
       <GoOverThese reviewItems={reviewItems} />
 
       {card.groups.map((g) => (
         <section key={g.id} className="space-y-3">
           <p className="label-caps px-1 text-ink-500">{g.label}</p>
           {g.rows.map((r) => (
-            <SubjectCard key={r.id} row={r} attemptsByTest={attemptsByTest} lessonReads={lessonReads} />
+            <SubjectCard key={r.id} row={r} attemptsByTest={attemptsByTest} round1ByTest={round1ByTest} lessonReads={lessonReads} />
           ))}
         </section>
       ))}
@@ -188,7 +204,7 @@ function GradesPage({ card, attemptsByTest, reviewItems, lessonReads }) {
  * ONE SUBJECT, THE SAME SHAPE FOR EVERY SUBJECT: its Year grade, one line of
  * what counts, and a row per quarter that opens into the work behind it.
  */
-function SubjectCard({ row, attemptsByTest, lessonReads }) {
+function SubjectCard({ row, attemptsByTest, round1ByTest, lessonReads }) {
   const [openQuarter, setOpenQuarter] = useState(null);
   const weeks = allWeeks();
   return (
@@ -209,7 +225,9 @@ function SubjectCard({ row, attemptsByTest, lessonReads }) {
       <div className="mt-3 space-y-1.5">
         {row.cells.map((c) => {
           const open = openQuarter === c.quarter;
-          const reached = c.state === CELL.graded;
+          const reached =
+            c.state === CELL.graded ||
+            (row.detail === 'course' && Object.keys(round1ByTest || {}).some((id) => id.startsWith(`${row.subject?.id}-q${c.quarter}-`)));
           return (
             <div key={c.quarter} className="rounded-petal border border-cream-300 bg-white">
               <button
@@ -225,7 +243,7 @@ function SubjectCard({ row, attemptsByTest, lessonReads }) {
               </button>
               {open &&
                 (row.detail === 'course' ? (
-                  <QuarterWeeks subject={row.subject} quarter={c.quarter} weeks={weeks} attemptsByTest={attemptsByTest} lessonReads={lessonReads} />
+                  <QuarterWeeks subject={row.subject} quarter={c.quarter} weeks={weeks} attemptsByTest={attemptsByTest} round1ByTest={round1ByTest} lessonReads={lessonReads} />
                 ) : (
                   <QuarterList items={row.itemsByQuarter[c.quarter] || []} />
                 ))}
@@ -263,6 +281,44 @@ function QuarterList({ items }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Round 1 report card: her first try at Quarters 1 and 2 (Aug–Dec 2026). Courses only. */
+function Round1Card({ card }) {
+  const courses = card.groups.find((g) => g.id === 'courses') || card.groups[0];
+  if (!courses) return null;
+  return (
+    <section className="panel px-5 py-5" data-round1-card>
+      <h2 className="font-display text-lg text-ink-900">Round 1 · her first try (Aug–Dec 2026)</h2>
+      <p className="mt-1 text-xs text-ink-700">
+        Quarters 1 and 2 are taught again from Jan 4 as round 2. Her first-try grades stay here, and each week below
+        shows her round 1 tries beside round 2.
+      </p>
+      <table className="mt-3 w-full text-left text-sm">
+        <thead>
+          <tr className="border-b border-cream-300 text-[0.7rem] uppercase tracking-wide text-ink-500">
+            <th className="py-2 pr-3">Subject</th>
+            <th className="py-2 pr-3">Q1</th>
+            <th className="py-2 pr-3">Q2</th>
+          </tr>
+        </thead>
+        <tbody>
+          {courses.rows.map((r) => (
+            <tr key={r.id} className="border-b border-cream-200">
+              <td className="py-2 pr-3 font-700 text-ink-900">
+                {r.emoji} {r.label}
+              </td>
+              {r.cells.slice(0, 2).map((c) => (
+                <td key={c.quarter} className={`tnum py-2 pr-3 ${CELL_STYLE[c.state]}`}>
+                  {cellText(c)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 
@@ -306,7 +362,7 @@ function GoOverThese({ reviewItems }) {
 }
 
 /** The weeks inside one quarter of one subject, each opening to its questions. */
-function QuarterWeeks({ subject, quarter, weeks, attemptsByTest, lessonReads = {} }) {
+function QuarterWeeks({ subject, quarter, weeks, attemptsByTest, round1ByTest = {}, lessonReads = {} }) {
   const [openWeek, setOpenWeek] = useState(null);
 
   // A blended subject has no weekly tests — it lists what it does have.
@@ -363,6 +419,7 @@ function QuarterWeeks({ subject, quarter, weeks, attemptsByTest, lessonReads = {
                 off={off}
                 attempts={list.length}
                 scores={list.map((a) => a.percent)}
+                round1={(round1ByTest[w.id] || []).map((a) => a.percent)}
                 best={bestOf(list)}
                 open={open}
                 onToggle={() => setOpenWeek(open ? null : w.id)}
@@ -374,6 +431,7 @@ function QuarterWeeks({ subject, quarter, weeks, attemptsByTest, lessonReads = {
             off={exam}
             attempts={(attemptsByTest[examId] || []).length}
             scores={(attemptsByTest[examId] || []).map((a) => a.percent)}
+            round1={(round1ByTest[examId] || []).map((a) => a.percent)}
             best={bestOf(attemptsByTest[examId])}
             open={openWeek === examId}
             onToggle={() => setOpenWeek(openWeek === examId ? null : examId)}
@@ -401,7 +459,7 @@ function QuarterWeeks({ subject, quarter, weeks, attemptsByTest, lessonReads = {
   );
 }
 
-function WeekRow({ label, off, attempts, scores = [], best, open, onToggle, highlight }) {
+function WeekRow({ label, off, attempts, scores = [], round1 = [], best, open, onToggle, highlight }) {
   const sat = Boolean(off);
   const retake = retakeState(attempts);
   return (
@@ -414,6 +472,12 @@ function WeekRow({ label, off, attempts, scores = [], best, open, onToggle, high
             </button>
           ) : (
             label
+          )}
+          {/* Dec 28 2026: her round 1 tries (before Jan 4 2027), beside round 2. */}
+          {round1.length > 0 && (
+            <span data-round1-scores className="block text-[0.65rem] font-400 text-ink-500">
+              Round 1: {round1.map((n) => `${Math.round(Number(n) || 0)}%`).join(' → ')}
+            </span>
           )}
         </td>
         <td className="tnum py-2 pr-3">

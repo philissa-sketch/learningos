@@ -34,6 +34,8 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
+// Round 1 rules (before round 2 starts Jan 4 2027, check-round2.mjs covers round 2).
+const ROUND1_DAY = new Date(2026, 11, 29, 12);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -83,14 +85,14 @@ function run(ctx) {
   // 3. NO SKIPPING
   const B = ctx.schedule;
   for (let week = 5; week <= 8; week += 1) {
-    const now = B.bookReportNow(readThrough(week), {});
+    const now = B.bookReportNow(readThrough(week), {}, undefined, ROUND1_DAY);
     if (now.state !== 'open' || now.stepNumber !== 1) fail(`in week ${week} with nothing done she is on step ${now.stepNumber}, not step 1`);
   }
-  const one = B.bookReportNow(readThrough(8), { 'book-report-q1': [1] });
+  const one = B.bookReportNow(readThrough(8), { 'book-report-q1': [1] }, undefined, ROUND1_DAY);
   if (one.stepNumber !== 2) fail(`with step 1 done in week 8 she is on step ${one.stepNumber}, not step 2`);
-  const ahead = B.bookReportNow(readThrough(5), { 'book-report-q1': [1, 2, 3] });
+  const ahead = B.bookReportNow(readThrough(5), { 'book-report-q1': [1, 2, 3] }, undefined, ROUND1_DAY);
   if (ahead.stepNumber !== 4) fail('working ahead no longer counts');
-  const early = B.bookReportNow(readThrough(4), {});
+  const early = B.bookReportNow(readThrough(4), {}, undefined, ROUND1_DAY);
   if (early.state !== 'not-yet') fail('the book report opens before week 5 of the quarter');
 
   // 4. THE CURSOR

@@ -394,6 +394,15 @@ function ProjectsTab() {
                     {p.state === 'done' ? 'Not finished after all' : 'I finished it'}
                   </button>
                 )}
+                {/* Dec 28 2026 (owner): round 2 projects wait for Mom's OK. */}
+                {row.awaitingOk && (
+                  <p className="mt-2 rounded-lg bg-lavender-300/20 px-3 py-2 text-xs font-700 text-lavender-700" data-waiting-ok>
+                    Waiting for Mom’s OK. Show her your project.
+                  </p>
+                )}
+                {!row.doneAt && row.okNote && (
+                  <p className="mt-2 rounded-lg bg-gold-300/25 px-3 py-2 text-xs text-ink-900">Mom says: {row.okNote}</p>
+                )}
               </div>
             )}
           </div>

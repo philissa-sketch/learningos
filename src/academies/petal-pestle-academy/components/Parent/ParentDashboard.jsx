@@ -16,6 +16,8 @@ import { MessagesPanel } from './MessagesPanel.jsx';
 import { SchedulePanel } from './SchedulePanel.jsx';
 import { AnnualReportPanel } from './AnnualReportPanel.jsx';
 import { GradebookPanel } from './GradebookPanel.jsx';
+import { MomOkPanel } from './MomOkPanel.jsx';
+import { MaterialsPanel } from './MaterialsPanel.jsx';
 import { WritingPiecesPanel } from './WritingPiecesPanel.jsx';
 import { GoalsPanel } from './GoalsPanel.jsx';
 import { JournalMarkPanel } from './JournalMarkPanel.jsx';
@@ -2180,6 +2182,8 @@ export function ParentDashboard({ onExit }) {
         {tab === 'schedule' && <SchedulePanel />}
         {tab === 'courses' && <AllCoursesPanel />}
         {tab === 'skillsblock' && <SkillsBlockPanel />}
+        {tab === 'momok' && <MomOkPanel />}
+        {tab === 'materials' && <MaterialsPanel />}
         {tab === 'journal' && <JournalReview />}
         {tab === 'rewards' && <RewardsPanel />}
 

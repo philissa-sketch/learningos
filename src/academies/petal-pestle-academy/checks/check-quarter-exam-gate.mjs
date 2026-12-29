@@ -84,8 +84,8 @@ const after = step(read(['a', 'b', 'c']), q1Done, '2027-01-04');
 ok(after?.kind === 'exam' && after.quarter === 1 && after.examId === 'demo-q1-final', 'from Jan 4 the Quarter 1 exam comes before Quarter 2');
 // 2
 ok(step(read(['a', 'b', 'c']), { ...q1Done, 'demo-q1-final': pass(65) }, '2027-01-05')?.kind === 'exam', 'a 65% exam does not open the next quarter');
-ok(step(read(['a', 'b', 'c']), { ...q1Done, 'demo-q1-final': pass(70) }, '2027-01-05')?.lessonId === 'd', 'a 70% exam opens the next quarter');
-ok(step(read(['a', 'b', 'c']), { ...q1Done, 'demo-q1-final': [{ percent: 40 }, { percent: 50 }, { percent: 60 }] }, '2027-01-05')?.lessonId === 'd', 'after three tries the next quarter opens anyway');
+ok(step(read(['a', 'b', 'c']), { ...q1Done, 'demo-q1-final': pass(70) }, '2027-04-05')?.lessonId === 'd', 'a 70% exam opens the next quarter (Quarter 2 opens again Apr 1 in round 2)');
+ok(step(read(['a', 'b', 'c']), { ...q1Done, 'demo-q1-final': [{ percent: 40 }, { percent: 50 }, { percent: 60 }] }, '2027-04-05')?.lessonId === 'd', 'after three tries the next quarter opens anyway');
 // still on Quarter 1 work: no exam yet
 ok(step(read(['a', 'b']), { 'demo-q1-w1': pass() }, '2027-01-05')?.lessonId === 'c', 'no exam while Quarter 1 still has lessons');
 // 3
