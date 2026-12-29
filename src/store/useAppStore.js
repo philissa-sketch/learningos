@@ -6746,17 +6746,25 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       }
       maps[table].set(id, changes);
     }
+    // Journal pieces he never started (missing work past the parent's cutoff):
+    // the entry is created with its grade. See lib/gradingReview.js.
+    const createdRows = [];
+    for (const { row } of plan.create) {
+      const fresh = { ...row, gradedAt };
+      const id = await saveWritingEntry(fresh);
+      createdRows.push({ ...fresh, id });
+    }
     for (const [id, c] of maps.writingEntries) await updateWritingEntryRecord(id, c);
     for (const [id, c] of maps.academicAssignments) await updateAcademicAssignmentRecord(id, c);
     for (const [id, c] of maps.selfExplanations) await updateSelfExplanationEntry(id, c);
     const apply = (rows, m) => (rows || []).map((r) => (m.has(r.id) ? { ...r, ...m.get(r.id) } : r));
     set({
-      writingEntries: apply(state.writingEntries, maps.writingEntries),
+      writingEntries: [...apply(state.writingEntries, maps.writingEntries), ...createdRows],
       academicAssignments: apply(state.academicAssignments, maps.academicAssignments),
       selfExplanations: apply(state.selfExplanations, maps.selfExplanations)
     });
     const reopened = plan.attach.filter((a) => a.review.reopen).length;
-    return { ok: true, reopened, attached: plan.attach.length - reopened, alreadyGraded: plan.alreadyGraded, notFound: plan.notFound, skipped: plan.skipped };
+    return { ok: true, reopened, attached: plan.attach.length - reopened, missingGraded: createdRows.length, turnedIn: plan.turnedIn, alreadyGraded: plan.alreadyGraded, notFound: plan.notFound, skipped: plan.skipped };
   },
 
   async gradeWritingEntryRubric(id, scores, note = '') {

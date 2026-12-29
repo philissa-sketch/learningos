@@ -81,5 +81,23 @@ const merge = store.slice(store.indexOf('const reopenWins'), store.indexOf('cons
 ok(/incoming\.reopenedAt > \(local\.completedAt/.test(merge), 'a reopen travels to his computer and beats his old completion');
 ok(/staleCompletion/.test(merge), 'his old "completed" cannot undo the reopen on her computer');
 
+
+// ---- Missing Journal work (Dec 29, 2026): an F for a piece never started ----
+const missingItem = { table: 'writingEntries', missing: true, letter: 'F', percent: 0, noteForHim: 'Not turned in by Jan 3.',
+  match: { promptId: 'w7-lab', weekStart: '2026-11-02', completedAt: '2026-11-06T17:00:00.000Z' } };
+const mp = R.planReviewImport({ kind: R.REVIEW_KIND, reviewedAt: '2027-01-04', items: [missingItem, missingItem] }, { writingEntries: [] });
+ok(mp.create.length === 1 && mp.create[0].row.grade === 'F' && mp.create[0].row.missing === true && mp.create[0].row.gradePercent === 0, 'a missing piece is created with its F (once, even if listed twice)');
+ok(mp.create[0].row.completedAt === '2026-11-06T17:00:00.000Z' && mp.create[0].row.text === '', 'it is empty and dated inside its week, so the calendar row closes');
+const handed = R.planReviewImport({ kind: R.REVIEW_KIND, items: [missingItem] }, { writingEntries: [{ id: 4, promptId: 'w7-lab', completedAt: '2027-01-02T20:00:00Z', grade: null }] });
+ok(handed.create.length === 0 && handed.turnedIn === 1, 'if he turned it in (even late), no F goes over his work');
+const older = R.planReviewImport({ kind: R.REVIEW_KIND, items: [missingItem] }, { writingEntries: [{ id: 5, promptId: 'w7-lab', completedAt: '2026-09-10T20:00:00Z' }] });
+ok(older.create.length === 1, 'an entry for the same prompt from an earlier week does not count');
+const again = R.planReviewImport({ kind: R.REVIEW_KIND, items: [missingItem] }, { writingEntries: [{ id: 6, ...mp.create[0].row }] });
+ok(again.create.length === 0, 'importing the same file twice adds nothing');
+ok(R.planReviewImport({ kind: R.REVIEW_KIND, items: [{ ...missingItem, match: { promptId: 'w7-lab' } }] }, {}).skipped === 1, 'a missing item without its week is refused');
+ok(R.planReviewImport({ kind: R.REVIEW_KIND, items: [{ ...missingItem, table: 'academicAssignments' }] }, {}).skipped === 1, 'missing is for Journal pieces only');
+ok(/for \(const \{ row \} of plan\.create\)[\s\S]{0,200}saveWritingEntry\(fresh\)/.test(store), 'the import creates the entry');
+ok(/missingGraded/.test(read('src/components/Dashboard/GradingReviewImport.jsx')), 'the import says how many missing pieces got an F');
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) process.exit(1);
