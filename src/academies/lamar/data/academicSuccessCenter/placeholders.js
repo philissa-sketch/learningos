@@ -162,11 +162,11 @@ const READING_QUARTERS = ['Q1 2026-2027', 'Q2 2026-2027', 'Q3 2026-2027', 'Q4 20
 
 export const quarterlyAcademicPlaceholders = {
   math: {
-    'Q1 2026-2027': [{ slotId: 'asg::math::Q1::1', type: 'Portfolio Entry', format: 'applied-math', dueDate: '2026-10-02', title: 'Decimal place value in the real world — cost out a build', note: 'Pick something you actually want to build — a model rocket, a shelf, a PC. Price at least 8 real parts from a real store, to the cent, and total them. Then show that total rounded to the nearest dollar and to the nearest ten dollars, and say which one you would use to tell someone what it costs, and why.' }],
-    'Q2 2026-2027': [{ slotId: 'asg::math::Q2::1', type: 'Portfolio Entry', format: 'applied-math', dueDate: '2026-11-06', title: 'Ratios and proportion — build a scale model to spec', note: 'Choose a real object with published dimensions — a rocket, a plane, a car. Pick a scale (1:50, 1:100), then build or draw it to that scale. Show the arithmetic for at least 5 measurements: full size, the ratio, the model size. Measure the finished model and give the percent error for each one.' }],
-    'Q3 2026-2027': [{ slotId: 'asg::math::Q3::1', type: 'Portfolio Entry', format: 'applied-math', dueDate: '2027-02-05', title: 'Negative numbers — chart altitude against temperature', note: 'Find real temperature-by-altitude numbers — a weather balloon sounding or a standard atmosphere table — for at least 8 altitudes, going high enough that the temperatures turn negative. Plot altitude against temperature, label both axes with units, and work out the drop in °C per 1,000 m between two points you pick. Say what the negative sign means for a plane cruising at 11,000 m.' }],
-    'Q4 2026-2027': [{ slotId: 'asg::math::Q4::1', type: 'Portfolio Entry', format: 'applied-math', dueDate: '2027-04-30', title: 'Geometry — surface area of a payload fairing', note: 'A payload fairing is a cone sitting on a cylinder. Pick real dimensions — 2 numbers for the cone, 2 for the cylinder, a real rocket\'s or your own — draw it labelled, and compute the surface area of the cone, the cylinder and the total, formulas written out and units squared. Then use it: at a price per square metre you choose, what does the skin cost?' }],
-    'Summer 2027': [{ slotId: 'asg::math::Summer::1', type: 'Portfolio Entry', format: 'applied-math', dueDate: '2027-07-09', title: 'Transformations — design a tiled heat-shield pattern', note: 'Design one tile that covers a surface with no gaps, then cover at least a 6 by 6 area with it using only sliding, turning and flipping. Mark on the drawing where you used each move and name it. Finish by saying why a gap in a real heat shield matters.' }]
+    'Q1 2026-2027': [{ slotId: 'asg::math::Q1::1', type: 'Portfolio Entry', needsUnit: 'Decimal Place Value', format: 'applied-math', dueDate: '2026-10-02', title: 'Decimal place value in the real world — cost out a build', note: 'Pick something you actually want to build — a model rocket, a shelf, a PC. Price at least 8 real parts from a real store, to the cent, and total them. Then show that total rounded to the nearest dollar and to the nearest ten dollars, and say which one you would use to tell someone what it costs, and why.' }],
+    'Q2 2026-2027': [{ slotId: 'asg::math::Q2::1', type: 'Portfolio Entry', needsUnit: 'Ratios and Proportional Relationships (6th grade)', format: 'applied-math', dueDate: '2026-11-06', title: 'Ratios and proportion — build a scale model to spec', note: 'Choose a real object with published dimensions — a rocket, a plane, a car. Pick a scale (1:50, 1:100), then build or draw it to that scale. Show the arithmetic for at least 5 measurements: full size, the ratio, the model size. Measure the finished model and give the percent error for each one.' }],
+    'Q3 2026-2027': [{ slotId: 'asg::math::Q3::1', type: 'Portfolio Entry', needsUnit: 'Negative Numbers (6th grade)', format: 'applied-math', dueDate: '2027-02-05', title: 'Negative numbers — chart altitude against temperature', note: 'Find real temperature-by-altitude numbers — a weather balloon sounding or a standard atmosphere table — for at least 8 altitudes, going high enough that the temperatures turn negative. Plot altitude against temperature, label both axes with units, and work out the drop in °C per 1,000 m between two points you pick. Say what the negative sign means for a plane cruising at 11,000 m.' }],
+    'Q4 2026-2027': [{ slotId: 'asg::math::Q4::1', type: 'Portfolio Entry', needsUnit: 'Volume and Surface Area of Solids', format: 'applied-math', dueDate: '2027-04-30', title: 'Geometry — surface area of a payload fairing', note: 'A payload fairing is a cone sitting on a cylinder. Pick real dimensions — 2 numbers for the cone, 2 for the cylinder, a real rocket\'s or your own — draw it labelled, and compute the surface area of the cone, the cylinder and the total, formulas written out and units squared. Then use it: at a price per square metre you choose, what does the skin cost?' }],
+    'Summer 2027': [{ slotId: 'asg::math::Summer::1', type: 'Portfolio Entry', needsUnit: 'Geometric Transformations (8th grade)', format: 'applied-math', dueDate: '2027-07-09', title: 'Transformations — design a tiled heat-shield pattern', note: 'Design one tile that covers a surface with no gaps, then cover at least a 6 by 6 area with it using only sliding, turning and flipping. Mark on the drawing where you used each move and name it. Finish by saying why a gap in a real heat shield matters.' }]
   },
   reading: {
     'Q1 2026-2027': [
@@ -251,7 +251,7 @@ export const quarterlyAcademicPlaceholders = {
        * When it lands, this date is free to go back to the three-weeks-after
        * pattern every other report in this file uses.
        */
-      { slotId: 'asg::reading::Q1::2', type: 'Book Report', dueDate: '2026-10-30', format: 'creative-project', title: 'Red-Tail Angels — book jacket redesign', note: 'Redesign the cover and write a 150-word back-cover blurb. Deliberately a visual project: his writing is two strands behind his reading, and Q1 is grammar catch-up. Runs alongside the Red-Tail Angels reading and is due the day he finishes it.' },
+      { slotId: 'asg::reading::Q1::2', type: 'Book Report', needsLesson: 'r7-main-idea-practice', dueDate: '2026-10-30', format: 'creative-project', title: 'Red-Tail Angels — book jacket redesign', note: 'Redesign the cover and write a 150-word back-cover blurb. Deliberately a visual project: his writing is two strands behind his reading, and Q1 is grammar catch-up. Runs alongside the Red-Tail Angels reading and is due the day he finishes it.' },
       /**
        * Red-Tail Angels' reading lives on the English Language Arts card.
        * (Moved Oct 5, 2026 at the parent's direction.) It kept its
@@ -265,18 +265,18 @@ export const quarterlyAcademicPlaceholders = {
     ],
     'Q2 2026-2027': [
       { slotId: 'asg::reading::Q2::1', type: 'Reading Assignment', dueDate: '2026-11-20', title: 'Hidden Figures: Young Readers\' Edition — Margot Lee Shetterly', note: 'Weekly chapter pacing. Pairs with the genealogy quarter in Social Studies and with his aerospace goal.' },
-      { slotId: 'asg::reading::Q2::2', type: 'Book Report', dueDate: '2026-12-11', format: 'biography', title: 'Hidden Figures — figure profile and letter to the author', note: 'Profile one of the mathematicians, then write a letter to Margot Lee Shetterly. First real structured writing of the year, still scaffolded.' },
-      { slotId: 'asg::writing::Q2::1', type: 'Research Paper', format: 'person-study', dueDate: '2026-12-18', title: 'Research paper — a Black American aviator or engineer, three sources', note: 'Pick one Black American aviator or engineer — Bessie Coleman, the Tuskegee Airmen, Katherine Johnson, Robert Lawrence, Mary Jackson. Use three independent sources and name each one. Answer one question about them rather than telling their whole life: what did they have to get past, and what did they change for the people after them?' }
+      { slotId: 'asg::reading::Q2::2', type: 'Book Report', needsLesson: 'r7-hidden-figures', dueDate: '2026-12-11', format: 'biography', title: 'Hidden Figures — figure profile and letter to the author', note: 'Profile one of the mathematicians, then write a letter to Margot Lee Shetterly. First real structured writing of the year, still scaffolded.' },
+      { slotId: 'asg::writing::Q2::1', type: 'Research Paper', needsLesson: 'r7-research-skills-3', format: 'person-study', dueDate: '2026-12-18', title: 'Research paper — a Black American aviator or engineer, three sources', note: 'Pick one Black American aviator or engineer — Bessie Coleman, the Tuskegee Airmen, Katherine Johnson, Robert Lawrence, Mary Jackson. Use three independent sources and name each one. Answer one question about them rather than telling their whole life: what did they have to get past, and what did they change for the people after them?' }
     ],
     'Q3 2026-2027': [
       { slotId: 'asg::reading::Q3::1', type: 'Reading Assignment', dueDate: '2027-01-29', title: 'Ghost — Jason Reynolds', note: 'Weekly chapter pacing. A track-team novel about a boy outrunning his own history — fast, funny, and about what to do with pressure.' },
-      { slotId: 'asg::reading::Q3::2', type: 'Presentation', dueDate: '2027-03-19', format: 'speech', title: 'Ghost — 3-minute pitch', note: 'Pitch the book in 3 minutes, out loud, with nothing read off a page: the trouble Ghost is in, the 2 smartest things he does about it, and why someone should read it. Practise it twice, timed, before you give it.' },
+      { slotId: 'asg::reading::Q3::2', type: 'Presentation', needsLesson: 'w7-public-speaking', dueDate: '2027-03-19', format: 'speech', title: 'Ghost — 3-minute pitch', note: 'Pitch the book in 3 minutes, out loud, with nothing read off a page: the trouble Ghost is in, the 2 smartest things he does about it, and why someone should read it. Practise it twice, timed, before you give it.' },
       { slotId: 'asg::writing::Q3::1', type: 'Writing Portfolio Entry', format: 'writing-sample', dueDate: '2027-03-05', title: 'Q3 writing portfolio — his strongest Journal entry', note: 'Pick your strongest Writing Journal entry from this quarter. Write two sentences saying why it is the best one. Then revise it once more: fix every spelling and grammar error, and rewrite the one paragraph you know is weakest. Turn in the revised version, not the original.' }
     ],
     'Q4 2026-2027': [
       { slotId: 'asg::reading::Q4::1', type: 'Reading Assignment', dueDate: '2027-04-23', title: 'March: Book One — John Lewis, Andrew Aydin, and Nate Powell', note: 'Weekly chapter pacing. Graphic memoir, 128 pages — serious content in an accessible format.' },
-      { slotId: 'asg::reading::Q4::2', type: 'Book Report', dueDate: '2027-05-14', format: 'character-study', title: 'March: Book One — literary analysis', note: 'Pick one person in the book and track how they change from the first pages to the last. Give 3 moments, with page numbers, that show the change, and say what caused each one. Finish with a paragraph on what the book is arguing about courage. This is the one full formal essay of the year — build it one step a week.' },
-      { slotId: 'asg::writing::Q4::1', type: 'Research Paper', format: 'failure-analysis', dueDate: '2027-05-21', title: 'Capstone research paper — an engineering failure and what it changed', note: 'Pick an engineering failure — Challenger, Apollo 1, the Tacoma Narrows bridge, the Hyatt Regency walkway. Three independent sources, each named. Explain what physically failed, the decision that let it happen, and the rule or standard that changed afterwards. This is the longest piece of the year: build it one step a week.' }
+      { slotId: 'asg::reading::Q4::2', type: 'Book Report', needsLesson: 'r7-literary-analysis-3', dueDate: '2027-05-14', format: 'character-study', title: 'March: Book One — literary analysis', note: 'Pick one person in the book and track how they change from the first pages to the last. Give 3 moments, with page numbers, that show the change, and say what caused each one. Finish with a paragraph on what the book is arguing about courage. This is the one full formal essay of the year — build it one step a week.' },
+      { slotId: 'asg::writing::Q4::1', type: 'Research Paper', needsLesson: 'r7-research-skills-3', format: 'failure-analysis', dueDate: '2027-05-21', title: 'Capstone research paper — an engineering failure and what it changed', note: 'Pick an engineering failure — Challenger, Apollo 1, the Tacoma Narrows bridge, the Hyatt Regency walkway. Three independent sources, each named. Explain what physically failed, the decision that let it happen, and the rule or standard that changed afterwards. This is the longest piece of the year: build it one step a week.' }
     ],
     'Summer 2027': [
       { slotId: 'asg::reading::Summer::1', type: 'Reading Assignment', dueDate: '2027-06-25', title: 'Tristan Strong Punches a Hole in the Sky — Kwame Mbalia', note: 'Independent summer reading. Black American folklore turned adventure — John Henry and Brer Rabbit as living characters. Book-club style discussion with a parent instead of a write-up.' },
@@ -331,7 +331,7 @@ export const quarterlyAcademicPlaceholders = {
        * The DUE DATE does not move. Sept 18 is the day the Hatchet chain is
        * built to start behind — see the reading note above.
        */
-      { slotId: 'asg::socialStudies::Q1::3', type: 'Portfolio Entry', dueDate: '2026-09-18', format: 'build', title: 'A Long Walk to Water — build or draw Salva\'s well', note: 'Build or draw a cross-section of the borehole well from the end of the book. Label at least 6 parts, write down the real measurements you used, and photograph the finished thing. Finish with 2 sentences on why that well changes life in the village.' }
+      { slotId: 'asg::socialStudies::Q1::3', type: 'Portfolio Entry', needsBook: 'A Long Walk to Water', dueDate: '2026-09-18', format: 'build', title: 'A Long Walk to Water — build or draw Salva\'s well', note: 'Build or draw a cross-section of the borehole well from the end of the book. Label at least 6 parts, write down the real measurements you used, and photograph the finished thing. Finish with 2 sentences on why that well changes life in the village.' }
     ],
     // Q2 is the Genealogy quarter, on its own.
     'Q2 2026-2027': [
@@ -361,16 +361,16 @@ export const quarterlyAcademicPlaceholders = {
        * for a month. The book itself stays: asg::socialStudies::Q1::2 is still
        * the Red-Tail Angels reading, and its note no longer promises a report.
        */
-      { slotId: 'asg::socialStudies::Q2::2', type: 'Research Paper', format: 'historical-investigation', dueDate: '2026-12-04', title: 'Family history research paper — one ancestor, three independent sources', note: 'Pick one ancestor. Find three independent sources about them — a census record, a certificate, a newspaper page, or an interview you record with a relative. Say what each source claims, where two of them agree, and what you could not confirm. Include a short family tree showing where this person sits.' }
+      { slotId: 'asg::socialStudies::Q2::2', type: 'Research Paper', needsLesson: 'ss7-evaluating-historical-evidence-2', format: 'historical-investigation', dueDate: '2026-12-04', title: 'Family history research paper — one ancestor, three independent sources', note: 'Pick one ancestor. Find three independent sources about them — a census record, a certificate, a newspaper page, or an interview you record with a relative. Say what each source claims, where two of them agree, and what you could not confirm. Include a short family tree showing where this person sits.' }
     ],
     // Q3 now holds Geography, Government & Political Systems, and Economics.
     'Q3 2026-2027': [
-      { slotId: 'asg::socialStudies::Q3::2', type: 'Portfolio Entry', format: 'build', dueDate: '2027-02-19', title: 'Map portfolio — physical features of Africa, Southwest Asia, and Southern & Eastern Asia', note: 'Hand-draw three maps: Africa, Southwest Asia, and Southern & Eastern Asia. On each one label at least 8 physical features — rivers, deserts, mountains, seas — plus a scale and a compass. Then write a paragraph per map naming one feature that decides where people live there, and how.' }
+      { slotId: 'asg::socialStudies::Q3::2', type: 'Portfolio Entry', needsLesson: 'ss7-geography-of-southwest-asia-2', format: 'build', dueDate: '2027-02-19', title: 'Map portfolio — physical features of Africa, Southwest Asia, and Southern & Eastern Asia', note: 'Hand-draw three maps: Africa, Southwest Asia, and Southern & Eastern Asia. On each one label at least 8 physical features — rivers, deserts, mountains, seas — plus a scale and a compass. Then write a paragraph per map naming one feature that decides where people live there, and how.' }
     ],
     // Q4 now holds Environment & Culture (SS7G2/SS7G4, plus the rest of the
     // geography strand as those lessons are completed).
     'Q4 2026-2027': [
-      { slotId: 'asg::socialStudies::Q4::2', type: 'Portfolio Entry', format: 'investigation', dueDate: '2027-05-07', title: 'Environment and culture — one region, one problem, one fix', note: 'Pick one region from this quarter — Africa, Southwest Asia, or Southern & Eastern Asia. Name one environmental problem from the lessons and draw a map showing where it hits hardest. Then give 3 specific facts about how the people there live with it. Finish with one engineering response that already exists somewhere in the world, roughly what it cost, and whether it would work in your region and why. Photograph the map and put the link on this card.' },
+      { slotId: 'asg::socialStudies::Q4::2', type: 'Portfolio Entry', needsLesson: 'ss7-africa-land-environment', format: 'investigation', dueDate: '2027-05-07', title: 'Environment and culture — one region, one problem, one fix', note: 'Pick one region from this quarter — Africa, Southwest Asia, or Southern & Eastern Asia. Name one environmental problem from the lessons and draw a map showing where it hits hardest. Then give 3 specific facts about how the people there live with it. Finish with one engineering response that already exists somewhere in the world, roughly what it cost, and whether it would work in your region and why. Photograph the map and put the link on this card.' },
     ],
     'Summer 2027': [
       { slotId: 'asg::socialStudies::Summer::1', type: 'Reading Assignment', dueDate: '2027-07-16', title: 'Free choice from the Black American Excellence Library', note: 'Independent summer reading' }
@@ -413,8 +413,8 @@ export const quarterlyAcademicPlaceholders = {
        * `quarter: 'Summer 2027'` — and now lives at asg::aerospace::Summer::3.
        *
        * **Q1 Aerospace has no NEW project, and cannot have one.** All three
-       * hands-on Aerospace projects exist, and the lessons they need are
-       * declared Q2 (Bottle Rocket), Summer (Parachute Drop) and Summer (Wind
+       * hands-on Aerospace projects exist, and the lessons they go deepest on
+       * are declared Q2 (Bottle Rocket), Summer (Parachute Drop) and Summer (Wind
        * Tunnel). Nothing in this subject is buildable in Q1. That is a
        * curriculum fact, not a scheduling accident, and it is written here so
        * the next person does not "fix" it by moving a project back into Q1.
@@ -432,17 +432,14 @@ export const quarterlyAcademicPlaceholders = {
        * for it, and it went unnoticed because the two schedulers — the Writing
        * Journal and this file — have never been compared.
        *
-       * Deliberately carries NO `needsLesson`. Its lesson,
-       * `ae7-reentry-heat-shields`, is declared Summer 2027, and gating this
-       * on Summer would leave a build he finished in August uncollected for
-       * eleven months. It asks only what he OBSERVED — which canopy fell
-       * slower, and by how much — not the reentry physics he has not met. The
-       * theory belongs to the Summer lesson, not to this record.
+       * Tied to the Drag lesson since Dec 29, 2026, when every project had to
+       * name the lesson it comes from. Air resistance is what the build shows;
+       * the reentry physics still belongs to the Summer lesson.
        *
        * PARENT: this is new content written to collect existing work. Change
        * the date or the wording if it does not match what he actually built.
        */
-      { slotId: 'asg::aerospace::Q1::4', type: 'Portfolio Entry', format: 'investigation', dueDate: '2026-10-09', title: 'Parachute drop — what you built and what you measured', note: 'The parachute you dropped in week 4. Photograph it, give the canopy size and string length, and write down the fall times you actually recorded — including the drops that went wrong. Say which version fell slowest and name one thing that could have skewed the timing. Why it works belongs to the Summer reentry lesson; this is the record of what happened.' }
+      { slotId: 'asg::aerospace::Q1::4', type: 'Portfolio Entry', needsLesson: 'ae7-drag', format: 'investigation', dueDate: '2026-10-09', title: 'Parachute drop — what you built and what you measured', note: 'The parachute you dropped in week 4. Photograph it, give the canopy size and string length, and write down the fall times you actually recorded — including the drops that went wrong. Say which version fell slowest and name one thing that could have skewed the timing. Why it works belongs to the Summer reentry lesson; this is the record of what happened.' }
     ],
     'Q2 2026-2027': [
       // *Chasing Space: Young Readers' Edition* (Leland Melvin) was dropped
@@ -456,26 +453,8 @@ export const quarterlyAcademicPlaceholders = {
       // remaining Q2 books land exactly two weeks apart: Nov 20 / Dec 4 /
       // Dec 18. See readingStaggerMap in useAppStore.js, which is what
       // actually moves a row already in her database.
-      /**
-       * THE ROCKET, DONE AGAIN — THIS TIME AFTER THE LESSON. (Sept 5, 2026.)
-       *
-       * The Aug 20 note in Q1 says the bottle rocket "already has its write-up
-       * — Aug 16, graded C, 73%." Both halves are true and together they are
-       * the whole problem: `ae7-rocket-design` declares `quarter: 'Q2'`. He
-       * built and wrote up a propulsion project in WEEK 2, a full quarter
-       * before propulsion is taught, and the write-up asks him to "explain the
-       * role of pressure and Newton's Third Law." He scored a C.
-       *
-       * That is also why the Q1 slot looked wrong in August. The parent said
-       * the rocket was "setup so late" for Sept 16 — it only read as late
-       * because the project had already happened early.
-       *
-       * Not a repeat of work he has done: the project's own `iterationPrompt`,
-       * one deliberate change to the rocket he already built, due in the
-       * quarter that teaches the physics. The parent regrades the August entry
-       * herself once this is in.
-       */
-      { slotId: 'asg::aerospace::Q2::2', type: 'Portfolio Entry', format: 'investigation', dueDate: '2026-12-04', needsLesson: 'ae7-rocket-design', title: 'Bottle rocket, second launch — change one thing and measure it', note: 'Launch the rocket you already built again, changing exactly one thing: the water amount, the fin design, or the air pressure. Record how high or far it went on every launch, including the ones that went badly. Then explain what changed using thrust and Newton\'s Third Law from the Rocket Design lesson, and name one thing that could have skewed the result.' }
+      // The bottle rocket's second launch was dropped on Dec 28, 2026 (parent).
+      // Its slot id is on RETIRED_ASSIGNMENT_SLOTS and must not be reused.
     ],
     'Q3 2026-2027': [
       { slotId: 'asg::aerospace::Q3::2', type: 'Reading Assignment', dueDate: '2027-03-12', title: 'Chasing Space: Young Readers\' Edition — Leland Melvin — weekly pacing', note: 'Weekly chapter pacing. Read it for itself — what used to be an engineering analysis of it is now the Q4 flight test.' }
@@ -507,8 +486,8 @@ export const quarterlyAcademicPlaceholders = {
        * PARENT: this title and note are new content written to replace the
        * report — change either if you want a different investigation.
        */
-      { slotId: 'asg::aerospace::Q4::3', type: 'Portfolio Entry', dueDate: '2027-04-23', format: 'investigation', title: 'Flight test — glide ratio across three wing shapes', note: 'Three wing shapes on the same fuselage, five launches each, distance and height recorded every time. Keep the runs that went badly. The data goes into the Engineering Showcase in May.' },
-      { slotId: 'asg::aerospace::Q4::2', type: 'Presentation', dueDate: '2027-05-19', format: 'engineering-showcase', title: 'Engineering showcase — a year of aerospace builds', note: 'Choose 3 of your builds from this year — bottle rocket, parachute drop, wing test, glider. For each one: what you set out to do, the numbers you measured, and what you changed after the first attempt. Finish with the build you would redo and how. 10 minutes, the objects or their photos on the table, practised out loud twice.' }
+      { slotId: 'asg::aerospace::Q4::3', type: 'Portfolio Entry', needsLesson: 'ae7-lift-2', dueDate: '2027-04-23', format: 'investigation', title: 'Flight test — glide ratio across three wing shapes', note: 'Three wing shapes on the same fuselage, five launches each, distance and height recorded every time. Keep the runs that went badly. The data goes into the Engineering Showcase in May.' },
+      { slotId: 'asg::aerospace::Q4::2', type: 'Presentation', needsLesson: 'ae7-engineering-design-process', dueDate: '2027-05-19', format: 'engineering-showcase', title: 'Engineering showcase — a year of aerospace builds', note: 'Choose 3 of your builds from this year — bottle rocket, parachute drop, wing test, glider. For each one: what you set out to do, the numbers you measured, and what you changed after the first attempt. Finish with the build you would redo and how. 10 minutes, the objects or their photos on the table, practised out loud twice.' }
     ],
     'Summer 2027': [
       // Moved out of Q1 on Sept 5, 2026, and then out of Q3 the same day, when
@@ -517,7 +496,7 @@ export const quarterlyAcademicPlaceholders = {
       // `quarter: 'Summer 2027'`. Estimating a fact the data states outright
       // is how it landed in Q3; this is the stated value.
       { slotId: 'asg::aerospace::Summer::3', type: 'Portfolio Entry', format: 'investigation', dueDate: '2027-07-23', needsLesson: 'ae7-wind-tunnels-flight-testing', title: 'Wind tunnel test — design, results, and what the airflow showed', note: 'Run the wind tunnel you built. Test at least 3 shapes, 3 runs each, at the same fan speed. Record what the airflow does — smoke, thread, tufts — and every number you can measure. Photograph each shape in the tunnel. Finish with which shape moved air most smoothly and how you would rebuild the tunnel to make the test fairer.' },
-      { slotId: 'asg::aerospace::Summer::2', type: 'Portfolio Entry', format: 'build', dueDate: '2027-06-30', title: 'Summer build — glider or wind tunnel, documented end to end', note: 'Pick one: a glider you can launch the same way ten times, or a small wind tunnel. Build it, then test it — ten launches with the distance measured, or at least 3 shapes compared in the tunnel. Write down every number, including the runs that went wrong. Photograph the build. Finish with what you changed after the first tests and what that did to the numbers.' }
+      { slotId: 'asg::aerospace::Summer::2', type: 'Portfolio Entry', needsLesson: 'ae7-drag-2', format: 'build', dueDate: '2027-06-30', title: 'Summer build — glider or wind tunnel, documented end to end', note: 'Pick one: a glider you can launch the same way ten times, or a small wind tunnel. Build it, then test it — ten launches with the distance measured, or at least 3 shapes compared in the tunnel. Write down every number, including the runs that went wrong. Photograph the build. Finish with what you changed after the first tests and what that did to the numbers.' }
     ]
   },
   // Science runs all five periods because Khan Academy MS Biology is
@@ -526,7 +505,7 @@ export const quarterlyAcademicPlaceholders = {
   // Control's own Science lessons are archived.
   science: {
     'Q1 2026-2027': [
-      { slotId: 'asg::science::Q1::1', type: 'Portfolio Entry', format: 'build', dueDate: '2026-09-25', title: 'Cell model — build it, label it, explain what each part does', note: 'Build a 3D model of an animal or a plant cell — clay, recycled parts, whatever you have. Label at least 8 organelles and write one sentence for each saying what it does for the cell. Say which material you used for which part and why that material fits the real thing\'s job. Photograph the finished model and put the link on this card.' }
+      { slotId: 'asg::science::Q1::1', type: 'Portfolio Entry', needsUnit: 'Cells and Organisms', format: 'build', dueDate: '2026-09-25', title: 'Cell model — build it, label it, explain what each part does', note: 'Build a 3D model of an animal or a plant cell — clay, recycled parts, whatever you have. Label at least 8 organelles and write one sentence for each saying what it does for the cell. Say which material you used for which part and why that material fits the real thing\'s job. Photograph the finished model and put the link on this card.' }
     ],
     // Q2 held the Body systems investigation until Dec 28, 2026. It was dropped:
     // see RETIRED_ASSIGNMENT_SLOTS. Nothing he was taught covers it.
@@ -556,13 +535,13 @@ export const quarterlyAcademicPlaceholders = {
        * PARENT: this title and note are new content written to replace the
        * report — change either if you want a different investigation.
        */
-      { slotId: 'asg::science::Q3::2', type: 'Portfolio Entry', dueDate: '2027-03-26', format: 'investigation', title: 'Genetics investigation — trace one inherited trait through three generations', note: 'Pick one simple trait — attached earlobes, tongue rolling, widow\'s peak — and chart who has it across three generations of the family. Then predict the next generation with a Punnett square and say what could skew the result. The genetics book is the reading behind it; this is the lab.' }
+      { slotId: 'asg::science::Q3::2', type: 'Portfolio Entry', needsUnit: 'Inheritance and Variation', dueDate: '2027-03-26', format: 'investigation', title: 'Genetics investigation — trace one inherited trait through three generations', note: 'Pick one simple trait — attached earlobes, tongue rolling, widow\'s peak — and chart who has it across three generations of the family. Then predict the next generation with a Punnett square and say what could skew the result. The genetics book is the reading behind it; this is the lab.' }
     ],
     'Q4 2026-2027': [
-      { slotId: 'asg::science::Q4::1', type: 'Portfolio Entry', format: 'investigation', dueDate: '2027-04-28', title: 'Ecosystem study — one Georgia habitat, observed across four weeks', note: 'Pick one spot outside — the garden, a creek, a patch of woods. Visit it once a week for four weeks, same day and time. Each visit write the date, the weather, the temperature, and what is living there with counts, and photograph the same view. At the end, write what changed across the four weeks and give one reason you think it changed.' }
+      { slotId: 'asg::science::Q4::1', type: 'Portfolio Entry', needsUnit: 'Interactions in Ecosystems', format: 'investigation', dueDate: '2027-04-28', title: 'Ecosystem study — one Georgia habitat, observed across four weeks', note: 'Pick one spot outside — the garden, a creek, a patch of woods. Visit it once a week for four weeks, same day and time. Each visit write the date, the weather, the temperature, and what is living there with counts, and photograph the same view. At the end, write what changed across the four weeks and give one reason you think it changed.' }
     ],
     'Summer 2027': [
-      { slotId: 'asg::science::Summer::1', type: 'Presentation', dueDate: '2027-07-23', format: 'science-fair-display', title: 'Science fair display — the summer experiment', note: 'Turn one summer experiment into a science-fair board: the question, what you expected, what you did step by step so someone else could repeat it, your data in a table and a chart, and what you found. At least 3 trials. Photograph the setup. Then present it out loud in 5 minutes without reading the board.' }
+      { slotId: 'asg::science::Summer::1', type: 'Presentation', needsUnit: 'Motion and Forces', dueDate: '2027-07-23', format: 'science-fair-display', title: 'Science fair display — the summer experiment', note: 'Turn one summer experiment into a science-fair board: the question, what you expected, what you did step by step so someone else could repeat it, your data in a table and a chart, and what you found. At least 3 trials. Photograph the setup. Then present it out loud in 5 minutes without reading the board.' }
     ]
   },
   // Technology is deliberately Q1-Q2 ONLY. It is semester-paced — 32
@@ -584,7 +563,7 @@ export const quarterlyAcademicPlaceholders = {
       // Needs lesson `tech7-cad-2`, number 30 of 40, reachable 2026-11-12.
       // Dec 2 already clears it — checked, not assumed.
       { slotId: 'asg::technology::Q2::1', type: 'Portfolio Entry', format: 'investigation', dueDate: '2026-12-02', needsLesson: 'tech7-cad-2', title: 'The Change-One-Number Test — parametric design write-up', note: 'Take one of your CAD designs and pick a single number in it — a length, a hole size, a wall thickness. Change it 3 times, screenshot the result each time, and write down what else moved when it did. Finish by naming the one number you would make the master measurement if you rebuilt the design, and why.' },
-      { slotId: 'asg::technology::Q2::2', type: 'Presentation', dueDate: '2026-12-11', format: 'demonstration', title: 'Demo your CAD build — walk through one design decision', note: 'Demo one program or CAD build you made this quarter, live, in 5 minutes. Show it working, then walk through one decision you made and why you chose it over the other option. Finish with the bug or problem that cost you the most time and how you found it. Practise out loud twice first.' }
+      { slotId: 'asg::technology::Q2::2', type: 'Presentation', needsLesson: 'tech7-cad', dueDate: '2026-12-11', format: 'demonstration', title: 'Demo your CAD build — walk through one design decision', note: 'Demo one program or CAD build you made this quarter, live, in 5 minutes. Show it working, then walk through one decision you made and why you chose it over the other option. Finish with the bug or problem that cost you the most time and how you found it. Practise out loud twice first.' }
     ]
   }
 };

@@ -6,6 +6,15 @@ Say **what** changed and **why** in plain words, and note whether saved work is 
 | Date | What changed | Why | Touches saved work? |
 |---|---|---|---|
 
+## 2026-12-29 — Every project comes from a lesson (parent asked)
+- "Bottle rocket, second launch" is removed. The first launch and its write-up are untouched.
+- Every project now names the lesson, online-course unit or assigned book that teaches it, and stays off his screens until that lesson or unit is done. The 13 science experiments used to name lessons that no longer exist; each now names a real one.
+- If the lesson is finished late, the project is due on a Friday at least a week after it, so it never arrives already overdue. Before, it came due on its date either way.
+- Waiting projects are not counted as past due. Parent Dashboard > Coming Up has a new "Waiting for a lesson" list that names the lesson for each.
+- Not changed: reading a book, picking his best journal entry, weekly writing, garden builds (the garden's own briefs teach them) and quarterly missions (the parent picks those, and each lists its lessons).
+- Saved work: nothing is deleted except an untouched second-launch row (a copy goes to the recycle bin). Finished projects and any with work turned in always show. A project with only steps ticked waits, and keeps its ticks (the CAD demo is one).
+- Code: lib/lessonFirst.js, lib/useLessonGate.js, `LESSONS_FIRST` in data/schoolYear/schoolYear.js. Check: scripts/verify-projects-lesson-based.mjs.
+
 ## 2026-12-28 — Only this quarter and back work on his screens (parent asked)
 - Quarter 3, Quarter 4 and Summer items no longer show on his screens until they open: Lesson Roster, Academic Center assignments and books, Writing Journal, Schedule, Morning Meeting, the "what's due" card, Nova's messages, and the garden calendar and builds. Unfinished Quarter 1 and 2 work all stays, including Quarter 2 papers with January dates. Before, later work was listed with a lock.
 - Quarter 3 opens Monday, Jan 4, 2027 (parent's choice). By month alone it would have opened Friday, Jan 1. To move it, change `OPENS_ON` in data/schoolYear/schoolYear.js.

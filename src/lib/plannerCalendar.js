@@ -105,10 +105,12 @@ export function buildPlannerItems(sources) {
  * Same, keyed by date for O(1) cell lookups. Within a date, real due dates
  * sort ahead of steps — "this is due today" outranks "work on this today".
  */
-export function buildPlannerItemsByDate(sources) {
+export function buildPlannerItemsByDate(sources, gate = null) {
   const byDate = new Map();
-  // Read only by the learner's Schedule tab, so later quarters stay off it.
-  for (const item of openWorkOnly(buildPlannerItems(sources))) {
+  // Read only by the learner's Schedule tab, so later quarters stay off it, and
+  // so does a project whose lesson is not done (gate, see lib/lessonFirst.js).
+  const open = openWorkOnly(buildPlannerItems(sources));
+  for (const item of gate ? gate.list(open) : open) {
     const list = byDate.get(item.dueDate);
     if (list) list.push(item);
     else byDate.set(item.dueDate, [item]);

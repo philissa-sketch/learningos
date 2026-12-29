@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import {
   toDateStr,
@@ -40,6 +41,7 @@ function findItemById(id) {
  * correct even in a boundary week.
  */
 export function WeeklyView({ date, onChangeDate, onSelectDay }) {
+  const gate = useLessonGate();
   const assignments = useAppStore((s) => s.assignments);
   const academicAssignments = useAppStore((s) => s.academicAssignments);
   // The evidence the writing and garden feeds decide `done` from. Omitting
@@ -51,8 +53,8 @@ export function WeeklyView({ date, onChangeDate, onSelectDay }) {
   // Built once per data change (memoized Map keyed by date), not once per
   // render — each day cell below is then an O(1) lookup. (Batch B.)
   const itemsByDate = useMemo(
-    () => buildPlannerItemsByDate({ assignments, academicAssignments, writingEntries, gardenLog }),
-    [assignments, academicAssignments, writingEntries, gardenLog]
+    () => buildPlannerItemsByDate({ assignments, academicAssignments, writingEntries, gardenLog }, gate),
+    [assignments, academicAssignments, writingEntries, gardenLog, gate]
   );
   const scheduleBlocks = useAppStore((s) => s.scheduleBlocks);
 
@@ -62,7 +64,7 @@ export function WeeklyView({ date, onChangeDate, onSelectDay }) {
   // Union of scheduled writing/project ids across every day actually in
   // this calendar week — handles the rare week that straddles two
   // different school-week numbers without assuming they're the same.
-  const scheduledIds = Array.from(new Set(weekDates.filter((d) => showsDay(d)).flatMap((d) => getThisWeeksScheduledIds(d))));
+  const scheduledIds = Array.from(new Set(weekDates.filter((d) => showsDay(d)).flatMap((d) => getThisWeeksScheduledIds(d)))).filter(gate.ready);
   const weekItems = scheduledIds.map(findItemById).filter(Boolean);
 
   return (

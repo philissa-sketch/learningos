@@ -1074,7 +1074,7 @@ console.log('\n--- the done-check gets the evidence it decides on ---');
      * time in this project a guard has been defeated by its own explanation.
      */
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/^\s*\/\/.*$/gm, '');
-    const calls = code.match(/buildPlannerItems(?:ByDate)?\(\{[\s\S]{0,220}?\}\)/g) || [];
+    const calls = code.match(/buildPlannerItems(?:ByDate)?\(\{[\s\S]{0,220}?\}(?:, gate)?\)/g) || [];
     ok(`${file.split('/').pop()} passes the evidence to the planner`,
       calls.length > 0 && calls.every((c) => /writingEntries/.test(c) && /gardenLog/.test(c)),
       `${calls.length} call site(s)`);
@@ -1158,7 +1158,9 @@ console.log('\n--- every pool: a project never precedes its lesson ---');
   ok('all four lesson-backed pools are measured, not two',
     allProjects.length >= 26, `only ${allProjects.length} projects found`);
 
-  const unlinked = allProjects.filter((p) => !p.relatedLessonId);
+  // A project taught by an online-course unit names it in relatedUnit;
+  // verify-projects-lesson-based checks that the unit exists.
+  const unlinked = allProjects.filter((p) => !p.relatedLessonId && !p.relatedUnit);
   ok('...and every one of them names the lesson it needs',
     unlinked.length === 0,
     unlinked.map((p) => p.id).join(', ') + ' — an unlinked project cannot be placed or checked');
@@ -1193,8 +1195,8 @@ console.log('\n--- every pool: a project never precedes its lesson ---');
    * A COLLECTION COUNTS TWO WAYS, and the second is not a loophole:
    *
    *   GATED    `needsLesson` names the project's lesson -- the write-up waits
-   *            for the teaching. `asg::aerospace::Q2::2`, the bottle rocket's
-   *            second launch, due Dec 4 after Rocket Design.
+   *            for the teaching. `asg::technology::Q2::1`, the change-one-number
+   *            write-up, due after CAD II.
    *   UNGATED  the slot names the project and declares NO `needsLesson` -- a
    *            deliberate decision to collect what he OBSERVED and leave the
    *            theory to the later lesson. `asg::aerospace::Q1::4` states the

@@ -41,6 +41,10 @@
  *               true when work from a period that has not opened yet should not
  *               be shown on the learner's screens at all. Left out, later work
  *               is listed with the date it opens. See src/lib/openWork.js.
+ *   LESSONS_FIRST
+ *               true when a project should stay off the learner's screens until
+ *               the lesson or unit that teaches it is done. See
+ *               src/lib/lessonFirst.js.
  *
  * All are optional. A school that answers none gates nothing: every date
  * has started, no period is current, and no piece of work is ever locked. That
@@ -63,7 +67,7 @@
  */
 
 /** What the platform asks this slot for. */
-export const SCHOOL_YEAR_QUESTIONS = Object.freeze(['FIRST_DAY', 'PERIODS', 'OPENS_ON', 'HIDE_LATER_PERIODS']);
+export const SCHOOL_YEAR_QUESTIONS = Object.freeze(['FIRST_DAY', 'PERIODS', 'OPENS_ON', 'HIDE_LATER_PERIODS', 'LESSONS_FIRST']);
 
 const slot = (content) => (content && typeof content.schoolYear === 'object' && content.schoolYear) || {};
 const pad = (n) => String(n).padStart(2, '0');
@@ -181,6 +185,11 @@ export function heldDate(content, date = new Date()) {
 /** Should work from a period that has not opened stay off the learner's screens? */
 export function hidesLaterPeriods(content) {
   return slot(content).HIDE_LATER_PERIODS === true;
+}
+
+/** Does a project wait for the lesson that teaches it? */
+export function lessonsComeFirst(content) {
+  return slot(content).LESSONS_FIRST === true;
 }
 
 function idsPattern(periods) {

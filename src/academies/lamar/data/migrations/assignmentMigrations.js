@@ -218,8 +218,12 @@ export const ASSIGNMENT_CORRECTIONS = {
  * the cleanup deleted that rocket assignment and the seeder built it again
  * with no due date. The parent's Sept 28 export caught it: id 125,
  * `dueDate: null`, created five seconds before she pressed Export.
+ *
+ * It is back on the list from Dec 28, 2026, with the slot removed from
+ * placeholders.js in the same change: the parent dropped the second launch.
  */
 export const RETIRED_ASSIGNMENT_SLOTS = [
+  'asg::aerospace::Q2::2',
   'asg::socialStudies::Q2::3',
   'asg::aerospace::Q1::2',
   // Oct 5, 2026. The Hatchet reading, later swapped to Red-Tail Angels and

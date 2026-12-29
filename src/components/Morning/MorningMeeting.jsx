@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef } from 'react';
 import { itemTarget } from '../../lib/itemTarget.js';
 import { guardianWord } from '../../lib/schoolWords.js';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { todayDateStr, formatShortDate, parseDateStr, addDays, toDateStr } from '../../lib/scheduler.js';
 import { buildPlannerItems, splitPlannerItems } from '../../lib/plannerCalendar.js';
@@ -244,15 +245,16 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
     .filter((b) => b.instructional)
     .reduce((n, b) => n + b.minutes, 0);
 
+  const gate = useLessonGate();
   /** What is actually due today or already late. Same feed the planner uses. */
   const { dueToday, overdue } = useMemo(() => {
-    const items = openWorkOnly(withoutPausedPlanner(buildPlannerItems({ assignments, academicAssignments, writingEntries, gardenLog }), today));
+    const items = gate.list(openWorkOnly(withoutPausedPlanner(buildPlannerItems({ assignments, academicAssignments, writingEntries, gardenLog }), today)));
     const { due } = splitPlannerItems(items);
     return {
       dueToday: due.filter((i) => !i.done && i.dueDate === today),
       overdue: due.filter((i) => !i.done && !i.setAside && i.dueDate < today)
     };
-  }, [assignments, academicAssignments, writingEntries, gardenLog, today]);
+  }, [assignments, academicAssignments, writingEntries, gardenLog, today, gate]);
 
   /**
    * WHAT IS COMING, NOT JUST WHAT IS DUE.
@@ -281,7 +283,7 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
    * repeating it here would read as noise.
    */
   const { soon, later } = useMemo(() => {
-    const items = openWorkOnly(withoutPausedPlanner(buildPlannerItems({ assignments, academicAssignments, writingEntries, gardenLog }), today));
+    const items = gate.list(openWorkOnly(withoutPausedPlanner(buildPlannerItems({ assignments, academicAssignments, writingEntries, gardenLog }), today)));
     const { due } = splitPlannerItems(items);
     const weekEnd = toDateStr(addDays(parseDateStr(today), 7));
     // Last day of the month `today` falls in — day 0 of the next month.
@@ -294,7 +296,7 @@ export function MorningMeeting({ onExit, onOpenSchedule, onOpenPlanner, onOpenPr
         .filter((i) => i.dueDate > weekEnd && i.dueDate <= monthEnd)
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     };
-  }, [assignments, academicAssignments, writingEntries, gardenLog, today]);
+  }, [assignments, academicAssignments, writingEntries, gardenLog, today, gate]);
 
   /**
    * WHERE HE ACTUALLY STANDS.

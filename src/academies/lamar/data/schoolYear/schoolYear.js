@@ -75,3 +75,6 @@ export const OPENS_ON = { 'Q3 2026-2027': '2027-01-04' };
 
 /** Later quarters are not listed on his screens until they open. Hers show the whole year. */
 export const HIDE_LATER_PERIODS = true;
+
+/** A project waits for the lesson that teaches it (parent, Dec 28, 2026). See lib/lessonFirst.js. */
+export const LESSONS_FIRST = true;

@@ -5,6 +5,7 @@ import { suggestJournalRubric } from '../../lib/suggestedGrade.js';
 import { requirementsFor as slotRequirementsFor } from '../../content/slots/writing.js';
 import { useMemo, useState } from 'react';
 import { guardianWord, learnerWord, stateWord } from '../../lib/schoolWords.js';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { scheduledMinutesByDate } from '../../lib/scheduledMinutes.js';
 import { PercentGradeInput, LetterGradePicker } from './GradeControls.jsx';
@@ -429,6 +430,7 @@ export function MissionControlBoard({ onGoTo, onOpenAcademicCenter = null }) {
   const rewardRedemptions = useAppStore((s) => s.rewardRedemptions);
   const parentNotes = useAppStore((s) => s.parentNotes);
   const lessonProgress = useAppStore((s) => s.lessonProgress);
+  const gate = useLessonGate();
   const morningMeetings = useAppStore((s) => s.morningMeetings);
   const missionEvaluations = useAppStore((s) => s.missionEvaluations);
   /**
@@ -655,12 +657,13 @@ export function MissionControlBoard({ onGoTo, onOpenAcademicCenter = null }) {
      * A default of `[]` for "the evidence that this was finished" reads as
      * "nothing was finished" and never errors.
      */
-    const plannerItems = buildPlannerItems({
+    // A project waiting for its lesson is not late (lib/lessonFirst.js).
+    const plannerItems = gate.list(buildPlannerItems({
       assignments,
       academicAssignments,
       writingEntries,
       gardenLog
-    });
+    }));
     const { due, steps } = splitPlannerItems(plannerItems);
     const overdue = due.filter((i) => !i.done && !i.setAside && i.dueDate < today);
     const dueThisWeek = due.filter((i) => !i.done && i.dueDate >= today && i.dueDate <= weekAhead);

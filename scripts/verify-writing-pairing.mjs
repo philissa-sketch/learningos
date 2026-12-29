@@ -208,7 +208,7 @@ console.log('\n--- 4. the build reaches the screen he writes on ---');
   const engine = codeOnly(read('src/components/Writing/WritingPromptEngine.jsx'));
   ok('the engine asks for the pairing',
     /import \{ pairedBuildFor \} from '\.\.\/\.\.\/lib\/weeklyPlan\.js';/.test(engine)
-      && /const pairedBuild = pairedBuildFor\(prompt\.id\);/.test(engine));
+      && /const pairedBuild = pairedBuildFor\(prompt\.id, new Date\(\), gate\.ready\);/.test(engine));
   ok('...and the paired wording REPLACES the topicPool variation',
     /pairedBuild && prompt\.pairedInstructions[\s\S]{0,120}?prompt\.pairedInstructions\.replace\('\{build\}', pairedBuild\.title\)/.test(engine),
     'cycling a generic topic beside a real build is the fault being fixed');
@@ -226,7 +226,7 @@ console.log('\n--- 5. and his board says which build before he opens it ---');
 {
   const board = codeOnly(read('src/components/Dashboard/MissionControlDashboard.jsx'));
   ok('the Journal row asks for the pairing',
-    /const journalPairedBuild = nextJournalPrompt \? pairedBuildFor\(nextJournalPrompt\.id\) : null;/.test(board));
+    /const journalPairedBuild = nextJournalPrompt \? pairedBuildFor\(nextJournalPrompt\.id, new Date\(\), gate\.ready\) : null;/.test(board));
   ok('...and names the build in the row detail',
     /journalPairedBuild[\s\S]{0,200}?journalPairedBuild\.title/.test(board),
     '"Writing in the structured format scientists use" does not say WHICH experiment');
@@ -240,7 +240,7 @@ console.log('\n--- 5. and his board says which build before he opens it ---');
   const journal = codeOnly(read('src/components/Writing/WritingJournal.jsx'));
   ok('the Journal card asks for the pairing too',
     /BUILD_DOCUMENTATION_PROMPTS\.has\(item\.id\)/.test(journal)
-      && /pairedBuildFor\(item\.id, parseDateStr\(schedule\.show\.dueDate\)\)/.test(journal),
+      && /pairedBuildFor\(item\.id, parseDateStr\(schedule\.show\.dueDate\), gate\.ready\)/.test(journal),
     'asked for the occurrence the card is SHOWING, so the two lines cannot describe different weeks');
   ok('...and says so when the week holds no build',
     /No build scheduled that week/.test(journal),

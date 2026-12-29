@@ -72,7 +72,7 @@ console.log('\n--- 1. the slot is data in, answers out ---');
   const src = read('src/content/slots/schoolYear.js');
   ok('the slot file imports nothing', !/^\s*import\s/m.test(src));
   ok('it asks for exactly FIRST_DAY and PERIODS',
-    JSON.stringify([...SCHOOL_YEAR_QUESTIONS]) === JSON.stringify(['FIRST_DAY', 'PERIODS', 'OPENS_ON', 'HIDE_LATER_PERIODS']));
+    JSON.stringify([...SCHOOL_YEAR_QUESTIONS]) === JSON.stringify(['FIRST_DAY', 'PERIODS', 'OPENS_ON', 'HIDE_LATER_PERIODS', 'LESSONS_FIRST']));
   for (const [name, answer] of [['first school', LAMAR], ['second school', PETAL]]) {
     ok(`${name}: answers both questions through content.js`, !!answer && typeof answer.FIRST_DAY === 'string' && Array.isArray(answer.PERIODS));
     ok(`${name}: hands over no function`, !Object.values(answer || {}).some((v) => typeof v === 'function')

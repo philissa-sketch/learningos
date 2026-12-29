@@ -13,7 +13,8 @@ export const aerospaceProjects = [
     category: 'experiment',
     title: 'Bottle Rocket',
     theme: "Rocket Design — water-powered propulsion and Newton's Third Law",
-    relatedLessonId: 'ae7-rocket-design',
+    // Dec 29, 2026: Thrust teaches Newton's Third Law, which is all this asks for.
+    relatedLessonId: 'ae7-thrust',
     objectives: "Build and launch a water-powered bottle rocket to explore Newton's Third Law and rocket propulsion.",
     materials: [
       'An empty plastic soda bottle',
@@ -50,7 +51,8 @@ export const aerospaceProjects = [
     category: 'experiment',
     title: 'Parachute Drop Test',
     theme: 'Spacecraft & Reentry — slowing a falling object using drag',
-    relatedLessonId: 'ae7-reentry-heat-shields',
+    // Dec 29, 2026: air resistance is the Drag lesson, not Reentry in Summer.
+    relatedLessonId: 'ae7-drag',
     objectives: 'Design a parachute that slows a falling object as much as possible, exploring air resistance.',
     materials: [
       'Plastic bags or tissue paper',

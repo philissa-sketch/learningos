@@ -98,9 +98,10 @@ console.log('\n--- 2. the school supplies them, optionally ---');
    * assignment on the retired list is deleted and rebuilt on every app load.
    * verify-retired-slots-stay-retired.mjs now holds that invariant directly, so
    * this number may shrink again — but only alongside a slot genuinely coming
-   * back to life, never by accident.
+   * back to life, never by accident. (Dec 29, 2026: the parent dropped the
+   * second launch, so the id is retired again and its live slot is gone.)
    */
-  ok('the retired slots came across', (repairs.RETIRED_ASSIGNMENT_SLOTS || []).length === 11, // 11 since Dec 28, 2026: Body systems dropped
+  ok('the retired slots came across', (repairs.RETIRED_ASSIGNMENT_SLOTS || []).length === 12, // 12 since Dec 29, 2026: Body systems and the second rocket launch dropped
    
     `${(repairs.RETIRED_ASSIGNMENT_SLOTS || []).length}`);
   ok('the book swaps came across', Object.keys(repairs.BOOK_SWAPS || {}).length === 8);

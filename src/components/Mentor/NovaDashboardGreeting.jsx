@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { openWorkOnly } from '../../lib/openWork.js';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { buildCalendarItems, getUpcomingCalendarItems, getOverdueCalendarItems, addDays, toDateStr, weekdayLabel, formatShortDate } from '../../lib/scheduler.js';
 import { NovaMessage } from './NovaMessage.jsx';
@@ -60,10 +61,11 @@ export function NovaDashboardGreeting({ patternKind = 'core', isFlex = false, ne
    * A day label is only useful while it is recent; past about a week "from
    * Tuesday" stops meaning anything, so older items fall back to a date.
    */
+  const gate = useLessonGate();
   const overdue = useMemo(() => {
     const today = todayDateStr();
     const items = getOverdueCalendarItems(
-      openWorkOnly(buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations })),
+      gate.list(openWorkOnly(buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations }))),
       today
     );
     if (!items.length) return null;
@@ -72,13 +74,13 @@ export function NovaDashboardGreeting({ patternKind = 'core', isFlex = false, ne
     const oldestDay =
       daysAgo <= 6 ? weekdayLabel(parseDateStr(oldest.dueDate)) : formatShortDate(parseDateStr(oldest.dueDate));
     return { count: items.length, oldestLabel: oldest.title, oldestDay };
-  }, [assignments, academicAssignments]);
+  }, [assignments, academicAssignments, gate]);
 
   const weekAhead = useMemo(() => {
     const today = todayDateStr();
     const through = toDateStr(addDays(parseDateStr(today), 7));
     const items = getUpcomingCalendarItems(
-      openWorkOnly(buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations })),
+      gate.list(openWorkOnly(buildCalendarItems({ assignments, academicAssignments, fieldTrips, missionEvaluations }))),
       today,
       through
     ).filter((i) => !i.done);
@@ -86,7 +88,7 @@ export function NovaDashboardGreeting({ patternKind = 'core', isFlex = false, ne
     const next = items[0];
     const day = next.dueDate === today ? 'today' : weekdayLabel(parseDateStr(next.dueDate));
     return { count: items.length, nextLabel: next.title, nextDay: day };
-  }, [assignments, academicAssignments]);
+  }, [assignments, academicAssignments, gate]);
 
   const { greeting, today } = useMemo(() => {
     const today = todayDateStr();

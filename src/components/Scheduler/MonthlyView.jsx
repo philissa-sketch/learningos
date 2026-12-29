@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useLessonGate } from '../../lib/useLessonGate.js';
 import { useAppStore } from '../../store/useAppStore.js';
 import { toDateStr, todayDateStr, formatMonthLabel, getMonthGrid } from '../../lib/scheduler.js';
 import { buildPlannerItemsByDate, splitPlannerItems } from '../../lib/plannerCalendar.js';
@@ -14,6 +15,7 @@ const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
  * the Daily view for real detail.
  */
 export function MonthlyView({ date, onChangeDate, onSelectDay }) {
+  const gate = useLessonGate();
   const assignments = useAppStore((s) => s.assignments);
   const academicAssignments = useAppStore((s) => s.academicAssignments);
   // The evidence the writing and garden feeds decide `done` from. Omitting
@@ -25,8 +27,8 @@ export function MonthlyView({ date, onChangeDate, onSelectDay }) {
   // Memoized Map keyed by date — 42 O(1) cell lookups instead of 42 full
   // scans of every assignment ever created, per render. (Batch B.)
   const itemsByDate = useMemo(
-    () => buildPlannerItemsByDate({ assignments, academicAssignments, writingEntries, gardenLog }),
-    [assignments, academicAssignments, writingEntries, gardenLog]
+    () => buildPlannerItemsByDate({ assignments, academicAssignments, writingEntries, gardenLog }, gate),
+    [assignments, academicAssignments, writingEntries, gardenLog, gate]
   );
 
   const year = date.getFullYear();

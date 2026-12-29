@@ -9,11 +9,13 @@
 // field rendering (materials/procedure/safety/concepts).
 // ---------------------------------------------------------------------------
 
+// Dec 29, 2026: each one names the lesson (relatedLessonId) or online-course
+// unit (relatedUnit) that teaches it. The old s7-* lessons they named are gone.
 export const scienceExperiments = [
   {
     id: 'sci7-paper-airplane',
     subject: 'science',
-    relatedLessonId: 's7-aerodynamics',  // How Things Fly
+    relatedLessonId: 'ae7-lift',
     tier: 1,
     category: 'experiment',
     title: 'Paper Airplane Distance Test',
@@ -41,7 +43,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-balloon-rocket',
     subject: 'science',
-    relatedLessonId: 's7-forces-motion',  // Newton's Laws of Motion
+    relatedLessonId: 'ae7-thrust',
     tier: 1,
     category: 'experiment',
     title: 'Balloon Rocket Race',
@@ -69,7 +71,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-egg-drop',
     subject: 'science',
-    relatedLessonId: 's7-engineering-design',  // The Engineering Design Process
+    relatedUnit: 'Motion and Forces',
     tier: 1,
     category: 'experiment',
     title: 'Egg Drop Challenge',
@@ -107,7 +109,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-baking-soda-vinegar',
     subject: 'science',
-    relatedLessonId: 's7-chemistry',  // Atoms & Reactions
+    relatedUnit: 'Chemical Changes',
     tier: 1,
     category: 'experiment',
     title: 'Baking Soda & Vinegar Reaction',
@@ -134,7 +136,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-homemade-compass',
     subject: 'science',
-    relatedLessonId: 's7-magnetism',  // Magnets & Fields
+    relatedUnit: 'Non-Contact Interactions',
     tier: 1,
     category: 'experiment',
     title: 'Homemade Compass',
@@ -161,7 +163,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-solar-oven',
     subject: 'science',
-    relatedLessonId: 's7-energy-2',  // Renewable vs. Nonrenewable
+    relatedUnit: 'Thermal Energy and Heat',
     tier: 1,
     category: 'experiment',
     title: 'Solar Oven',
@@ -200,7 +202,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-marble-roller-coaster',
     subject: 'science',
-    relatedLessonId: 's7-energy',  // Forms & Transformations of Energy
+    relatedUnit: 'Energy',
     tier: 1,
     category: 'experiment',
     title: 'Marble Roller Coaster',
@@ -237,7 +239,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-bridge-building',
     subject: 'science',
-    relatedLessonId: 's7-materials-science',  // Properties of Materials
+    relatedUnit: 'Motion and Forces',
     tier: 1,
     category: 'experiment',
     title: 'Bridge Building Challenge',
@@ -271,7 +273,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-catapult',
     subject: 'science',
-    relatedLessonId: 's7-forces-motion',  // Newton's Laws of Motion — stored energy and projectiles
+    relatedUnit: 'Energy',
     tier: 1,
     category: 'experiment',
     title: 'Catapult',
@@ -307,7 +309,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-mars-rover-model',
     subject: 'science',
-    relatedLessonId: 's7-planetary-science',  // Comparing Planets
+    relatedLessonId: 'ae7-mars-missions',
     tier: 1,
     category: 'experiment',
     title: 'Mars Rover Model',
@@ -341,7 +343,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-satellite-model',
     subject: 'science',
-    relatedLessonId: 's7-space-science',  // Spacecraft & Satellites
+    relatedLessonId: 'ae7-spacecraft',
     tier: 1,
     category: 'experiment',
     title: 'Satellite Model',
@@ -374,7 +376,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-drone-concepts',
     subject: 'science',
-    relatedLessonId: 's7-aerodynamics-2',  // Airfoils & Angle of Attack
+    relatedLessonId: 'ae7-drones',
     tier: 1,
     category: 'experiment',
     title: 'Drone Concepts Model',
@@ -408,7 +410,7 @@ export const scienceExperiments = [
   {
     id: 'sci7-rubber-band-airplane',
     subject: 'science',
-    relatedLessonId: 's7-energy',  // Forms & Transformations of Energy — stored elastic energy
+    relatedLessonId: 'ae7-thrust',
     tier: 1,
     category: 'experiment',
     title: 'Rubber Band Airplane',
