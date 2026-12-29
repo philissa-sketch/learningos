@@ -2010,6 +2010,76 @@ export function migrateSavedSchedule(saved) {
     }
   }
 
+  /**
+   * ---- THE QUARTER 3 TIMETABLE (Dec 28, 2026; starts Jan 4, 2027). ----
+   *
+   * The parent, looking at sixteen rows on his Today list: "This is too much
+   * work for him." "He is starting a new quarter. I don't want him to be
+   * overwhelmed. I want him to learn." Her one-page schedule (project files
+   * mission-control/schedules) is this layout: 8:30 to 2:00, eight subjects a
+   * day. Math (45 min) and Grammar run daily, as the parent asked;
+   * Aerospace and Technology take turns in one slot, and so do Science and
+   * Social Studies; a 1:30 catch-up slot Mon-Thu takes one back item at a
+   * time; spelling and vocabulary run Mon and Fri; the daily writing drill is
+   * dropped. A block's `days` hides it, and every row in it, on other days.
+   *
+   * Same rule as every step above: it re-cuts only a timetable still exactly
+   * as the Dec 20 step left it, so a day she has laid out herself is hers.
+   * It waits for Jan 4 so the late-work week in front of it is not re-cut.
+   */
+  {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const AFTER_DEC_20 = {
+      'block-1': ['08:30', '08:45'], 'block-1r': ['08:45', '09:00'], 'block-2': ['09:00', '09:30'],
+      'block-3': ['09:30', '09:45'], 'block-5c': ['09:45', '10:15'], 'block-9': ['10:15', '10:45'],
+      'block-5b': ['10:45', '11:00'], 'block-6': ['11:00', '12:00'], 'block-7': ['12:00', '12:30'],
+      'block-7a': ['12:30', '12:45'], 'block-7d': ['12:45', '13:00'], 'block-7b': ['13:00', '13:15'],
+      'block-7c': ['13:15', '13:30'], 'block-8': ['13:30', '14:00'], 'block-5': ['14:00', '14:30'],
+      'block-9b': ['14:30', '15:00']
+    };
+    const Q3 = {
+      'block-1': { at: ['08:30', '08:45'] },
+      'block-2': { at: ['08:45', '09:30'] },
+      'block-7': { at: ['09:30', '10:00'], label: 'Grammar — 10-minute drill, then the grammar unit' },
+      'block-3': { at: ['10:15', '10:45'] },
+      'block-9': { at: ['10:45', '11:15'], days: [1, 3, 5] },
+      'block-9b': { at: ['10:45', '11:15'], days: [2, 4] },
+      'block-6': { at: ['11:15', '12:00'] },
+      'block-7b': { at: ['12:00', '12:15'], days: [1, 5], label: 'Spelling (Mon: read the list · Fri: test)' },
+      'block-7c': { at: ['12:15', '12:30'], days: [1, 5], label: 'Vocabulary (Mon: read the list · Fri: test)' },
+      'block-7d': { at: ['12:00', '12:30'], days: [2, 3, 4] },
+      'block-5': { at: ['12:30', '13:00'], days: [1, 3, 5] },
+      'block-5c': { at: ['12:30', '13:00'], days: [2, 4] },
+      'block-8': { at: ['13:00', '13:30'] },
+      'block-1r': { at: ['13:30', '14:00'], days: [5], label: 'Review — questions back from earlier lessons' },
+      'block-5b': { at: ['14:00', '14:15'], days: [2, 4, 5] },
+      'block-7a': { at: ['12:30', '12:45'], days: [] }
+    };
+    const ADDED = [
+      { id: 'block-brk', startTime: '10:00', endTime: '10:15', label: 'Break — move, snack, water', colorKey: 'break' },
+      { id: 'block-cu', startTime: '13:30', endTime: '14:00', label: 'Catch-up — one back item', colorKey: 'neutral', days: [1, 2, 3, 4] }
+    ];
+    const ready = today >= '2027-01-04' && !blocks.some((b) => b && b.id === 'block-cu') &&
+      Object.entries(AFTER_DEC_20).every(([id, [start, end]]) => {
+        const b = blocks.find((x) => x && x.id === id);
+        return b && b.startTime === start && b.endTime === end;
+      });
+    if (ready) {
+      const next = blocks.map((b) => {
+        const spec = b && Q3[b.id];
+        if (!spec) return b;
+        const out = { ...b, startTime: spec.at[0], endTime: spec.at[1] };
+        if (spec.label) out.label = spec.label;
+        if (spec.days) out.days = spec.days;
+        return out;
+      });
+      next.push(...ADDED.map((b) => ({ ...b })));
+      blocks = next;
+      changed = true;
+    }
+  }
+
   // ---- A paused block comes back on its date (see the step above). ----
   {
     // Local date written out here (not todayDateStr) so the checks that lift
@@ -6898,13 +6968,13 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
   },
 
   /** Today's Mon-Fri word-study task for a skill (see lib/weeklyWords.js). */
-  getTodaysWordTask(skill) {
+  getTodaysWordTask(skill, activeDays = null) {
     const { weeklyWords } = get();
     // The skill decides WHICH activity each weekday holds -- spelling runs
     // read / choose / word search / missing letters / spelling test, and
     // vocabulary runs read / meaning / fill the blank / recall / test. Before
     // Aug 9 2026 both ran the same multiple-choice round four days running.
-    return getTodaysWordTaskFor(weeklyWords[skill], new Date(), skill);
+    return getTodaysWordTaskFor(weeklyWords[skill], new Date(), skill, activeDays);
   },
 
   /** This week's actual word objects (not just IDs) for a given skill. */

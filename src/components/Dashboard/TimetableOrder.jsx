@@ -51,7 +51,18 @@ import { toMinutes } from '../../lib/classBell.js';
  * follow that schedule but that isn't there". Work he has been given always
  * appears; what changes is that it no longer pretends to be a 9am job.
  */
-export function TimetableOrder({ blocks = [], children }) {
+/*
+ * ---- EXCEPT A BLOCK THAT DOES NOT RUN TODAY. (Dec 28, 2026.) ----
+ *
+ * The Quarter 3 timetable gives blocks `days`: Aerospace on Mon/Wed/Fri and
+ * Technology on Tue/Thu in the same slot, spelling on Mon and Fri, and so on.
+ * The parent asked for that to stop the list from overwhelming him ("This is
+ * too much work for him"), so a row whose block has `days` that leave out
+ * today is not today's work and is left off. Pass `weekday` (0-6) to turn this
+ * on. A row with no block, or a block with no `days`, is never dropped: the
+ * tail rule above still holds for everything else.
+ */
+export function TimetableOrder({ blocks = [], children, weekday = null }) {
   /**
    * Start time per block id, in minutes since midnight. Built from HER
    * timetable, never from a list written down in here.
@@ -68,7 +79,13 @@ export function TimetableOrder({ blocks = [], children }) {
    * `false`, which is most of what this list is made of — every row in it is
    * behind a conditional. It also preserves the keys already on those rows.
    */
-  const rows = flattenFragments(Children.toArray(children).filter(isValidElement));
+  const offToday = new Set(
+    Number.isInteger(weekday)
+      ? blocks.filter((b) => b?.id && Array.isArray(b.days) && !b.days.includes(weekday)).map((b) => b.id)
+      : []
+  );
+  const rows = flattenFragments(Children.toArray(children).filter(isValidElement))
+    .filter((node) => !offToday.has(node.props?.blockId));
 
   /**
    * INDEX IS THE TIEBREAK, AND IT IS LOAD-BEARING.
