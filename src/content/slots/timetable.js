@@ -50,7 +50,8 @@ export const TIMETABLE_QUESTIONS = Object.freeze([
   'HOLIDAY_NOTE',
   'OUTSIDE_TERM_LABEL',
   'SUBJECTS_BY_TERM',
-  'MAKEUP_WEEKS'
+  'MAKEUP_WEEKS',
+  'CATCH_UP_PLAN'
 ]);
 
 const slot = (content) => (content && typeof content.timetable === 'object' && content.timetable) || {};
@@ -202,4 +203,17 @@ export function holidaysInSpan(content, startDateStr, endDateStr) {
     const dow = new Date(`${h.date}T00:00:00`).getDay();
     return dow >= 1 && dow <= 5;
   });
+}
+
+/**
+ * The school's catch-up plan once it has started, or null. (Dec 28, 2026.)
+ * Shape: { startsOn, carryFrom: [batch labels], inOwnBlock: [{ subject,
+ * strand? }], slot: [{ subject, strand?, label }], then: { lessonSubject } }.
+ * Read by lib/catchUp.js; a school without one gets null and no catch-up row.
+ */
+export function catchUpPlanFor(content, date) {
+  const plan = slot(content).CATCH_UP_PLAN;
+  const key = dateKey(date);
+  if (!plan || typeof plan !== 'object' || !key) return null;
+  return key >= String(plan.startsOn || '') ? plan : null;
 }

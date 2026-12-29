@@ -146,7 +146,7 @@ export function getDayKeyForDate(date = new Date()) {
  * `skill` decides WHICH activity each day holds — the two skills no longer
  * run the same five steps.
  */
-export function getTodaysWordTask(state, date = new Date(), skill = 'spelling') {
+export function getTodaysWordTask(state, date = new Date(), skill = 'spelling', activeDays = null) {
   const todayKey = getDayKeyForDate(date);
   if (!todayKey) return { type: 'weekend' };
 
@@ -154,7 +154,11 @@ export function getTodaysWordTask(state, date = new Date(), skill = 'spelling') 
   const todayIndex = DAY_TASK_ORDER.indexOf(todayKey);
 
   // Fri's completion is the real quiz flag, not completedDayTasks.
-  const isDayDone = (key) => (key === 'fri' ? !!state?.quizTakenThisWeek : completed.has(key));
+  // A weekday the timetable does not run this skill on (activeDays, e.g.
+  // ['mon', 'fri'] from Jan 4, 2027) is not owed: Friday goes straight to the
+  // test instead of first asking for three practice days that never had a slot.
+  const skipped = (key) => Array.isArray(activeDays) && !activeDays.includes(key) && key !== todayKey;
+  const isDayDone = (key) => skipped(key) || (key === 'fri' ? !!state?.quizTakenThisWeek : completed.has(key));
 
   for (let i = 0; i <= todayIndex; i++) {
     const key = DAY_TASK_ORDER[i];

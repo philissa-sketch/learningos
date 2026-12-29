@@ -1,4 +1,4 @@
-import { Children, isValidElement } from 'react';
+import { Children, Fragment, cloneElement, isValidElement } from 'react';
 import { toMinutes } from '../../lib/classBell.js';
 
 /**
@@ -51,7 +51,18 @@ import { toMinutes } from '../../lib/classBell.js';
  * follow that schedule but that isn't there". Work he has been given always
  * appears; what changes is that it no longer pretends to be a 9am job.
  */
-export function TimetableOrder({ blocks = [], children }) {
+/*
+ * ---- EXCEPT A BLOCK THAT DOES NOT RUN TODAY. (Dec 28, 2026.) ----
+ *
+ * The Quarter 3 timetable gives blocks `days`: Aerospace on Mon/Wed/Fri and
+ * Technology on Tue/Thu in the same slot, spelling on Mon and Fri, and so on.
+ * The parent asked for that to stop the list from overwhelming him ("This is
+ * too much work for him"), so a row whose block has `days` that leave out
+ * today is not today's work and is left off. Pass `weekday` (0-6) to turn this
+ * on. A row with no block, or a block with no `days`, is never dropped: the
+ * tail rule above still holds for everything else.
+ */
+export function TimetableOrder({ blocks = [], children, weekday = null }) {
   /**
    * Start time per block id, in minutes since midnight. Built from HER
    * timetable, never from a list written down in here.
@@ -68,7 +79,13 @@ export function TimetableOrder({ blocks = [], children }) {
    * `false`, which is most of what this list is made of — every row in it is
    * behind a conditional. It also preserves the keys already on those rows.
    */
-  const rows = Children.toArray(children).filter(isValidElement);
+  const offToday = new Set(
+    Number.isInteger(weekday)
+      ? blocks.filter((b) => b?.id && Array.isArray(b.days) && !b.days.includes(weekday)).map((b) => b.id)
+      : []
+  );
+  const rows = flattenFragments(Children.toArray(children).filter(isValidElement))
+    .filter((node) => !offToday.has(node.props?.blockId));
 
   /**
    * INDEX IS THE TIEBREAK, AND IT IS LOAD-BEARING.
@@ -96,4 +113,29 @@ export function TimetableOrder({ blocks = [], children }) {
   });
 
   return decorated.map((row) => row.node);
+}
+
+/**
+ * FRAGMENTS ARE OPENED, NOT SORTED AS ONE ROW. (Dec 28, 2026.)
+ *
+ * The lesson rows come wrapped in a Fragment (a "Review first" row can sit in
+ * front of its lesson). A Fragment has no blockId, so the whole group sorted
+ * as unscheduled and landed at the bottom: the parent's screenshot showed the
+ * 10:15 and 2:30 lessons below the 3:00 row. Each row inside now sorts on its
+ * own block, keeping its order within the group as the tiebreak. Keys are
+ * prefixed with the group's key so two groups never collide.
+ */
+function flattenFragments(nodes) {
+  const out = [];
+  for (const node of nodes) {
+    if (node.type === Fragment) {
+      const inner = Children.toArray(node.props.children).filter(isValidElement);
+      for (const child of flattenFragments(inner)) {
+        out.push(cloneElement(child, { key: `${node.key ?? ''}/${child.key ?? ''}` }));
+      }
+    } else {
+      out.push(node);
+    }
+  }
+  return out;
 }

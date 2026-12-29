@@ -66,6 +66,7 @@ export function TodayRow({
   title,
   detail,
   kind,           // 'mission' | 'khan' | 'done' | 'rest'
+  badge = 'Khan', // the small label on a tick-box row; typing is EdClub, not Khan
   dailyDone,      // khan rows only — checked off for today?
   onToggleDaily,
   /**
@@ -252,7 +253,7 @@ export function TodayRow({
       </span>
 
       {kind === 'khan' && (
-        <span className="hidden flex-none text-[10px] uppercase tracking-widest text-ink-600 sm:inline">Khan</span>
+        <span className="hidden flex-none text-[10px] uppercase tracking-widest text-ink-600 sm:inline">{badge}</span>
       )}
 
       {onAction && (

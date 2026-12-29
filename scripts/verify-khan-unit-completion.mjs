@@ -296,7 +296,10 @@ console.log('\n--- 3. a score is what finishes a unit, and it pays once ---');
   const dash = read('src/components/Dashboard/MissionControlDashboard.jsx');
   ok('"next" is still the lowest-sequence unfinished unit',
     /const open = rows\.filter\(\(r\) => !r\.completed\)/.test(dash) &&
-    /sequenceInQuarter \|\| 0\) - \(b\.sequenceInQuarter \|\| 0\)\)\[0\]/.test(dash),
+    // Dec 28, 2026: khanOrder puts last quarter's carried units first, then
+    // the same lowest-sequence rule.
+    (/sequenceInQuarter \|\| 0\) - \(b\.sequenceInQuarter \|\| 0\)\)\[0\]/.test(dash) ||
+      (/\.sort\(khanOrder\)\[0\]/.test(dash) && /const khanOrder = [\s\S]{0,200}\(a\.sequenceInQuarter \|\| 0\) - \(b\.sequenceInQuarter \|\| 0\)/.test(dash))),
     'so scoring unit 2 opens unit 3 - the original request, just triggered by evidence');
   ok('the home screen explains why there is no finish control here',
     /THERE IS NO "FINISH THIS UNIT" CONTROL HERE/.test(dash),

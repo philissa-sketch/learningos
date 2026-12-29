@@ -70,8 +70,15 @@ if (academyUnderTest === 'lamar') {
   const at = (s, id) => s.find((b) => b.id === id);
   const span = (b) => b && `${b.startTime}-${b.endTime}`;
 
+  const RealDate = Date;
+  const withToday = (iso, fn) => {
+    globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [iso + 'T12:00:00'])); } static now() { return new RealDate(iso + 'T12:00:00').getTime(); } };
+    try { return fn(); } finally { globalThis.Date = RealDate; }
+  };
+  // Dec 28, 2026: from Jan 4, 2027 the Quarter 3 step re-cuts this layout
+  // (verify-q3-timetable), so the Dec 20 layout is checked on a December day.
   const shipped = defaultSchedule.map((b) => ({ ...b }));
-  const out = migrateSavedSchedule(shipped);
+  const out = withToday('2026-12-29', () => migrateSavedSchedule(shipped));
   ok(span(at(out, 'block-1')) === '08:30-08:45', 'Morning Meeting is 15 minutes');
   ok(span(at(out, 'block-1r')) === '08:45-09:00', 'Review has its own slot, 08:45-09:00');
   ok(out.findIndex((b) => b.id === 'block-1r') === out.findIndex((b) => b.id === 'block-1') + 1, '...right after Morning Meeting');
@@ -82,19 +89,14 @@ if (academyUnderTest === 'lamar') {
   ok(span(at(out, 'block-11')) === '15:15-15:45', 'Friday gardening is 30 minutes for the winter');
   const gb = at(out, 'block-11b');
   ok(gb.days.length === 0 && gb.pause?.until === '2027-03-01' && JSON.stringify(gb.pause.days) === '[1,2,3,4]', 'the Mon-Thu garden check is paused until Mar 1');
-  ok(migrateSavedSchedule(out) === out, 'running it again changes nothing');
+  ok(withToday('2026-12-29', () => migrateSavedSchedule(out)) === out, 'running it again changes nothing');
 
   // A day she laid out herself is never re-cut.
   const custom = shipped.map((b) => (b.id === 'block-2' ? { ...b, startTime: '09:05' } : { ...b }));
-  const cOut = migrateSavedSchedule(custom);
+  const cOut = withToday('2026-12-29', () => migrateSavedSchedule(custom));
   ok(!cOut.some((b) => b.id === 'block-1r') && span(at(cOut, 'block-1')) === '08:30-09:00', 'a timetable she changed is left alone');
 
   // Paused blocks come back on their dates.
-  const RealDate = Date;
-  const withToday = (iso, fn) => {
-    globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [iso + 'T12:00:00'])); } static now() { return new RealDate(iso + 'T12:00:00').getTime(); } };
-    try { return fn(); } finally { globalThis.Date = RealDate; }
-  };
   const mar = withToday('2027-03-01', () => migrateSavedSchedule(out));
   ok(JSON.stringify(at(mar, 'block-11b').days) === '[1,2,3,4]' && !at(mar, 'block-11b').pause, 'Mar 1: the weekday garden check is back');
   ok(at(mar, 'block-9c').pause, '...and Robotics is still paused');

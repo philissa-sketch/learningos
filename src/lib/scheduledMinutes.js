@@ -130,6 +130,8 @@ export const BLOCK_FOR_SUBJECT = {
    * was structurally unable to count. See db.js v33.
    */
   morningMeeting: 'block-1',
+  // The Quarter 3 catch-up slot (Dec 28, 2026): one back item at a time.
+  catchUp: 'block-cu',
   // Review got its own 15 minutes at 08:45 on Dec 20, 2026 (cleanup audit):
   // booked when a review drill was finished that day.
   review: 'block-1r',
@@ -335,7 +337,7 @@ export function blockForLesson(lessonId) {
 }
 
 /** Blocks that are on the timetable but are not instruction. */
-export const NON_INSTRUCTIONAL_BLOCKS = new Set(['block-6']);
+export const NON_INSTRUCTIONAL_BLOCKS = new Set(['block-6', 'block-brk']);
 
 function blocksFor(scheduleBlocks) {
   return Array.isArray(scheduleBlocks) && scheduleBlocks.length ? scheduleBlocks : defaultSchedule;

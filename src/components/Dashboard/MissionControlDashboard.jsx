@@ -35,7 +35,8 @@ import {
 } from '../../lib/rotatingBlock.js';
 import { useToday } from '../../lib/useToday.js';
 import { academyContent } from '../../content/academyContent.js';
-import { dayPattern as slotDayPattern, subjectsForDay as slotSubjectsForDay, makeupWeekFor } from '../../content/slots/timetable.js';
+import { dayPattern as slotDayPattern, subjectsForDay as slotSubjectsForDay, makeupWeekFor, catchUpPlanFor } from '../../content/slots/timetable.js';
+import { ownBlockCarryOver, catchUpItem } from '../../lib/catchUp.js';
 import { getThisWeeksScheduledIds as slotGetThisWeeksScheduledIds } from '../../content/slots/writing.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 import { optionalContent } from '../../content/slots/optional.js';
@@ -192,6 +193,8 @@ export function MissionControlDashboard({
    * (Red-Tail Angels moved to Q3 the same day) drops off by itself.
    */
   const makeupWeek = makeupWeekFor(academyContent(), new Date());
+  // From the school's catch-up start date (Jan 4, 2027): see lib/catchUp.js.
+  const catchUpPlan = catchUpPlanFor(academyContent(), new Date());
   const makeupToday = todayDateStr();
   const overdueAssignments = makeupWeek
     ? gate.list(academicAssignments || [])
@@ -453,6 +456,28 @@ export function MissionControlDashboard({
     if (!khanBySubject.has(a.subject)) khanBySubject.set(a.subject, []);
     khanBySubject.get(a.subject).push(a);
   }
+  /**
+   * BACK UNITS STAY IN THEIR OWN ROW, FIRST. (Dec 28, 2026.) Without this, the
+   * quarter change dropped every unfinished Quarter 2 unit off his day. The
+   * school's plan keeps math and grammar's back units in their own daily row,
+   * ahead of the new quarter's; the rest go to the catch-up slot below.
+   */
+  const carriedKhan = ownBlockCarryOver(khanAcademyAssignments, catchUpPlan, khanReadingStrand);
+  const carriedIds = new Set(carriedKhan.map((a) => a.id));
+  for (const a of carriedKhan) {
+    if (!khanBySubject.has(a.subject)) khanBySubject.set(a.subject, []);
+    khanBySubject.get(a.subject).push(a);
+  }
+  const khanOrder = (a, b) =>
+    (carriedIds.has(b.id) ? 1 : 0) - (carriedIds.has(a.id) ? 1 : 0) ||
+    (a.sequenceInQuarter || 0) - (b.sequenceInQuarter || 0);
+  const khanLeftNote = (open) => {
+    const back = open.filter((r) => carriedIds.has(r.id)).length;
+    const now = open.length - back;
+    if (!back) return now + ' unit' + (now === 1 ? '' : 's') + ' left this quarter';
+    return back + ' unit' + (back === 1 ? '' : 's') + ' left from last quarter, then this quarter';
+  };
+  const catchUp = catchUpItem(khanAcademyAssignments, catchUpPlan, khanReadingStrand);
 
   const practiceSubjects = allSubjects.filter(
     (subject) => getTemplatesUpToTier(subject, currentRank.tier).length > 0
@@ -1248,7 +1273,39 @@ export function MissionControlDashboard({
           Today
         </p>
         <div className="overflow-hidden rounded-xl border border-space-700 bg-space-800">
-          <TimetableOrder blocks={scheduleBlocks}>
+          <TimetableOrder blocks={scheduleBlocks} weekday={todayWeekday}>
+          {/* THE CATCH-UP SLOT (Dec 28, 2026; from Jan 4, 2027). One back item
+              at a time, in the order of the school's plan (lib/catchUp.js).
+              It shows only on the days block-cu runs (Mon-Thu). */}
+          {catchUp?.row && (
+            <TodayRow
+              subject={catchUp.row.subject}
+              label="Catch-up"
+              blockId={BLOCK_FOR_SUBJECT.catchUp}
+              when={whenFor(BLOCK_FOR_SUBJECT.catchUp)}
+              title={catchUp.row.skillTitle}
+              detail={`Back work from last quarter · ${catchUp.entry.label || ''} · ${catchUp.left} unit${catchUp.left === 1 ? '' : 's'} left on the catch-up list`}
+              kind="mission"
+              onAction={() => window.open(catchUp.row.khanAcademyUrl, '_blank', 'noopener')}
+              actionLabel="Open"
+            />
+          )}
+          {catchUp?.lessonSubject && !blockRunsToday(BLOCK_FOR_SUBJECT[catchUp.lessonSubject]) && getTodaysMission(catchUp.lessonSubject) && (() => {
+            const extra = getTodaysMission(catchUp.lessonSubject);
+            return (
+              <TodayRow
+                subject={catchUp.lessonSubject}
+                label="Catch-up"
+                blockId={BLOCK_FOR_SUBJECT.catchUp}
+                when={whenFor(BLOCK_FOR_SUBJECT.catchUp)}
+                title={extra.title}
+                detail={`Extra ${catchUp.label || ''} lesson to catch up · ${extra.theme || ''}`}
+                kind="mission"
+                onAction={() => onStartLesson(extra)}
+                actionLabel="Start"
+              />
+            );
+          })()}
           <TodayRow
             subject="pe"
             blockId={BLOCK_FOR_SUBJECT.pe}
@@ -1282,9 +1339,10 @@ export function MissionControlDashboard({
                 ? typingStreak > 1
                   ? `${typingStreak} days in a row`
                   : 'Ticked off for today'
-                : '11:15, right before lunch — sign in to EdClub, then tick this'
+                : 'Sign in to EdClub, then tick this'
             }
             kind="khan"
+            badge="EdClub"
             dailyDone={typingDoneToday}
             onToggleDaily={() => markKhanDailySubject('typing', !typingDoneToday)}
             onAction={onOpenTyping}
@@ -1455,14 +1513,14 @@ export function MissionControlDashboard({
               if (subject === 'reading') {
                 for (const strand of ['reading', 'language-arts']) {
                   const strandOpen = open.filter((r) => khanReadingStrand(r) === strand);
-                  const next = [...strandOpen].sort((a, b) => (a.sequenceInQuarter || 0) - (b.sequenceInQuarter || 0))[0];
+                  const next = [...strandOpen].sort(khanOrder)[0];
                   if (!next) continue;
                   const english = englishRow(strand);
                   entries.push({ key: 'khan-reading-' + strand, subject, next, open: strandOpen, blockId: english.blockId, label: english.label });
                 }
                 continue;
               }
-              const next = [...open].sort((a, b) => (a.sequenceInQuarter || 0) - (b.sequenceInQuarter || 0))[0];
+              const next = [...open].sort(khanOrder)[0];
               if (!next) continue;
               const blockId = blockForSubjectToday(subject);
               entries.push({ key: 'khan-' + subject, subject, next, open, blockId, label: undefined });
@@ -1478,7 +1536,7 @@ export function MissionControlDashboard({
                 title={next.skillTitle}
                 detail={
                   (KHAN_ROW_TIPS[subject] ? KHAN_ROW_TIPS[subject] + ' · ' : '') +
-                  open.length + ' unit' + (open.length === 1 ? '' : 's') + ' left this quarter'
+                  khanLeftNote(open)
                 }
                 kind="khan"
                 dailyDone={dailyDone[subject] === true}
@@ -1807,7 +1865,11 @@ export function MissionControlDashboard({
               the Friday quiz. The Mon-Fri rhythm lives in lib/weeklyWords.js
               and is unchanged — this just surfaces it again. */}
           {['spelling', 'vocabulary'].map((skill) => {
-            const task = getTodaysWordTask(skill);
+            // The weekdays this skill's block runs (Mon and Fri from Jan 4,
+            // 2027); null when the block runs every day.
+            const wordBlock = (scheduleBlocks || []).find((b) => b && b.id === BLOCK_FOR_SUBJECT[skill]);
+            const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+            const task = getTodaysWordTask(skill, Array.isArray(wordBlock?.days) ? wordBlock.days.map((n) => DAY_KEYS[n]) : null);
             const name = skill === 'spelling' ? 'Spelling' : 'Vocabulary';
             /**
              * WEEKENDS SAY SO RATHER THAN VANISHING. (Aug 9, 2026.)
