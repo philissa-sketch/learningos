@@ -154,7 +154,17 @@ export const APRON_ITEMS = [
   { id: 'av-belt', slot: 'bag', name: 'Tool Belt', icon: '🧰', cost: 95, desc: 'Snips, twine and a pencil, always in the same three pockets.' },
   { id: 'av-apron-canvas', slot: 'body', name: 'Canvas Work Apron', icon: '🦺', cost: 110, desc: 'Heavy duck cotton. Will outlast the greenhouse.' },
   { id: 'av-stethoscope', slot: 'neck', name: 'Stethoscope', icon: '🩻', cost: 175, desc: 'The other half of the plan, worn round the neck.' },
-  { id: 'av-cloak', slot: 'body', name: 'Herbalist\'s Cloak', icon: '🧥', cost: 300, desc: 'Deep green, deep hood, deeper pockets. For the long walk out to the field.' }
+  { id: 'av-cloak', slot: 'body', name: 'Herbalist\'s Cloak', icon: '🧥', cost: 300, desc: 'Deep green, deep hood, deeper pockets. For the long walk out to the field.' },
+  // Dec 28 2026 (owner: "clothing hair styles etc for the avatar").
+  { id: 'av-afro', slot: 'hair', name: 'Big Afro', icon: '🌑', cost: 60, desc: 'Round, soft and as big as she likes.' },
+  { id: 'av-bantu', slot: 'hair', name: 'Bantu Knots', icon: '🌀', cost: 65, desc: 'Five neat knots all over her head.' },
+  { id: 'av-bun', slot: 'hair', name: 'High Bun', icon: '🧁', cost: 50, desc: 'Up and out of the way, with a blue band.' },
+  { id: 'av-beads', slot: 'hair', name: 'Braids with Beads', icon: '📿', cost: 80, desc: 'They click when she walks.' },
+  { id: 'av-locs', slot: 'hair', name: 'Locs with Gold Cuffs', icon: '✨', cost: 120, desc: 'Long locs with little gold cuffs.' },
+  { id: 'av-overalls', slot: 'body', name: 'Denim Overalls', icon: '👖', cost: 70, desc: 'Big front pocket for seed packets.' },
+  { id: 'av-sundress', slot: 'body', name: 'Sunny Dress', icon: '🌻', cost: 75, desc: 'Yellow with white dots. For summer days.' },
+  { id: 'av-hoodie', slot: 'body', name: 'Pink Hoodie', icon: '🩷', cost: 85, desc: 'Warm and comfy for cold mornings.' },
+  { id: 'av-print-dress', slot: 'body', name: 'Bold Print Dress', icon: '🧡', cost: 140, desc: 'Bright orange, gold and green pattern.' }
 ];
 
 /** Tools and jars for the apothecary shelf — the collector's row. */
@@ -216,11 +226,24 @@ export const BACKGROUND_ITEMS = [
   }
 ];
 
+/**
+ * PLACES — Dec 28 2026 (owner: "new places", "walk around"). Each one is a
+ * whole scene she can go to from the greenhouse and walk around in.
+ * Drawn in components/Rewards/PlaceScene.jsx.
+ */
+export const PLACE_ITEMS = [
+  { id: 'pl-herb-garden', name: 'The Herb Garden', icon: '🌿', cost: 180, desc: 'Rows of mint, basil and lavender just outside the door.' },
+  { id: 'pl-pond', name: 'The Frog Pond', icon: '🐸', cost: 220, desc: 'Lily pads, cattails and one very loud frog.' },
+  { id: 'pl-forest', name: 'The Forest Path', icon: '🌲', cost: 280, desc: 'Tall trees, mushrooms and a path for foraging.' },
+  { id: 'pl-shop', name: 'Your Apothecary Shop', icon: '🏪', cost: 400, desc: 'Your own little shop with a counter and a sign with your name.' }
+];
+
 export const PETAL_CATEGORIES = [
   { id: 'greenhouse', label: 'The Greenhouse', blurb: 'Make the place yours.', items: GREENHOUSE_ITEMS },
   { id: 'apron', label: 'Apron & Kit', blurb: 'What you wear to work.', items: APRON_ITEMS },
   { id: 'shelf', label: 'Apothecary Shelf', blurb: 'Tools and jars worth collecting.', items: SHELF_ITEMS },
-  { id: 'background', label: 'Room Looks', blurb: 'Change the light in the whole greenhouse.', items: BACKGROUND_ITEMS }
+  { id: 'background', label: 'Room Looks', blurb: 'Change the light in the whole greenhouse.', items: BACKGROUND_ITEMS },
+  { id: 'places', label: 'New Places', blurb: 'Places you can walk to.', items: PLACE_ITEMS }
 ];
 
 export const ALL_PETAL_ITEMS = PETAL_CATEGORIES.flatMap((c) => c.items);
