@@ -337,9 +337,11 @@ export const useAppStore = create((set, get) => ({
         }
       }
 
+      // Dec 28 2026 — where she stands in the greenhouse or a place (setWalkState).
+      const walkState = { place: null, x: 50, y: 80, ...((await readMeta('walkState', null)) || {}) };
+
       const gameEntries = cleanEntries(await readMeta('gameEntries', {}));
       const readingRereads = (await readMeta('readingRereads', {})) || {};
-      const walkState = { place: null, x: 50, y: 80, ...((await readMeta('walkState', null)) || {}) };
       const lessonWork = cleanAllWork(await readMeta('lessonWork', {}));
 
       const scheduleDays = {};
