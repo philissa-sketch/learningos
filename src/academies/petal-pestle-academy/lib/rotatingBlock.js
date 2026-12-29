@@ -94,6 +94,7 @@
 // ---------------------------------------------------------------------------
 
 import { WEEKS } from '../config/assessment.js';
+import { quarterIsOpen } from '../config/quarterOpens.js';
 
 /**
  * Which course a rotating block holds, by ISO weekday (1 = Monday).
@@ -392,20 +393,30 @@ export function weekTestCleared(attemptsForTest = []) {
  * What she must do next in this course:
  *   { kind: 'lesson', lessonId, week, redo }  — redo: read before, practice not passed
  *   { kind: 'test', week, attempts }          — every lesson done, test not cleared
+ *   { kind: 'hold', week, quarter }           — Dec 28 2026: the next step is in
+ *                                               a quarter that has not opened yet
+ *                                               (config/quarterOpens.js)
  *   null                                      — the course is finished
  *
+ * `progress.today` (Date or day key) is the day asked about; default now.
  * `progress` is { lessonReads: {id: row}, attemptsByTest: {testId: [attempt]} }.
  */
 export function nextStepFor(courseId, progress = {}, weeks = WEEKS) {
   const courseWeeks = (weeks && weeks[courseId]) || [];
   const reads = progress.lessonReads || {};
   const attemptsByTest = progress.attemptsByTest || {};
+  const today = progress.today || new Date();
   for (const w of courseWeeks) {
+    const held = !quarterIsOpen(w.quarter, today);
     for (const lessonId of w.lessons || []) {
-      if (!lessonCounts(reads[lessonId])) return { kind: 'lesson', lessonId, week: w, redo: Boolean(reads[lessonId]) };
+      if (!lessonCounts(reads[lessonId])) {
+        if (held) return { kind: 'hold', week: w, quarter: w.quarter };
+        return { kind: 'lesson', lessonId, week: w, redo: Boolean(reads[lessonId]) };
+      }
     }
     const written = (w.lessons || []).length > 0 && (w.planned == null || w.lessons.length === w.planned);
     if (written && !weekTestCleared(attemptsByTest[w.id])) {
+      if (held) return { kind: 'hold', week: w, quarter: w.quarter };
       return { kind: 'test', week: w, attempts: (attemptsByTest[w.id] || []).length };
     }
   }

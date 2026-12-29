@@ -2,7 +2,19 @@ import { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore.js';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
 import { RetakeGarden } from '../Rewards/RetakeGarden.jsx';
-import { gardenTarget } from '../../lib/gardenTarget.js';
+import { gardenTarget, courseTestOf } from '../../lib/gardenTarget.js';
+import { quarterIsOpen } from '../../config/quarterOpens.js';
+
+// Dec 28 2026: no plot for a course test in a quarter that has not opened.
+// Her tries stay in the record and come back to the bed the day it opens.
+function openQuartersOnly(byTest) {
+  return Object.fromEntries(
+    Object.entries(byTest || {}).filter(([id]) => {
+      const q = courseTestOf(id)?.quarter;
+      return !q || quarterIsOpen(q);
+    })
+  );
+}
 
 // ---------------------------------------------------------------------------
 // FRIDAY.
@@ -71,7 +83,7 @@ export function CatchUpView({ onNavigate }) {
   // caught up — that is when its flowers are worth seeing.
   const garden = (
     <RetakeGarden
-      attemptsByTest={useAppStore.getState().attemptsByTest()}
+      attemptsByTest={openQuartersOnly(useAppStore.getState().attemptsByTest())}
       owedTestIds={(work.tests || []).map((t) => t.testId)}
       onOpen={(plot) => goTo(plot)}
     />

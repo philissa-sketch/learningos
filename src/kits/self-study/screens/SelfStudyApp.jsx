@@ -8,11 +8,13 @@ import { GlossaryScreen } from './GlossaryScreen.jsx';
 import { ReviewScreen } from './ReviewScreen.jsx';
 import { CaseNotebook } from './CaseNotebook.jsx';
 import { MixedScreen } from './MixedScreen.jsx';
+import { MockScreen } from './MockScreen.jsx';
 import { Panel } from './ui.jsx';
 
 const TABS = [
   { id: 'path', label: 'Path' },
   { id: 'review', label: 'Review' },
+  { id: 'mock', label: 'Practice exam', needs: 'mock' },
   { id: 'glossary', label: 'Glossary' },
   { id: 'case', label: 'Case notebook' }
 ];
@@ -144,6 +146,18 @@ export function SelfStudyApp({ school, records: store, onSignOut, onEditCourse =
         onDone={() => setTab('path')}
       />
     );
+  } else if (tab === 'mock' && school.mock) {
+    body = (
+      <MockScreen
+        records={store}
+        school={school}
+        settings={settings}
+        reviewItems={records.review}
+        history={records.mockHistory}
+        onSaved={reload}
+        onDone={() => setTab('path')}
+      />
+    );
   } else if (tab === 'glossary') {
     body = <GlossaryScreen school={school} focusTermId={termId} onOpenTerm={setTermId} onOpenLesson={openLesson} />;
   } else {
@@ -159,7 +173,7 @@ export function SelfStudyApp({ school, records: store, onSignOut, onEditCourse =
             {school.tagline && <p className="text-xs text-ink-500">{school.tagline}</p>}
           </div>
           <nav className="flex flex-wrap gap-1">
-            {TABS.map((t) => (
+            {TABS.filter((t) => !t.needs || school[t.needs]).map((t) => (
               <button
                 key={t.id}
                 type="button"

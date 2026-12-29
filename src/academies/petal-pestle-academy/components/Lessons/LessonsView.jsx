@@ -11,6 +11,7 @@ import {
 } from '../../data/lessons/appCourses.js';
 import { WEEKS, weekForLesson, weekTestReady } from '../../config/assessment.js';
 import { courseTestOf } from '../../lib/gardenTarget.js';
+import { quarterIsOpen, quarterOpensLabel } from '../../config/quarterOpens.js';
 import {
   lessonIsOpen,
   nextStepFor,
@@ -154,7 +155,11 @@ export function LessonsView({
   // useState with it instead would reopen the lesson every time this screen
   // re-rendered, which on a store this chatty means she could not get out of it.
   useEffect(() => {
-    if (requestedLessonId) setOpenLesson(requestedLessonId);
+    if (!requestedLessonId) return;
+    // Dec 28 2026: a lesson in a quarter that has not opened stays shut.
+    const q = weekForLesson(requestedLessonId)?.quarter;
+    if (q && !quarterIsOpen(q)) return;
+    setOpenLesson(requestedLessonId);
   }, [requestedLessonId]);
 
   // Dec 21 2026 — A TEST CARD OPENS THE TEST.
@@ -174,6 +179,10 @@ export function LessonsView({
     if (!which) return;
     setCourseId(which.course);
     setQuarter(which.quarter);
+    if (!quarterIsOpen(which.quarter)) {
+      setTestNote(`Quarter ${which.quarter} opens ${quarterOpensLabel(which.quarter)}.`);
+      return;
+    }
     const st = useAppStore.getState();
     const byTest = st.attemptsByTest();
     const list = byTest[requestedTestId] || [];
@@ -211,6 +220,9 @@ export function LessonsView({
     course.modules.some((m) => m.quarter === q)
   );
   const shownQuarter = quartersWithWork.includes(quarter) ? quarter : quartersWithWork[0];
+  // Dec 28 2026: a quarter that has not opened yet shows its shape but opens
+  // nothing (config/quarterOpens.js). Work already done in it stays recorded.
+  const quarterHeld = !quarterIsOpen(shownQuarter);
 
   // -------------------------------------------------------------------------
   // v3.96 — ONE GATE, AND EVERY DOOR ASKS IT.
@@ -234,7 +246,8 @@ export function LessonsView({
   const progress = { lessonReads, attemptsByTest };
   const canOpenLesson = (lid) => {
     const c = courseOfLesson(lid);
-    return Boolean(c) && lessonIsOpen(lid, c, lessonsRead, undefined, progress);
+    const q = weekForLesson(lid)?.quarter;
+    return Boolean(c) && (!q || quarterIsOpen(q)) && lessonIsOpen(lid, c, lessonsRead, undefined, progress);
   };
 
   if (activeForm) {
@@ -331,6 +344,13 @@ export function LessonsView({
         </div>
       )}
 
+      {quarterHeld && (
+        <div className="mt-4 rounded-petal border-2 border-gold-500/60 bg-gold-300/20 px-4 py-3 text-sm text-ink-900" data-quarter-held>
+          <span className="block font-700">Quarter {shownQuarter} opens {quarterOpensLabel(shownQuarter)}.</span>
+          <span className="mt-0.5 block text-xs">You can look at what is coming. The lessons and tests open that day.</span>
+        </div>
+      )}
+
       {/* ---- which course ---- */}
       {APP_COURSES.length > 1 && (
         <div className="mt-4 flex flex-wrap gap-2">
@@ -362,6 +382,26 @@ export function LessonsView({
       {(() => {
         const step = nextStepFor(course.id, progress);
         if (!step) return null;
+        if (step.kind === 'hold') {
+          return (
+            <div className="mt-4 rounded-petal border-2 border-gold-500/60 bg-gold-300/20 px-4 py-3.5">
+              <span className="label-caps text-ink-700">Quarter {step.quarter} is next</span>
+              <span className="mt-0.5 block font-display text-lg text-ink-900">
+                It opens {quarterOpensLabel(step.quarter)}
+              </span>
+              <span className="block text-[0.7rem] text-ink-700">
+                Until then, finish the work waiting in Finish Up.
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate?.('friday')}
+                className="mt-2 rounded-full bg-sage-700 px-4 py-1.5 text-xs font-700 text-white hover:bg-sage-500"
+              >
+                Go to Finish Up →
+              </button>
+            </div>
+          );
+        }
         if (step.kind === 'test') {
           const tAttempts = attemptsByTest[step.week.id] || [];
           const tGate = gateFor(tAttempts);
@@ -493,7 +533,7 @@ export function LessonsView({
                         // is the ONE definition — the screen asks the same
                         // function the block walks, so the list can never say a
                         // different lesson is next from the one Today opens.
-                        const open = lessonIsOpen(lid, course.id, lessonsRead, undefined, progress);
+                        const open = !quarterHeld && lessonIsOpen(lid, course.id, lessonsRead, undefined, progress);
                         const step = nextStepFor(course.id, progress);
                         const isNext = step?.kind === 'lesson' && step.lessonId === lid;
                         return (
@@ -615,6 +655,10 @@ export function LessonsView({
 
                       {!ready.ready ? (
                         <p className="mt-2.5 text-xs text-ink-700">{ready.reason}</p>
+                      ) : quarterHeld ? (
+                        <p className="mt-2.5 text-xs text-ink-700">
+                          This test opens {quarterOpensLabel(shownQuarter)}, when Quarter {shownQuarter} starts.
+                        </p>
                       ) : wRetake.allowed ? (
                         <button
                           type="button"
@@ -677,6 +721,10 @@ export function LessonsView({
               {qReady.missing.map((w) => `Week ${w.n}`).join(', ')}.
             </p>
           )
+        ) : quarterHeld ? (
+          <p className="mt-3 text-xs text-ink-700">
+            Opens {quarterOpensLabel(shownQuarter)}, when Quarter {shownQuarter} starts.
+          </p>
         ) : qRetake.allowed ? (
           <button
             type="button"

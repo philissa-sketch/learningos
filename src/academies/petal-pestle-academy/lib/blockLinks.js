@@ -46,6 +46,7 @@ import {
 } from '../data/khan/khanUnits.js';
 import { strandLabel } from '../config/strands.js';
 import { ALL_LESSONS } from '../data/lessons/appCourses.js';
+import { quarterOpensLabel } from '../config/quarterOpens.js';
 import {
   isRotatingBlock,
   courseForBlockOnDay,
@@ -89,6 +90,15 @@ function lessonTarget(courseId, label, detail, lessonsRead, progress = null) {
   // to that test instead of the next week. See lib/rotatingBlock.js.
   if (progress) {
     const step = nextStepFor(courseId, progress);
+    // Dec 28 2026: the next step is in a quarter that has not opened yet.
+    if (step?.kind === 'hold') {
+      return {
+        kind: 'view',
+        label: 'Finish Up first',
+        view: 'friday',
+        detail: `${detail} · Quarter ${step.quarter} opens ${quarterOpensLabel(step.quarter)}`
+      };
+    }
     if (step?.kind === 'test') {
       return {
         kind: 'view',

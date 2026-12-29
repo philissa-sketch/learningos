@@ -95,6 +95,19 @@ export const lesson = {
         { text: 'Any amount at all', feedback: 'There is a $500 threshold.' },
         { text: '$1 million or more', feedback: '$1 million taxable income defines a "large corporation" for the safe-harbor rule, not the filing threshold.' }
       ]
+    },
+    {
+      type: 'written',
+      id: "ea2-corporations-hands-on",
+      prompt: "Hands-on: complete Schedule M-1 and figure the tax on Form 1120.",
+      scenario: "Made-up C corporation, calendar 2026. Net income per books: $250,000. Included in book income: federal income tax expense $52,000; business meals $6,000 (50% deductible); life insurance premiums on the officer, with the corporation as beneficiary, $3,000; tax-exempt municipal bond interest $8,000; book depreciation $20,000 versus tax depreciation $35,000. Find the M-1 lines and the taxable income, then the tax.",
+      modelAnswer: "Line 1: book income $250,000.\nLine 2: federal income tax $52,000.\nLine 5 (expenses on the books but not deducted on the return): meals $3,000 + life insurance premiums $3,000 = $6,000.\nLine 7 (income on the books not taxed): tax-exempt interest $8,000.\nLine 8 (deductions on the return not charged to the books): extra depreciation $15,000.\nTaxable income = $250,000 + $52,000 + $6,000 - $8,000 - $15,000 = $285,000.\nTax = 21% x $285,000 = $59,850.",
+      keyPoints: [
+        "Adds back $52,000 of federal income tax",
+        "Adds back half the meals and all the officer life insurance premiums",
+        "Subtracts tax-exempt interest and the $15,000 depreciation difference",
+        "Taxable income $285,000; tax $59,850"
+      ]
     }
   ],
   check: [
@@ -213,6 +226,122 @@ export const lesson = {
         { text: '$60,000', feedback: 'Portfolio income (interest) cannot absorb passive losses.' },
         { text: '$70,000', feedback: 'The loss is limited to net active income.' },
         { text: '$0', feedback: 'Unlike a PSC, a closely held corporation can offset net active income.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-corporations-b1",
+      prompt: "A C corporation has $200,000 of taxable income in 2026. What is its regular federal income tax?",
+      correct: "$42,000",
+      explanation: "\u00a711(b): C corporations pay a flat 21%. $200,000 x 21% = $42,000.",
+      distractors: [
+        { text: "$40,000", feedback: "This uses 20%; the rate is 21%." },
+        { text: "$50,000", feedback: "This uses 25%; the rate is 21%." },
+        { text: "A graduated amount starting at 15%", feedback: "Graduated corporate rates ended after 2017." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b2",
+      prompt: "A C corporation owns 25% of another domestic C corporation and receives a $100,000 dividend from it. Ignoring the taxable-income limit, what is the dividends-received deduction?",
+      correct: "$65,000",
+      explanation: "\u00a7243: owning 20% or more but less than 80% earns a 65% deduction. Less than 20% earns 50%; 80% or more in an affiliated group earns 100%.",
+      distractors: [
+        { text: "$50,000", feedback: "50% applies when ownership is under 20%." },
+        { text: "$100,000", feedback: "100% needs 80% or more ownership in an affiliated group." },
+        { text: "$0", feedback: "A domestic corporation's dividends qualify for the deduction." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b3",
+      taxYear: 2026, // year-sensitive: recheck in April
+      prompt: "For tax years beginning in 2026, how is a C corporation's charitable contribution deduction limited?",
+      correct: "Only gifts above 1% of taxable income count, and the deduction can't be more than 10% of taxable income",
+      explanation: "The 2025 tax law added a 1% floor for corporate gifts in tax years beginning after 2025, while keeping the 10% cap. Gifts above the cap carry forward 5 years. Check the 2026 Form 1120 instructions.",
+      distractors: [
+        { text: "Up to 10% of taxable income with no floor", feedback: "That was the rule through 2025." },
+        { text: "Up to 60% of taxable income", feedback: "60% is an individual limit for cash gifts to public charities." },
+        { text: "Up to 25% of taxable income", feedback: "25% was a temporary disaster-relief limit." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b4",
+      prompt: "A C corporation has a $15,000 net capital loss for the year and no capital gains. What happens to it?",
+      correct: "None is deductible this year; it carries back 3 years and forward 5 years as a short-term capital loss",
+      explanation: "\u00a71211(a) and \u00a71212(a): corporations deduct capital losses only against capital gains. There is no $3,000 allowance like individuals have.",
+      distractors: [
+        { text: "$3,000 is deductible now and the rest carries forward", feedback: "The $3,000 allowance is for individuals." },
+        { text: "It carries forward with no time limit", feedback: "Corporate capital losses carry forward only 5 years." },
+        { text: "It is fully deductible against ordinary income", feedback: "Corporate capital losses offset only capital gains." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b5",
+      prompt: "For a transfer of property to a corporation to be tax-free under \u00a7351, the people transferring property must control what share of it right after the transfer?",
+      correct: "At least 80% of voting power and 80% of each class of nonvoting stock",
+      explanation: "\u00a7351(a) and \u00a7368(c): control means 80% of the total combined voting power and 80% of the shares of each other class.",
+      distractors: [
+        { text: "More than 50% of the vote", feedback: "The control test is 80%." },
+        { text: "100% of all stock", feedback: "80% is enough." },
+        { text: "80% of the value only", feedback: "Control is measured by voting power and by each nonvoting class." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b6",
+      prompt: "A C corporation's book income is $300,000. It includes $63,000 of federal income tax expense, $4,000 of business meals (50% deductible) and $10,000 of tax-exempt interest. What is taxable income on Schedule M-1?",
+      correct: "$355,000",
+      explanation: "Add back federal income tax ($63,000) and the nondeductible half of meals ($2,000); subtract tax-exempt interest ($10,000). $300,000 + $63,000 + $2,000 - $10,000 = $355,000.",
+      distractors: [
+        { text: "$363,000", feedback: "This leaves out the meals add-back and the tax-exempt interest subtraction." },
+        { text: "$353,000", feedback: "This leaves out the meals add-back." },
+        { text: "$367,000", feedback: "This adds back all the meals and does not subtract the tax-exempt interest." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b7",
+      prompt: "A corporation had over $1 million of taxable income in one of its last 3 years. How can it use the prior-year safe harbor for estimated tax?",
+      correct: "Only for its first installment; it must make up the difference in the second",
+      explanation: "\u00a76655(d)(2): a large corporation can base only its first payment on last year's tax. Later payments must be based on the current year.",
+      distractors: [
+        { text: "For all four installments", feedback: "Large corporations lose the prior-year safe harbor after the first payment." },
+        { text: "Not at all", feedback: "It may still use it for the first installment." },
+        { text: "For any installment, if last year's tax was over $1 million", feedback: "The test is about taxable income in the prior 3 years, and it limits the safe harbor to the first payment." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b8",
+      prompt: "An engineering consulting firm (a personal service corporation) is figuring the accumulated earnings tax. What is its minimum accumulated earnings credit?",
+      correct: "$150,000",
+      explanation: "\u00a7535(c)(2): most corporations may build up $250,000 without the tax. Service corporations in fields like engineering, accounting, health and law get $150,000.",
+      distractors: [
+        { text: "$250,000", feedback: "That is the amount for most other corporations." },
+        { text: "$100,000", feedback: "The amount for service corporations is $150,000." },
+        { text: "There is no credit; all built-up earnings are taxed", feedback: "Built-up earnings are taxed only past the credit and the reasonable business needs." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b9",
+      prompt: "A C corporation pays its sole shareholder's personal home mortgage. The corporation has plenty of E&P. What is the tax result?",
+      correct: "A constructive dividend to the shareholder; the corporation gets no deduction",
+      explanation: "Pub 542: paying a shareholder's personal expenses is a distribution, taxed as a dividend to the extent of E&P, and it is not a deductible business expense.",
+      distractors: [
+        { text: "Deductible interest expense for the corporation", feedback: "The debt is the shareholder's, not the corporation's." },
+        { text: "Wages to the shareholder, deductible by the corporation", feedback: "It is a dividend unless it is truly paid as pay for services and reported that way." },
+        { text: "A tax-free loan to the shareholder", feedback: "There is no loan without real loan terms and an intent to repay." }
+      ]
+    },
+    {
+      id: "ea2-corporations-b10",
+      prompt: "A calendar-year C corporation needs more time to file Form 1120. What are the original and extended due dates?",
+      correct: "April 15, extended to October 15 with Form 7004",
+      explanation: "Form 1120 is due the 15th day of the 4th month. Form 7004 gives 6 more months to file, but not to pay.",
+      distractors: [
+        { text: "March 15, extended to September 15", feedback: "Those are the S corporation and partnership dates." },
+        { text: "April 15, extended to September 15", feedback: "The C corporation extension runs 6 months, to October 15." },
+        { text: "May 15, extended to November 15", feedback: "Those are the Form 990 dates for exempt organizations." }
       ]
     }
   ]

@@ -94,6 +94,19 @@ export const lesson = {
         { text: 'One with 150 individual partners', feedback: 'The limit is 100 partners (Schedule K-1s), counting S corporation shareholders.' },
         { text: 'One with 5 partners, one of which is a trust', feedback: 'Trusts (other than the estate of a deceased partner) are not eligible partners.' }
       ]
+    },
+    {
+      type: 'written',
+      id: "ea2-partnerships-hands-on",
+      prompt: "Hands-on: work out each partner's outside basis and the K-1 amounts.",
+      scenario: "Made-up partnership: Ava and Ben form AB Remodeling LLC (taxed as a partnership), 50/50. Ava contributes $30,000 cash. Ben contributes equipment (his basis $18,000, value $30,000). The LLC borrows $20,000 from a bank (recourse, shared 50/50). Year 1: ordinary business income $40,000 after a $24,000 guaranteed payment to Ava for running jobs. Each partner takes a $10,000 cash distribution. Find: (1) each partner's starting basis, including the debt. (2) Ava's K-1 box 1, box 4 and box 14 (SE). (3) each partner's ending outside basis.",
+      modelAnswer: "(1) Ava: $30,000 cash + $10,000 debt share = $40,000. Ben: $18,000 carryover basis + $10,000 debt share = $28,000. Ben's equipment keeps an $18,000 basis inside the partnership.\n(2) Ava's box 1 = $20,000 (50% of $40,000). Box 4 = $24,000 guaranteed payment. Box 14 SE earnings = $44,000.\n(3) Ava: $40,000 + $20,000 income - $10,000 distribution = $50,000. The guaranteed payment does not add to basis: it is income to her and a deduction to the partnership. Ben: $28,000 + $20,000 - $10,000 = $38,000.",
+      keyPoints: [
+        "Includes each partner's $10,000 share of the bank debt in basis",
+        "Ben's basis carries over at $18,000, not $30,000",
+        "Ava's box 1 is $20,000, box 4 is $24,000, and SE earnings are $44,000",
+        "Ending basis: Ava $50,000, Ben $38,000"
+      ]
     }
   ],
   check: [
@@ -210,6 +223,110 @@ export const lesson = {
         { text: 'Form 4868 extends it to October 15', feedback: 'Form 4868 is for individuals. Partnerships use Form 7004.' },
         { text: 'The original due date is April 15', feedback: 'Partnerships are due the 15th day of the 3rd month, not the 4th.' },
         { text: 'An extension also extends time to pay the partnership\'s income tax', feedback: 'A partnership generally pays no income tax; and extensions never extend time to pay.' }
+      ]
+    }
+  ],
+  // Extra exam-style questions (Dec 28, 2026), written for 2026 law. Used by the weekly
+  // mixed review and the practice exam, not the lesson. taxYear marks a figure that
+  // changes by year: recheck those in April against the PSI bulletin and IRS forms.
+  bank: [
+    {
+      id: "ea2-partnerships-b1",
+      prompt: "A partner contributes land (basis $20,000, value $50,000) subject to a $10,000 mortgage that the partnership takes over. There are four equal partners. What is the contributing partner's outside basis?",
+      correct: "$12,500",
+      explanation: "\u00a7722 and \u00a7752: $20,000 basis, minus the $10,000 liability others take over, plus the partner's 25% share of it ($2,500) = $12,500. Because the net decrease ($7,500) is less than basis, no gain.",
+      distractors: [
+        { text: "$20,000", feedback: "The liability relief must be netted against basis." },
+        { text: "$50,000", feedback: "Contributed property carries over its basis, not its value." },
+        { text: "$10,000", feedback: "This subtracts the full liability without adding back the partner's 25% share." }
+      ]
+    },
+    {
+      id: "ea2-partnerships-b2",
+      prompt: "A general partner receives a $40,000 guaranteed payment for services and a 30% share of the partnership's $100,000 ordinary income (figured after the payment). How much is self-employment income?",
+      correct: "$70,000",
+      explanation: "Schedule K-1 (1065): a general partner's SE income includes guaranteed payments for services plus their share of ordinary business income: $40,000 + $30,000.",
+      distractors: [
+        { text: "$30,000", feedback: "Guaranteed payments for services are also SE income." },
+        { text: "$40,000", feedback: "A general partner's share of ordinary income is also SE income." },
+        { text: "$100,000", feedback: "Only the partner's 30% share counts, plus the guaranteed payment." }
+      ]
+    },
+    {
+      id: "ea2-partnerships-b3",
+      prompt: "When is Form 1065 due for a calendar-year partnership, before any extension?",
+      correct: "March 15",
+      explanation: "Form 1065 is due the 15th day of the 3rd month after the year ends. Form 7004 extends it 6 months, to September 15.",
+      distractors: [
+        { text: "April 15", feedback: "That is the individual and C corporation date." },
+        { text: "February 28", feedback: "That is a paper information-return date." },
+        { text: "September 15", feedback: "That is the extended due date." }
+      ]
+    },
+    {
+      id: "ea2-partnerships-b4",
+      prompt: "A partnership files Form 1065 late with no reasonable cause, though it owes no tax. What penalty applies?",
+      correct: "A set amount per partner for each month or part of a month late, up to 12 months",
+      explanation: "\u00a76698: the late-filing penalty is figured per partner per month (up to 12 months), even if no tax is due.",
+      distractors: [
+        { text: "None, because partnerships pay no income tax", feedback: "The penalty is for filing late, not for unpaid tax." },
+        { text: "5% of the partnership's net income per month", feedback: "The penalty is per partner, not a percentage of income." },
+        { text: "A flat $100", feedback: "It is per partner per month, adjusted for inflation each year." }
+      ]
+    },
+    {
+      id: "ea2-partnerships-b5",
+      prompt: "A partner with a $25,000 outside basis receives a $30,000 cash distribution that does not end their interest. What is the result?",
+      correct: "$5,000 capital gain, and the partner's basis drops to zero",
+      explanation: "\u00a7731(a)(1): gain is recognized when money distributed is more than outside basis. The gain is generally capital.",
+      distractors: [
+        { text: "No gain; basis becomes negative $5,000", feedback: "Basis cannot go below zero; the excess is gain." },
+        { text: "$30,000 ordinary income", feedback: "A distribution is a return of basis first." },
+        { text: "$5,000 ordinary income", feedback: "The excess over basis is generally capital gain (unless hot-asset rules apply)." }
+      ]
+    },
+    {
+      id: "ea2-partnerships-b6",
+      prompt: "In a distribution that does not end the interest, a partner with a $40,000 outside basis receives property (partnership basis $15,000, value $25,000). What are the results?",
+      correct: "No gain; the property's basis to the partner is $15,000; outside basis drops to $25,000",
+      explanation: "\u00a7731 and \u00a7732(a): property usually takes the partnership's basis (capped at outside basis) and outside basis falls by that amount.",
+      distractors: [
+        { text: "Property basis $25,000; outside basis $15,000", feedback: "The partner takes the partnership's basis, not the value." },
+        { text: "$10,000 gain on the built-up value", feedback: "Distributing property generally causes no gain." },
+        { text: "Property basis $40,000; outside basis zero", feedback: "That happens only in a liquidating distribution." }
+      ]
+    },
+    {
+      id: "ea2-partnerships-b7",
+      prompt: "What does a \u00a7754 election do?",
+      correct: "It lets the partnership adjust the basis of its own property when an interest is sold or certain distributions are made",
+      explanation: "\u00a7754 turns on the \u00a7743(b) and \u00a7734(b) adjustments, which bring inside basis in line with what the buying partner paid.",
+      distractors: [
+        { text: "It changes the partnership's tax year", feedback: "Tax year changes use Form 1128 or \u00a7444." },
+        { text: "It opts out of the centralized audit rules", feedback: "Opting out is done on Schedule B-2 of Form 1065." },
+        { text: "It lets the partnership allocate losses to one partner", feedback: "Special allocations come from the partnership agreement under \u00a7704(b)." }
+      ]
+    },
+    {
+      id: "ea2-partnerships-b8",
+      prompt: "In what order are a partner's losses tested before they can be deducted?",
+      correct: "Basis, then at-risk, then passive activity, then excess business loss",
+      explanation: "Pub 541 and the K-1 instructions: the loss must clear basis (\u00a7704(d)), at-risk (\u00a7465), passive (\u00a7469), then the \u00a7461(l) excess business loss limit.",
+      distractors: [
+        { text: "At-risk, then basis, then passive, then excess business loss", feedback: "Basis is tested first." },
+        { text: "Passive, then basis, then at-risk", feedback: "Passive comes after basis and at-risk." },
+        { text: "Excess business loss, then passive, then basis", feedback: "Excess business loss is the last test." }
+      ]
+    },
+    {
+      id: "ea2-partnerships-b9",
+      prompt: "A partner's interest ends with a distribution of $8,000 cash and inventory with a $3,000 partnership basis. Outside basis was $20,000. What is the result?",
+      correct: "A $9,000 capital loss; the inventory keeps its $3,000 basis",
+      explanation: "\u00a7731(a)(2): a loss is recognized when a liquidating distribution is only money, unrealized receivables and inventory. Inventory cannot take more than the partnership's basis. $20,000 - $8,000 - $3,000 = $9,000.",
+      distractors: [
+        { text: "No loss; the inventory takes a $12,000 basis", feedback: "Inventory cannot be stepped up; the leftover basis is a loss." },
+        { text: "A $9,000 ordinary loss", feedback: "The loss is capital, as on a sale of the interest." },
+        { text: "A $12,000 capital loss", feedback: "The inventory's $3,000 basis also absorbs outside basis." }
       ]
     }
   ]
