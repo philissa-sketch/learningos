@@ -4,12 +4,14 @@ import { GreenhouseScene } from './GreenhouseScene.jsx';
 import { ApothecaryShelf } from './ApothecaryShelf.jsx';
 import { HerbalistAvatar, AVATAR_SLOTS } from './HerbalistAvatar.jsx';
 import { MarigoldMessage } from '../Mentor/MarigoldMessage.jsx';
+import { WalkStage, PlaceBackdrop } from './PlaceScene.jsx';
 import { greenhouseLine } from '../../lib/marigold.js';
 import {
   GREENHOUSE_ITEMS,
   APRON_ITEMS,
   SHELF_ITEMS,
   BACKGROUND_ITEMS,
+  PLACE_ITEMS,
   getBackgroundLook,
   ALL_PETAL_ITEMS
 } from '../../data/rewards/petalCatalog.js';
@@ -160,7 +162,40 @@ function LookPicker() {
   );
 }
 
+/** Where she is: the greenhouse, or a place she owns (Dec 28 2026). */
+function PlacePicker() {
+  const unlocked = useAppStore((s) => s.unlockedItems);
+  const walk = useAppStore((s) => s.walkState);
+  const setWalk = useAppStore((s) => s.setWalkState);
+  const owned = PLACE_ITEMS.filter((p) => unlocked.includes(p.id));
+  const options = [{ id: null, name: 'The Greenhouse', icon: '🏡' }, ...owned];
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-2" data-place-picker>
+      <span className="text-xs font-700 uppercase tracking-wide text-ink-500">Go to</span>
+      {options.map((o) => {
+        const on = (walk?.place || null) === o.id;
+        return (
+          <button
+            key={o.id || 'gh'}
+            type="button"
+            aria-pressed={on}
+            onClick={() => setWalk({ place: o.id })}
+            className={`rounded-full border px-3 py-1 text-xs font-700 ${on ? 'border-sage-700 bg-sage-300/30 text-sage-700' : 'border-cream-300 bg-white text-ink-500 hover:border-sage-500'}`}
+          >
+            {o.icon} {o.name}
+          </button>
+        );
+      })}
+      {owned.length < PLACE_ITEMS.length && (
+        <span className="text-[0.7rem] text-ink-500">More places in the Market under New Places.</span>
+      )}
+    </div>
+  );
+}
+
 export function GreenhouseView({ onNavigate }) {
+  const walk = useAppStore((s) => s.walkState);
+  const learnerName = useAppStore((s) => s.learnerName);
   const unlocked = useAppStore((s) => s.unlockedItems);
   const roomLook = useAppStore((s) => s.roomLook);
   const [tab, setTab] = useState('room');
@@ -227,10 +262,17 @@ export function GreenhouseView({ onNavigate }) {
       <div className="mt-4">
         {tab === 'room' && (
           <div>
-            <div className="overflow-hidden rounded-petal border border-cream-300 shadow-petal">
-              <GreenhouseScene owned={unlocked} showGhosts={ghosts} look={look} />
-            </div>
-            <LookPicker />
+            <PlacePicker />
+            <WalkStage>
+              <div className="overflow-hidden rounded-petal border border-cream-300 shadow-petal">
+                {walk?.place && unlocked.includes(walk.place) ? (
+                  <PlaceBackdrop place={walk.place} name={learnerName} />
+                ) : (
+                  <GreenhouseScene owned={unlocked} showGhosts={ghosts} look={look} />
+                )}
+              </div>
+            </WalkStage>
+            {!walk?.place && <LookPicker />}
           </div>
         )}
         {tab === 'shelf' && (

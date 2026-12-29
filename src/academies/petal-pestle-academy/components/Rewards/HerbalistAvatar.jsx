@@ -101,6 +101,59 @@ function Body({ item }) {
       </>
     );
   }
+  // Dec 28 2026 (owner: "clothing hair styles etc for the avatar") — four more
+  // outfits. Same body outline as the dress, so every hat, bag and necklace
+  // still lands in the same place.
+  if (item === 'av-overalls') {
+    return (
+      <>
+        <path d="M-32 -72 q32 -13 64 0 L34 6 L-34 6 Z" fill="#F2D16B" />
+        <path d="M-24 -50 L24 -50 L30 6 L-30 6 Z" fill="#4A6FA5" />
+        <path d="M-20 -50 L-22 -74 M20 -50 L22 -74" stroke="#4A6FA5" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="-18" cy="-48" r="2.6" fill="#E4C36A" />
+        <circle cx="18" cy="-48" r="2.6" fill="#E4C36A" />
+        <rect x="-10" y="-38" width="20" height="13" rx="2" fill="#3E5F8F" />
+        <path d="M0 -12 L0 6" stroke="#3E5F8F" strokeWidth="2" />
+      </>
+    );
+  }
+  if (item === 'av-sundress') {
+    return (
+      <>
+        <path d="M-30 -72 q30 -12 60 0 L38 8 L-38 8 Z" fill="#F6C344" />
+        <path d="M-30 -72 q10 24 4 80 L-18 8 L-38 8 Z" fill="#E3AA2A" opacity=".55" />
+        <path d="M-30 -46 q30 8 60 0" stroke="#FFFFFF" strokeWidth="3" fill="none" />
+        {[[-20, -30], [0, -18], [18, -34], [-10, -6], [20, -6]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="3" fill="#FFFFFF" opacity=".85" />
+        ))}
+      </>
+    );
+  }
+  if (item === 'av-hoodie') {
+    return (
+      <>
+        <path d="M-34 -72 q34 -14 68 0 L36 6 L-36 6 Z" fill="#E8749A" />
+        <path d="M-20 -76 q20 -10 40 0 q-4 12 -20 14 q-16 -2 -20 -14 Z" fill="#D45E86" />
+        <path d="M-6 -62 L-8 -44 M6 -62 L8 -44" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+        <path d="M-18 -18 L18 -18 L16 -2 L-16 -2 Z" fill="#D45E86" />
+      </>
+    );
+  }
+  if (item === 'av-print-dress') {
+    return (
+      <>
+        <path d="M-32 -72 q32 -13 64 0 L36 8 L-36 8 Z" fill="#D9542B" />
+        {[-58, -40, -22, -4].map((y, r) => (
+          <g key={y}>
+            <path d={`M-30 ${y} L30 ${y}`} stroke="#F2B233" strokeWidth="5" />
+            {[-24, -8, 8, 24].map((x) => (
+              <path key={x} d={`M${x + (r % 2 ? 8 : 0)} ${y + 5} l5 6 l-5 6 l-5 -6 Z`} fill="#2E6B4F" />
+            ))}
+          </g>
+        ))}
+      </>
+    );
+  }
   // Default: the dress she starts in.
   return (
     <>
@@ -160,6 +213,73 @@ function Hair({ item, underHat, layer }) {
 
   /* ---- BEHIND the head: all the volume ---- */
   if (layer === 'back') {
+    // Dec 28 2026 — more hair styles (owner). Each is volume BEHIND the head,
+    // so none can cover her face (see the two-pass note above).
+    if (item === 'av-afro') {
+      return underHat ? (
+        <ellipse cx="0" cy="-112" rx="44" ry="30" fill={HAIR} />
+      ) : (
+        <>
+          <circle cx="0" cy="-122" r="46" fill={HAIR} />
+          <circle cx="-16" cy="-146" r="12" fill={HAIR_HI} opacity=".35" />
+        </>
+      );
+    }
+    if (item === 'av-bantu') {
+      const knots = underHat ? [[-30, -110], [30, -110]] : [[-28, -146], [0, -156], [28, -146], [-36, -120], [36, -120]];
+      return (
+        <>
+          <ellipse cx="0" cy="-126" rx="30" ry="28" fill={HAIR} />
+          {knots.map(([x, y]) => (
+            <g key={`${x}${y}`}>
+              <circle cx={x} cy={y} r="9" fill={HAIR} />
+              <path d={`M${x - 5} ${y} q5 -6 10 0`} stroke={HAIR_HI} strokeWidth="2" fill="none" opacity=".6" />
+            </g>
+          ))}
+        </>
+      );
+    }
+    if (item === 'av-locs') {
+      return (
+        <>
+          <ellipse cx="0" cy="-126" rx="32" ry="29" fill={HAIR} />
+          {[-34, -26, -18, 18, 26, 34].map((x, i) => (
+            <g key={x}>
+              <path d={`M${x} -124 q${x < 0 ? -4 : 4} 26 0 ${52 + (i % 2) * 6}`} stroke={HAIR} strokeWidth="7" fill="none" strokeLinecap="round" />
+              <rect x={x - 4} y={-86 + (i % 3) * 8} width="8" height="4" rx="1.5" fill="#D9A82F" />
+            </g>
+          ))}
+        </>
+      );
+    }
+    if (item === 'av-bun') {
+      return (
+        <>
+          <ellipse cx="0" cy="-126" rx="30" ry="28" fill={HAIR} />
+          {!underHat && (
+            <>
+              <circle cx="0" cy="-160" r="17" fill={HAIR} />
+              <path d="M-12 -150 q12 6 24 0" stroke="#7FB3D5" strokeWidth="4" fill="none" strokeLinecap="round" />
+            </>
+          )}
+        </>
+      );
+    }
+    if (item === 'av-beads') {
+      return (
+        <>
+          <ellipse cx="0" cy="-126" rx="31" ry="30" fill={HAIR} />
+          {[-32, -24, 24, 32].map((x) => (
+            <g key={x}>
+              <path d={`M${x} -118 L${x + (x < 0 ? -2 : 2)} -76`} stroke={HAIR} strokeWidth="5" strokeLinecap="round" />
+              {['#E88AA0', '#F2B233', '#7FB3D5'].map((c, i) => (
+                <circle key={c} cx={x + (x < 0 ? -2 : 2)} cy={-80 + i * 7} r="3.4" fill={c} />
+              ))}
+            </g>
+          ))}
+        </>
+      );
+    }
     if (braids) {
       return (
         <>
@@ -227,7 +347,7 @@ function Hair({ item, underHat, layer }) {
   }
 
   /* ---- IN FRONT of the face: the hairline, and nothing else ---- */
-  if (braids) {
+  if (braids || ['av-afro', 'av-bantu', 'av-locs', 'av-bun', 'av-beads'].includes(item)) {
     return (
       <>
         <HairCap />
