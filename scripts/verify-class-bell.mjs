@@ -331,7 +331,9 @@ const strip = (t) => t.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*
 const cardCode = strip(card);
 const dashCode = strip(dash);
 
-ok(/<ClassBellCard \/>/.test(dashCode), 'the card is mounted on the student dashboard');
+// Jan 1, 2027: mounted on top of the Today list, with its own strip of the
+// day turned off because the list below is now the timed day.
+ok(/<ClassBellCard( showDay=\{false\})? \/>/.test(dashCode), 'the card is mounted on the student dashboard');
 ok((dashCode.match(/<ClassBellCard/g) || []).length === 1, 'mounted exactly once');
 /**
  * Audio cannot play before a user gesture. If the card ever stops calling
@@ -450,7 +452,9 @@ console.log('\n--- the clock conversion (the caller, not just the library) ---')
   ok(Boolean(midMorning.current) && midMorning.current.label === 'Typing Practice',
     '...and the block it names is Typing Practice', midMorning.current ? midMorning.current.label : 'no current block');
 
-  for (const file of ['src/components/Dashboard/ClassBellCard.jsx', 'src/components/Dashboard/TodaysRoutineRail.jsx']) {
+  // TodaysRoutineRail.jsx was removed Jan 1, 2027; the timed day is now the
+  // Today list itself (TimetableOrder), which reads the clock the same way.
+  for (const file of ['src/components/Dashboard/ClassBellCard.jsx', 'src/components/Dashboard/TimetableOrder.jsx']) {
     const name = file.split('/').pop();
     const src = fs.readFileSync(path.join(REPO, file), 'utf8');
     ok(/minutesSinceMidnight\(/.test(src), `${name} uses minutesSinceMidnight`);

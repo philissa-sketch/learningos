@@ -14,7 +14,7 @@ import { StudentHandoffCard } from './StudentHandoffCard.jsx';
 import { AcademicCenterCard } from './AcademicCenterCard.jsx';
 import { HelpNowCard } from './HelpNowCard.jsx';
 import { ClassBellCard } from './ClassBellCard.jsx';
-import { TodaysRoutineRail } from './TodaysRoutineRail.jsx';
+import { resolveBlockLabel } from '../../lib/rotatingBlock.js';
 import { WeekInReviewCard } from './WeekInReviewCard.jsx';
 import { FeedbackFromMomCard } from './FeedbackFromMomCard.jsx';
 import { drillForDate, drillDoneOn } from '../../lib/dailyWriting.js';
@@ -1076,17 +1076,11 @@ export function MissionControlDashboard({
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       <div className="lg:flex lg:items-start lg:gap-6">
-        {/* The rail scrolls INSIDE itself on a tall screen rather than pushing
-            the page down: the bell plus thirteen blocks is taller than a laptop
-            viewport, and a sticky column taller than the screen un-sticks
-            itself, which is exactly the going-back-and-forth this replaced. */}
-        <aside className={
-          (compact ? 'mb-3 space-y-2 ' : 'mb-6 space-y-4 ')
-          + 'lg:sticky lg:top-4 lg:mb-0 lg:max-h-[calc(100vh-2rem)] lg:w-72 lg:flex-none lg:overflow-y-auto lg:pr-1'
-        }>
-          <ClassBellCard />
-          <TodaysRoutineRail onOpenSchedule={onOpenSchedule} />
-        </aside>
+        {/* Jan 1, 2027: the left rail (bell + Today's Routine) is gone. The
+            parent: "He has the list with his school work and another with the
+            timed schedule with the bell. Make it 1 like Azianna's." The bell
+            now sits on top of the Today list, and the list itself is the timed
+            day, with each piece of work inside its block (TimetableOrder). */}
 
         <div className={'min-w-0 flex-1 ' + (compact ? 'space-y-3' : 'space-y-6')}>
       <StatusStrip rank={currentRank} streak={streak} patternLabel={todayPattern.label} />
@@ -1272,8 +1266,14 @@ export function MissionControlDashboard({
         <p className="mb-2 font-display text-[11px] uppercase tracking-widest text-ink-500">
           Today
         </p>
+        <div className="mb-3"><ClassBellCard showDay={false} /></div>
         <div className="overflow-hidden rounded-xl border border-space-700 bg-space-800">
-          <TimetableOrder blocks={scheduleBlocks} weekday={todayWeekday}>
+          <TimetableOrder
+            blocks={scheduleBlocks}
+            weekday={todayWeekday}
+            grouped={todayPattern.kind === 'core'}
+            labelFor={(b) => resolveBlockLabel(b, new Date(), khanAcademyAssignments)}
+          >
           {/* THE CATCH-UP SLOT (Dec 28, 2026; from Jan 4, 2027). One back item
               at a time, in the order of the school's plan (lib/catchUp.js).
               It shows only on the days block-cu runs (Mon-Thu). */}

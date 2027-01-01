@@ -85,7 +85,7 @@ console.log('\n--- 1. the sorter reads her timetable, not a list of its own ---'
 {
   const code = codeOnly(read(ORDER));
   ok('it takes the blocks as a prop',
-    /export function TimetableOrder\(\{ blocks = \[\], children(, weekday = null)? \}\)/.test(code),
+    /export function TimetableOrder\(\{ blocks = \[\], children(, weekday = null)?(, grouped = false, labelFor = null)? \}\)/.test(code),
     'a hard-coded order in here would be the very thing being removed');
   ok('...and reads start times off them',
     /toMinutes\(block\.startTime\)/.test(code)
@@ -145,7 +145,7 @@ console.log('\n--- 3. every row declares its block ---');
 {
   const code = codeOnly(read(DASH));
   ok('the list is wrapped in the sorter',
-    /<TimetableOrder blocks=\{scheduleBlocks\}( weekday=\{todayWeekday\})?>/.test(code)
+    /<TimetableOrder\s+blocks=\{scheduleBlocks\}(\s+weekday=\{todayWeekday\})?[\s\S]{0,200}?>/.test(code)
       && /<\/TimetableOrder>/.test(code));
   ok('...fed HER blocks, subscribed from the store',
     /const scheduleBlocks = useAppStore\(\(s\) => s\.scheduleBlocks\);/.test(code),

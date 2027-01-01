@@ -98,9 +98,6 @@
       "subject",
       "service"
     ],
-    "src/components/Dashboard/TodaysRoutineRail.jsx": [
-      "school-name"
-    ],
     "src/components/Dashboard/XPBar.jsx": [
       "pathway"
     ],

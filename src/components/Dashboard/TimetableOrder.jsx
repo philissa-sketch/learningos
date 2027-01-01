@@ -1,5 +1,6 @@
-import { Children, Fragment, cloneElement, isValidElement } from 'react';
+import { Children, Fragment, cloneElement, isValidElement, useEffect, useState } from 'react';
 import { toMinutes } from '../../lib/classBell.js';
+import { formatClock, minutesSinceMidnight, normaliseBlocks } from '../../lib/classBell.js';
 
 /**
  * ============================================================================
@@ -62,7 +63,29 @@ import { toMinutes } from '../../lib/classBell.js';
  * on. A row with no block, or a block with no `days`, is never dropped: the
  * tail rule above still holds for everything else.
  */
-export function TimetableOrder({ blocks = [], children, weekday = null }) {
+/*
+ * ---- ONE LIST: THE WORK SITS INSIDE ITS TIME SLOT. (Jan 1, 2027.) ----
+ *
+ * The parent: "He has the list with his school work and another with the
+ * timed schedule with the bell. Make it 1 like Azianna's." With `grouped`, the
+ * list is the day itself: every block that runs today is a time heading (past
+ * ones struck through, the current one marked "now"), and that block's work
+ * sits under it. A block with no work in it (lunch, a break) still shows, so
+ * the day reads top to bottom with nothing missing. Rows with no block go
+ * under "Any time today" at the end. `labelFor` names a block the way the
+ * rest of the screen does.
+ */
+function useMinutesNow() {
+  const [now, setNow] = useState(() => minutesSinceMidnight(new Date()));
+  useEffect(() => {
+    const id = setInterval(() => setNow(minutesSinceMidnight(new Date())), 20000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+export function TimetableOrder({ blocks = [], children, weekday = null, grouped = false, labelFor = null }) {
+  const nowMin = useMinutesNow();
   /**
    * Start time per block id, in minutes since midnight. Built from HER
    * timetable, never from a list written down in here.
@@ -112,7 +135,49 @@ export function TimetableOrder({ blocks = [], children, weekday = null }) {
     return a.index - b.index;
   });
 
-  return decorated.map((row) => row.node);
+  if (!grouped || !Number.isInteger(weekday)) return decorated.map((row) => row.node);
+
+  const today = normaliseBlocks(blocks, weekday);
+  const byBlock = new Map();
+  const loose = [];
+  for (const row of decorated) {
+    const id = row.node.props?.blockId;
+    if (row.scheduled && today.some((b) => b.id === id)) {
+      if (!byBlock.has(id)) byBlock.set(id, []);
+      byBlock.get(id).push(row.node);
+    } else {
+      loose.push(row.node);
+    }
+  }
+  return (
+    <>
+      {today.map((b) => {
+        const isNow = nowMin >= b.startMin && nowMin < b.endMin;
+        const isPast = nowMin >= b.endMin;
+        const work = byBlock.get(b.id) || [];
+        return (
+          <div key={'slot-' + b.id} data-block={b.id} className={isNow ? 'bg-signal-cyan/5 ring-1 ring-inset ring-signal-cyan/40' : ''}>
+            <div className="flex items-baseline gap-2 border-t border-space-700 px-4 pb-1 pt-2 first:border-t-0">
+              <span className={'font-mono text-[11px] ' + (isNow ? 'text-signal-cyan' : 'text-ink-500')}>
+                {formatClock(b.startMin)} – {formatClock(b.endMin)}
+              </span>
+              <span className={'font-display text-xs font-700 uppercase tracking-wide ' + (isNow ? 'text-signal-cyan' : isPast ? 'text-ink-600 line-through' : 'text-ink-300')}>
+                {labelFor ? labelFor(b) : b.label}
+              </span>
+              {isNow && <span className="rounded-full bg-signal-cyan px-2 py-0.5 text-[10px] font-700 text-space-950">now</span>}
+            </div>
+            {work}
+          </div>
+        );
+      })}
+      {loose.length > 0 && (
+        <div key="slot-any" className="border-t border-space-700">
+          <p className="px-4 pb-1 pt-2 font-display text-xs font-700 uppercase tracking-wide text-ink-400">Any time today</p>
+          {loose}
+        </div>
+      )}
+    </>
+  );
 }
 
 /**

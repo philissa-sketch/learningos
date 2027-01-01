@@ -80,7 +80,7 @@ const TONE = {
   'no-school': 'border-space-700 bg-space-800'
 };
 
-export function ClassBellCard() {
+export function ClassBellCard({ showDay = true } = {}) {
   const scheduleBlocks = useAppStore((s) => s.scheduleBlocks);
   const classBellEnabled = useAppStore((s) => s.classBellEnabled);
   const warningMinutes = useAppStore((s) => s.classBellWarningMinutes);
@@ -173,7 +173,7 @@ export function ClassBellCard() {
   }
 
   return (
-    <div className={'mt-4 rounded-xl border p-4 shadow-panel ' + (TONE[phase] || TONE.before)}>
+    <div className={(showDay ? 'mt-4 ' : '') + 'rounded-xl border p-4 shadow-panel ' + (TONE[phase] || TONE.before)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-display uppercase tracking-widest text-signal-cyan">
@@ -206,7 +206,9 @@ export function ClassBellCard() {
       {/* The whole day, so he can see where he is in it without leaving this
           screen. Past blocks stay visible rather than disappearing — seeing
           what is already done is most of what makes a schedule feel finishable. */}
-      {isSchoolDay && status.blocks.length > 0 && (
+      {/* Jan 1, 2027: off on Mission Control, where the Today list below is
+          now the timed day itself (showDay={false}). */}
+      {showDay && isSchoolDay && status.blocks.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1">
           {status.blocks.map((b) => {
             const done = minutes >= b.endMin;
