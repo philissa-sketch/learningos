@@ -85,7 +85,7 @@ console.log('\n--- 1. the sorter reads her timetable, not a list of its own ---'
 {
   const code = codeOnly(read(ORDER));
   ok('it takes the blocks as a prop',
-    /export function TimetableOrder\(\{ blocks = \[\], children(, weekday = null)? \}\)/.test(code),
+    /export function TimetableOrder\(\{ blocks = \[\], children(, weekday = null)?(, grouped = false, labelFor = null)? \}\)/.test(code),
     'a hard-coded order in here would be the very thing being removed');
   ok('...and reads start times off them',
     /toMinutes\(block\.startTime\)/.test(code)
@@ -134,7 +134,7 @@ console.log('\n--- 2. the sort is right, on her real timetable ---');
   // step in migrateSavedSchedule, not shipped in the default, so the real
   // blocks are the default's plus that one by name. A typo still fails.
   // DEC 28, 2026: block-cu (the Quarter 3 catch-up slot) is added the same way.
-  const MIGRATION_BLOCKS = ['block-1r', 'block-cu'];
+  const MIGRATION_BLOCKS = ['block-1r', 'block-cu', 'block-7w'];
   ok('every subject on the board maps to a real block',
     Object.entries(sm.BLOCK_FOR_SUBJECT)
       .every(([, id]) => defaultSchedule.some((b) => b.id === id) || MIGRATION_BLOCKS.includes(id)),
@@ -145,7 +145,7 @@ console.log('\n--- 3. every row declares its block ---');
 {
   const code = codeOnly(read(DASH));
   ok('the list is wrapped in the sorter',
-    /<TimetableOrder blocks=\{scheduleBlocks\}( weekday=\{todayWeekday\})?>/.test(code)
+    /<TimetableOrder\s+blocks=\{scheduleBlocks\}(\s+weekday=\{todayWeekday\})?[\s\S]{0,200}?>/.test(code)
       && /<\/TimetableOrder>/.test(code));
   ok('...fed HER blocks, subscribed from the store',
     /const scheduleBlocks = useAppStore\(\(s\) => s\.scheduleBlocks\);/.test(code),

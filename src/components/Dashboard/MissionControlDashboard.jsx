@@ -14,7 +14,7 @@ import { StudentHandoffCard } from './StudentHandoffCard.jsx';
 import { AcademicCenterCard } from './AcademicCenterCard.jsx';
 import { HelpNowCard } from './HelpNowCard.jsx';
 import { ClassBellCard } from './ClassBellCard.jsx';
-import { TodaysRoutineRail } from './TodaysRoutineRail.jsx';
+import { resolveBlockLabel } from '../../lib/rotatingBlock.js';
 import { WeekInReviewCard } from './WeekInReviewCard.jsx';
 import { FeedbackFromMomCard } from './FeedbackFromMomCard.jsx';
 import { drillForDate, drillDoneOn } from '../../lib/dailyWriting.js';
@@ -1076,17 +1076,11 @@ export function MissionControlDashboard({
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       <div className="lg:flex lg:items-start lg:gap-6">
-        {/* The rail scrolls INSIDE itself on a tall screen rather than pushing
-            the page down: the bell plus thirteen blocks is taller than a laptop
-            viewport, and a sticky column taller than the screen un-sticks
-            itself, which is exactly the going-back-and-forth this replaced. */}
-        <aside className={
-          (compact ? 'mb-3 space-y-2 ' : 'mb-6 space-y-4 ')
-          + 'lg:sticky lg:top-4 lg:mb-0 lg:max-h-[calc(100vh-2rem)] lg:w-72 lg:flex-none lg:overflow-y-auto lg:pr-1'
-        }>
-          <ClassBellCard />
-          <TodaysRoutineRail onOpenSchedule={onOpenSchedule} />
-        </aside>
+        {/* Jan 1, 2027: the left rail (bell + Today's Routine) is gone. The
+            parent: "He has the list with his school work and another with the
+            timed schedule with the bell. Make it 1 like Azianna's." The bell
+            now sits on top of the Today list, and the list itself is the timed
+            day, with each piece of work inside its block (TimetableOrder). */}
 
         <div className={'min-w-0 flex-1 ' + (compact ? 'space-y-3' : 'space-y-6')}>
       <StatusStrip rank={currentRank} streak={streak} patternLabel={todayPattern.label} />
@@ -1272,8 +1266,14 @@ export function MissionControlDashboard({
         <p className="mb-2 font-display text-[11px] uppercase tracking-widest text-ink-500">
           Today
         </p>
+        <div className="mb-3"><ClassBellCard showDay={false} /></div>
         <div className="overflow-hidden rounded-xl border border-space-700 bg-space-800">
-          <TimetableOrder blocks={scheduleBlocks} weekday={todayWeekday}>
+          <TimetableOrder
+            blocks={scheduleBlocks}
+            weekday={todayWeekday}
+            grouped={todayPattern.kind === 'core'}
+            labelFor={(b) => resolveBlockLabel(b, new Date(), khanAcademyAssignments)}
+          >
           {/* THE CATCH-UP SLOT (Dec 28, 2026; from Jan 4, 2027). One back item
               at a time, in the order of the school's plan (lib/catchUp.js).
               It shows only on the days block-cu runs (Mon-Thu). */}
@@ -1865,11 +1865,20 @@ export function MissionControlDashboard({
               the Friday quiz. The Mon-Fri rhythm lives in lib/weeklyWords.js
               and is unchanged — this just surfaces it again. */}
           {['spelling', 'vocabulary'].map((skill) => {
-            // The weekdays this skill's block runs (Mon and Fri from Jan 4,
-            // 2027); null when the block runs every day.
+            // The weekdays this skill is on the timetable: its own block (Mon
+            // and Fri from Jan 4, 2027) plus the shared Tue-Thu practice block
+            // when there is one; null when it runs every day. On a day its own
+            // block is off, the row sits in the practice block instead.
             const wordBlock = (scheduleBlocks || []).find((b) => b && b.id === BLOCK_FOR_SUBJECT[skill]);
+            const practiceBlock = (scheduleBlocks || []).find((b) => b && b.id === BLOCK_FOR_SUBJECT.wordPractice);
             const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-            const task = getTodaysWordTask(skill, Array.isArray(wordBlock?.days) ? wordBlock.days.map((n) => DAY_KEYS[n]) : null);
+            const wordDays = Array.isArray(wordBlock?.days)
+              ? [...wordBlock.days, ...(practiceBlock ? (Array.isArray(practiceBlock.days) ? practiceBlock.days : [1, 2, 3, 4, 5]) : [])]
+              : null;
+            const wordSlot = !blockRunsToday(BLOCK_FOR_SUBJECT[skill]) && practiceBlock && blockRunsToday(BLOCK_FOR_SUBJECT.wordPractice)
+              ? BLOCK_FOR_SUBJECT.wordPractice
+              : BLOCK_FOR_SUBJECT[skill];
+            const task = getTodaysWordTask(skill, wordDays ? [...new Set(wordDays)].map((n) => DAY_KEYS[n]) : null);
             const name = skill === 'spelling' ? 'Spelling' : 'Vocabulary';
             /**
              * WEEKENDS SAY SO RATHER THAN VANISHING. (Aug 9, 2026.)
@@ -1901,8 +1910,8 @@ export function MissionControlDashboard({
                   key={skill}
                   subject="reading"
                   label={name}
-                  blockId={BLOCK_FOR_SUBJECT[skill]}
-                  when={whenFor(BLOCK_FOR_SUBJECT[skill])}
+                  blockId={wordSlot}
+                  when={whenFor(wordSlot)}
                   title={"This week's " + name.toLowerCase() + ' words'}
                   detail={
                     'Nothing due at the weekend. Monday is ' +
@@ -1921,8 +1930,8 @@ export function MissionControlDashboard({
                   key={skill}
                   subject="reading"
                   label={name}
-                  blockId={BLOCK_FOR_SUBJECT[skill]}
-                  when={whenFor(BLOCK_FOR_SUBJECT[skill])}
+                  blockId={wordSlot}
+                  when={whenFor(wordSlot)}
                   title={name + ' — done for today'}
                   detail="Next step tomorrow. The list stays open if he wants another look."
                   kind="done"
@@ -1947,8 +1956,8 @@ export function MissionControlDashboard({
                 key={skill}
                 subject="reading"
                 label={name}
-                blockId={BLOCK_FOR_SUBJECT[skill]}
-                when={whenFor(BLOCK_FOR_SUBJECT[skill])}
+                blockId={wordSlot}
+                when={whenFor(wordSlot)}
                 title={task.label + (task.isCatchUp ? ' — catching up' : '')}
                 detail={task.instructions}
                 kind="mission"

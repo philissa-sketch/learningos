@@ -156,6 +156,9 @@ export const BLOCK_FOR_SUBJECT = {
   writingJournal: 'block-7d',
   spelling: 'block-7b',
   vocabulary: 'block-7c',
+  // Quarter 3 (Jan 4, 2027): Tue-Thu spelling and vocab practice share one
+  // 10-minute block; Mon and Fri keep block-7b and block-7c.
+  wordPractice: 'block-7w',
   pe: 'block-8',
   aerospace: 'block-9',
   technology: 'block-9b',

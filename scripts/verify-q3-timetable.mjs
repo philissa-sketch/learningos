@@ -47,6 +47,10 @@ installAcademyContent(content, academyUnderTest);
   ok(t.dayKey === 'fri' && !t.isCatchUp, 'with Mon and Fri only, Friday serves the test');
   const mon = getTodaysWordTask({ completedDayTasks: [] }, new Date('2027-01-04T12:00:00'), 'spelling', ['mon', 'fri']);
   ok(mon.dayKey === 'mon', 'Monday still serves the list');
+  const wed = getTodaysWordTask({ completedDayTasks: ['mon'] }, new Date('2027-01-06T12:00:00'), 'spelling', ['mon', 'tue', 'wed', 'thu', 'fri']);
+  ok(wed.dayKey === 'tue' && wed.isCatchUp, 'with practice days back, a missed Tuesday is still owed');
+  const dash = read('src/components/Dashboard/MissionControlDashboard.jsx');
+  ok(/blockId=\{wordSlot\}/.test(dash) && /BLOCK_FOR_SUBJECT\.wordPractice/.test(dash), 'word rows move to the practice block on Tue-Thu');
 
   const { catchUpPlanFor } = await import(moduleUrl('src/content/slots/timetable.js'));
   const cu = await import(moduleUrl('src/lib/catchUp.js'));
@@ -105,6 +109,9 @@ if (academyUnderTest === 'lamar') {
     'Science Mon/Wed/Fri, Social Studies Tue/Thu');
   ok(JSON.stringify(at(jan, 'block-cu').days) === '[1,2,3,4]', 'catch-up Mon-Thu');
   ok(JSON.stringify(at(jan, 'block-7a').days) === '[]', 'the daily writing drill is off');
+  ok(span(at(jan, 'block-7d')) === '12:00-12:20' && span(at(jan, 'block-7w')) === '12:20-12:30' &&
+    JSON.stringify(at(jan, 'block-7w').days) === '[2,3,4]', 'word practice Tue-Thu after a 20-minute Journal (parent, Dec 29)');
+  ok(JSON.stringify(at(jan, 'block-7b').days) === '[1,5]', '...and the lists and tests stay Mon and Fri');
   ok(span(at(jan, 'block-10')) === span(at(dec, 'block-10')) && JSON.stringify(at(jan, 'block-9c')) === JSON.stringify(at(dec, 'block-9c')),
     'guitar and robotics are untouched');
   ok(withToday('2027-01-05', () => migrateSavedSchedule(jan)) === jan, 'running it again changes nothing');
