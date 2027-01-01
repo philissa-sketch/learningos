@@ -86,7 +86,6 @@ export const ASSIGNMENT_CORRECTIONS = {
   // The worst was the aerospace Book Report on 2027-04-02: after Q3 ends
   // and before Q4 begins, so NO quarter's grade would have collected it.
   // --- dates: two research papers due together, and a Saturday -------
-  'asg::socialStudies::Q2::2':{ fromDueDate: '2026-12-18', dueDate: '2026-12-04', format: 'historical-investigation', fromNote: 'Apply this quarter\'s evidence-evaluation methods (corroboration, bias, cross-referencing) to a real family or local-history investigation', note: 'Pick one ancestor. Find three independent sources about them — a census record, a certificate, a newspaper page, or an interview you record with a relative. Say what each source claims, where two of them agree, and what you could not confirm. Include a short family tree showing where this person sits.' },
   'asg::socialStudies::Q3::2':{ fromDueDate: '2027-02-13', dueDate: '2027-02-19', format: 'build', fromNote: 'Apply the personal money management lesson (SS7E10) to build a real personal budget', note: 'Hand-draw three maps: Africa, Southwest Asia, and Southern & Eastern Asia. On each one label at least 8 physical features — rivers, deserts, mountains, seas — plus a scale and a compass. Then write a paragraph per map naming one feature that decides where people live there, and how.' },
   'asg::writing::Q3::1':      { fromDueDate: '2027-02-13', dueDate: '2027-03-05', format: 'writing-sample', fromNote: 'Best skill-prompt entry this quarter — selected later', note: 'Pick your strongest Writing Journal entry from this quarter. Write two sentences saying why it is the best one. Then revise it once more: fix every spelling and grammar error, and rewrite the one paragraph you know is weakest. Turn in the revised version, not the original.' },
   // --- formats only: the row's date was already right ----------------
@@ -328,3 +327,18 @@ export const ASSIGNMENT_RETITLES = {
     dueDate: '2026-09-16'
   }
 };
+
+/**
+ * ---- GENEALOGY LEAVES THIS SCHOOL. (Jan 1, 2027.) ----
+ *
+ * The parent: remove genealogy from his courses; she will build it later in
+ * her own school. The lessons and the quarter exam that covered it were
+ * already finished, so their grades stay exactly as earned. What was still
+ * open comes off his lists: the family history research paper (due Jan 8)
+ * and the genealogy book pick. Their rows stay saved; they are only left out
+ * of the lists, and neither can earn a missing-work grade.
+ */
+export const DROPPED_SLOTS = [
+  'asg::socialStudies::Q2::2',
+  'book::socialStudies::2'
+];

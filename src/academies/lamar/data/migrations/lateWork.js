@@ -22,7 +22,6 @@ export const LATE_WORK_DATES = {
   'asg::technology::Q2::2':   { fromDueDate: '2026-12-11', dueDate: '2026-12-21' },
   'asg::reading::Q2::2':      { fromDueDate: '2026-12-11', dueDate: '2026-12-24' },
   // The two research papers: first two Fridays after the break.
-  'asg::socialStudies::Q2::2':{ fromDueDate: '2026-12-04', dueDate: '2027-01-08' },
   'asg::writing::Q2::1':      { fromDueDate: '2026-12-18', dueDate: '2027-01-15' },
   // Red-Tail Angels moves to Q3 (parent, Dec 20). Pacing first, report a week later.
   // These two also MOVE QUARTER: she wants them in Q3, listed and graded there.

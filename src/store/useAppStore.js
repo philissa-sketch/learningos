@@ -153,7 +153,7 @@ import {
 } from '../db/db.js';
 import { profileFromRows, sectionRecord } from '../lib/learnerProfile.js';
 import { autoRepairDelete } from '../lib/protectedWork.js';
-import { withoutEmptyRetired, withoutRetiredSlots } from '../lib/retiredSlots.js';
+import { withoutDroppedSlots, withoutEmptyRetired, withoutRetiredSlots } from '../lib/retiredSlots.js';
 import { getCurrentRank as computeRankFromGates, RANKS } from '../lib/ranks.js';
 import { CRATE_COST, crateMonthKey, crateOfferFor, crateOpenedIn, crateSourceKey } from '../lib/supplyCrate.js';
 import {
@@ -4937,7 +4937,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     // which two sessions a week cannot reach before 2027-01-20; it was due in
     // week 7. It lives at asg::aerospace::Q3::3 now, which seeds itself. The
     // Q1 row has to go or his board keeps both.
-    const { RETIRED_ASSIGNMENT_SLOTS = [] } = academyRepairs();
+    const { RETIRED_ASSIGNMENT_SLOTS = [], DROPPED_SLOTS = [] } = academyRepairs();
     const retiredSlots = new Set(RETIRED_ASSIGNMENT_SLOTS);
     const retiredAssignmentIds = academicAssignments
       .filter(
@@ -6140,8 +6140,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       guitarLog: [...guitarLogRows].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
       typingLog: [...typingLogRows].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
       grammarLog: [...grammarLogRows].sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')),
-      academicBooks,
-      academicAssignments: withoutRetiredSlots(academicAssignments, RETIRED_ASSIGNMENT_SLOTS),
+      academicBooks: withoutDroppedSlots(academicBooks, DROPPED_SLOTS),
+      academicAssignments: withoutDroppedSlots(withoutRetiredSlots(academicAssignments, RETIRED_ASSIGNMENT_SLOTS), DROPPED_SLOTS),
       diagnostics: [...diagnosticRows].sort((a, b) => (b.takenAt || '').localeCompare(a.takenAt || '')),
       adminRecords: [...adminRecordRows].sort((a, b) => (b.date || '').localeCompare(a.date || '')),
       courseDescriptions: Object.fromEntries(
@@ -9162,14 +9162,15 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
 
     const bookMerge = mergeBySlot(
       state.academicBooks,
-      importedData.academicBooks,
+      // A slot the parent dropped from the course must not come back in a file.
+      withoutDroppedSlots(importedData.academicBooks || [], academyRepairs().DROPPED_SLOTS),
       updateAcademicBookRecord,
       addAcademicBookRecord
     );
     const assignmentMerge = mergeBySlot(
       state.academicAssignments,
       // A dropped assignment with nothing turned in must not come back in a file.
-      withoutEmptyRetired(decodeBlobFields(importedData.academicAssignments || [], ['photoFile']), academyRepairs().RETIRED_ASSIGNMENT_SLOTS),
+      withoutDroppedSlots(withoutEmptyRetired(decodeBlobFields(importedData.academicAssignments || [], ['photoFile']), academyRepairs().RETIRED_ASSIGNMENT_SLOTS), academyRepairs().DROPPED_SLOTS),
       updateAcademicAssignmentRecord,
       addAcademicAssignmentRecord
     );
@@ -9763,8 +9764,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       khanAcademyAssignments,
       readingLog,
       portfolio,
-      academicBooks: bookMerge.merged,
-      academicAssignments: withoutRetiredSlots(assignmentMerge.merged, academyRepairs().RETIRED_ASSIGNMENT_SLOTS),
+      academicBooks: withoutDroppedSlots(bookMerge.merged, academyRepairs().DROPPED_SLOTS),
+      academicAssignments: withoutDroppedSlots(withoutRetiredSlots(assignmentMerge.merged, academyRepairs().RETIRED_ASSIGNMENT_SLOTS), academyRepairs().DROPPED_SLOTS),
       peDailyLog,
       peWorkoutLog: [...state.peWorkoutLog, ...newWorkouts].sort((a, b) =>
         (a.date || '').localeCompare(b.date || '')
@@ -9942,8 +9943,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
       assignments: freshPlanner
         .filter((a) => !a.deletedAt)
         .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || '')),
-      academicBooks: freshBooks,
-      academicAssignments: withoutRetiredSlots(freshAcademicAssignments, academyRepairs().RETIRED_ASSIGNMENT_SLOTS)
+      academicBooks: withoutDroppedSlots(freshBooks, academyRepairs().DROPPED_SLOTS),
+      academicAssignments: withoutDroppedSlots(withoutRetiredSlots(freshAcademicAssignments, academyRepairs().RETIRED_ASSIGNMENT_SLOTS), academyRepairs().DROPPED_SLOTS)
     });
 
     /**

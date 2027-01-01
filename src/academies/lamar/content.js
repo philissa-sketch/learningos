@@ -38,7 +38,7 @@ import { KHAN_FIRST_SEED, KHAN_RETITLES, KHAN_SEED_BATCHES, KHAN_URL_FIXES } fro
 import { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, LEGACY_GRAMMAR_TITLES, generalGrammarUnitByUrl, grammarRowTitle, grammarUnitUrl, khanGrammarUnitByUrl, khanGrammarUnitForUrl } from './data/khan/grammarCourseOrder.js';
 import { SCIENCE_CANONICAL_KEYS, SCIENCE_CANONICAL_TITLES, SCIENCE_COURSES, SCIENCE_COURSE_CHALLENGES, scienceCanonicalRow, scienceCourseChallengeRows, scienceCourseForUrl, scienceCoverageByCourse, scienceRowsFor } from './data/khan/scienceSequence.js';
 import { allLessons } from './data/lessons/index.js';
-import { ASSIGNMENT_CORRECTIONS, ASSIGNMENT_RETITLES, BOOK_SWAPS, RETIRED_ASSIGNMENT_SLOTS } from './data/migrations/assignmentMigrations.js';
+import { ASSIGNMENT_CORRECTIONS, ASSIGNMENT_RETITLES, BOOK_SWAPS, DROPPED_SLOTS, RETIRED_ASSIGNMENT_SLOTS } from './data/migrations/assignmentMigrations.js';
 import { CALENDAR_ADJUSTMENTS, GARDEN_CHECK_PAUSE, LATE_WORK_DATES, PLANNER_PAUSE, RETIRED_ATTEMPTS } from './data/migrations/lateWork.js';
 import { navGroups, navParentTab, navSchoolName, navSchoolTagline } from './data/nav/nav.js';
 import { EXERCISE_DEMO_VIDEOS } from './data/pe/exerciseDemoVideos.js';
@@ -92,7 +92,7 @@ export const khanSequences = { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, KHAN_ROW_TIP
 
 export const lessons = { allLessons };
 
-export const migrations = { ASSIGNMENT_CORRECTIONS, ASSIGNMENT_RETITLES, BOOK_SWAPS, CALENDAR_ADJUSTMENTS, GARDEN_CHECK_PAUSE, LATE_WORK_DATES, PLANNER_PAUSE, RETIRED_ASSIGNMENT_SLOTS, RETIRED_ATTEMPTS };
+export const migrations = { ASSIGNMENT_CORRECTIONS, ASSIGNMENT_RETITLES, BOOK_SWAPS, CALENDAR_ADJUSTMENTS, DROPPED_SLOTS, GARDEN_CHECK_PAUSE, LATE_WORK_DATES, PLANNER_PAUSE, RETIRED_ASSIGNMENT_SLOTS, RETIRED_ATTEMPTS };
 
 export const nav = { navGroups, navParentTab, navSchoolName, navSchoolTagline };
 
