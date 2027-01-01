@@ -89,7 +89,7 @@ console.log('\n--- 2. the school supplies them, optionally ---');
    * being retired deliberately.
    */
   // 30 since Dec 28, 2026: the dropped Body systems slot took its correction with it.
-  ok('the corrections came across', Object.keys(repairs.ASSIGNMENT_CORRECTIONS || {}).length === 30,
+  ok('the corrections came across', Object.keys(repairs.ASSIGNMENT_CORRECTIONS || {}).length === 29, // 29 since Jan 1, 2027: the genealogy paper's correction left with its slot
     `${Object.keys(repairs.ASSIGNMENT_CORRECTIONS || {}).length} — the move must not drop one`);
   /**
    * Two, not three. `asg::aerospace::Q2::2` was removed on Sept 28, 2026: it

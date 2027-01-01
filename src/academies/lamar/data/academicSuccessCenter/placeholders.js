@@ -100,7 +100,6 @@ export const subjectBookPlaceholders = {
   ],
   socialStudies: [
     { slotId: 'book::socialStudies::1', type: 'Required', title: 'A Long Walk to Water', author: 'Linda Sue Park', note: 'World regional history read (Africa, Middle East, or Southern/Eastern Asia)' },
-    { slotId: 'book::socialStudies::2', type: 'Recommended', title: 'National Geographic Kids Guide to Genealogy', author: 'T. J. Resler', note: 'Genealogy or family-history-methods read' },
     { slotId: 'book::socialStudies::3', type: 'Required', title: 'Red-Tail Angels: The Story of the Tuskegee Airmen of World War II', author: 'Patricia C. McKissack and Fredrick L. McKissack', blackExcellence: true, note: 'Black American Excellence — Black American history, aviation, or civil-rights read pairing with the Trailblazers unit (see the Black American Excellence Library for real, verified titles)' }
   ],
   // Aerospace, Science, and Technology did not exist as built subjects
@@ -361,7 +360,6 @@ export const quarterlyAcademicPlaceholders = {
        * for a month. The book itself stays: asg::socialStudies::Q1::2 is still
        * the Red-Tail Angels reading, and its note no longer promises a report.
        */
-      { slotId: 'asg::socialStudies::Q2::2', type: 'Research Paper', needsLesson: 'ss7-evaluating-historical-evidence-2', format: 'historical-investigation', dueDate: '2026-12-04', title: 'Family history research paper — one ancestor, three independent sources', note: 'Pick one ancestor. Find three independent sources about them — a census record, a certificate, a newspaper page, or an interview you record with a relative. Say what each source claims, where two of them agree, and what you could not confirm. Include a short family tree showing where this person sits.' }
     ],
     // Q3 now holds Geography, Government & Political Systems, and Economics.
     'Q3 2026-2027': [
