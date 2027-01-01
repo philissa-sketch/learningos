@@ -1138,28 +1138,9 @@ export function MissionControlDashboard({
         * On a weekend or a holiday it does not appear at all: there is no
         * school day to open.
         */}
-      {onOpenMorningMeeting
-        && todayPattern.kind !== 'weekend'
-        && todayPattern.kind !== 'holiday'
-        && !morningMeetings[todayDateStr()]?.completedAt && (
-        <button
-          type="button"
-          onClick={onOpenMorningMeeting}
-          className="flex w-full items-center gap-4 rounded-xl border border-signal-cyan/40 bg-signal-cyan/10 px-4 py-3 text-left transition hover:bg-signal-cyan/20"
-        >
-          <span className="font-display text-2xl" aria-hidden="true">☀</span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-sm font-700 text-signal-cyan">
-              Start with the Morning Meeting
-            </span>
-            <span className="mt-0.5 block text-xs text-ink-400">
-              Check for a new version, trade files with {guardianWord()}, see what today holds, and ask
-              anything you are unsure about. 8:30–9:00.
-            </span>
-          </span>
-          <span className="shrink-0 font-display text-sm text-signal-cyan" aria-hidden="true">→</span>
-        </button>
-      )}
+      {/* Jan 1, 2027: the Morning Meeting link moved down, right under the
+          bell on top of the Today list (the parent: "He hasn't been going in
+          there"). */}
 
       {/* Commander Nova greets him here — first thing on the first screen of
           the day, and the place he lands after time away. Read-only; it can
@@ -1267,6 +1248,33 @@ export function MissionControlDashboard({
           Today
         </p>
         <div className="mb-3"><ClassBellCard showDay={false} /></div>
+        {/* THE MORNING MEETING, RIGHT AFTER THE BELL. (Jan 1, 2027.) The
+            parent: "Add the morning meeting Link at the top of his page after
+            the Bell. He hasn't been going in there." Gone once he has run it. */}
+        {onOpenMorningMeeting
+          && todayPattern.kind !== 'weekend'
+          && todayPattern.kind !== 'holiday'
+          && !morningMeetings[todayDateStr()]?.completedAt && (
+            <div className="mb-3">
+          <button
+            type="button"
+            onClick={onOpenMorningMeeting}
+            className="flex w-full items-center gap-4 rounded-xl border border-signal-cyan/40 bg-signal-cyan/10 px-4 py-3 text-left transition hover:bg-signal-cyan/20"
+          >
+            <span className="font-display text-2xl" aria-hidden="true">☀</span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-sm font-700 text-signal-cyan">
+                Start with the Morning Meeting
+              </span>
+              <span className="mt-0.5 block text-xs text-ink-400">
+                Check for a new version, trade files with {guardianWord()}, see what today holds, and ask
+                anything you are unsure about. {whenFor(BLOCK_FOR_SUBJECT.morningMeeting)}.
+              </span>
+            </span>
+            <span className="shrink-0 font-display text-sm text-signal-cyan" aria-hidden="true">→</span>
+          </button>
+            </div>
+        )}
         <div className="overflow-hidden rounded-xl border border-space-700 bg-space-800">
           <TimetableOrder
             blocks={scheduleBlocks}
