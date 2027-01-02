@@ -124,9 +124,16 @@ export function TodayRow({
    * is told it in the place he is going to be looking.
    */
   highlight,      // the first mission of the day — marked, not moved
+  /**
+   * LESSON STEPS, FOLDED AWAY UNTIL HE OPENS THEM. (Jan 2, 2027.) The school's
+   * short loop for this kind of block (warm-up, practice, notebook, self-
+   * check). Folded by default so the day stays one clean list.
+   */
+  steps,
   onAction,
   actionLabel
 }) {
+  const [stepsOpen, setStepsOpen] = useState(false);
   const isDone = kind === 'done';
 
   /**
@@ -239,6 +246,23 @@ export function TodayRow({
           </span>
         )}
         {detail && <span className="block truncate text-xs text-ink-500">{detail}</span>}
+        {Array.isArray(steps) && steps.length > 0 && !isDone && (
+          <span className="mt-0.5 block text-xs">
+            <button
+              type="button"
+              onClick={() => setStepsOpen((o) => !o)}
+              aria-expanded={stepsOpen}
+              className="text-signal-cyan hover:underline"
+            >
+              {stepsOpen ? 'Hide lesson steps' : 'Lesson steps'}
+            </button>
+            {stepsOpen && (
+              <ol className="mt-1 list-decimal space-y-0.5 pl-4 text-ink-300">
+                {steps.map((s) => <li key={s}>{s}</li>)}
+              </ol>
+            )}
+          </span>
+        )}
         {progressNote ? (
           <span
             className={
@@ -329,6 +353,7 @@ export function QuietTile({ title, detail, badge, onOpen }) {
     </button>
   );
 }
+import { useState } from 'react';
 import { academyContent } from '../../content/academyContent.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 

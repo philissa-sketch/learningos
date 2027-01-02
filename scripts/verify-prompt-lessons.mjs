@@ -64,7 +64,7 @@ const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 console.log('\n--- 1. every journal form is taught ---');
 {
   const missing = writingPrompts.filter((p) => !lessonForPrompt(p.id)).map((p) => p.id);
-  ok('all 14 prompts carry a structure lesson', missing.length === 0, missing.join(', '));
+  ok('all 15 prompts carry a structure lesson (Friday engineer prompt added Jan 2, 2027)', missing.length === 0, missing.join(', '));
   ok('...and no lesson points at a prompt that does not exist',
     Object.keys(PROMPT_LESSONS).every((id) => writingPrompts.some((p) => p.id === id)),
     Object.keys(PROMPT_LESSONS).filter((id) => !writingPrompts.some((p) => p.id === id)).join(', '));

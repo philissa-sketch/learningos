@@ -319,7 +319,9 @@ console.log('\n--- 4. his row has exactly one control, and it is the harmless on
     !/confirming/.test(row) && !/Done on Khan\?/.test(row),
     'a confirm for an action that no longer exists invites the action back');
   ok('...and no unused react hooks were left behind',
-    !/useState|useEffect/.test(row),
+    // Jan 2, 2027: the folded lesson steps use useState; the rule is that
+    // every hook imported is used.
+    !/useEffect/.test(row) && (!/useState/.test(row) || /useState\(false\)/.test(row)),
     'an unused import is a small thing that fails a build on a stricter day');
 
   ok('the daily tick survives, and it is the only control', /onToggleDaily/.test(row));
