@@ -126,6 +126,31 @@ if (academyUnderTest === 'lamar') {
   }
 }
 
+// --- the semester grade (Jan 2, 2027) --------------------------------------
+{
+  const g = await import(moduleUrl('src/lib/semesterGrade.js'));
+  const W = { tests: 50, quizzes: 20, written: 20, practice: 10 };
+  const all = g.weightedByCategory([
+    { category: 'tests', value: 0.8 }, { category: 'quizzes', value: 0.9 },
+    { category: 'written', value: 0.7 }, { category: 'practice', value: 1 }
+  ], W);
+  ok(Math.abs(all.average - (0.8 * 50 + 0.9 * 20 + 0.7 * 20 + 1 * 10) / 100) < 1e-9, 'the four categories blend 50/20/20/10');
+  const some = g.weightedByCategory([{ category: 'tests', value: 0.8 }, { category: 'practice', value: 0.5 }], W);
+  ok(Math.abs(some.average - (0.8 * 50 + 0.5 * 10) / 60) < 1e-9, 'an empty category is left out, not counted as zero');
+  ok(g.weightedByCategory([], W).average === null, 'no work yet, no grade');
+  ok(g.inSemester('2027-01-04T10:00:00Z', '2027-01-04') && !g.inSemester('2026-12-21', '2027-01-04'), 'only work from the start date counts');
+  const store = read('src/store/useAppStore.js');
+  ok(/semester,\n\s*assessedCount: allScores\.length/.test(store), 'each subject row carries its semester grade');
+  ok(/isQuarterlyExam \? 'tests' : 'practice'/.test(store) && /category: 'quizzes'/.test(store) && /category: 'written'/.test(store),
+    'exams and Khan units are tests, word tests are quizzes, lessons are practice, writing and projects are written');
+  ok(/row\.semester &&/.test(read('src/components/Dashboard/StudentGradesCard.jsx')) && /row\.semester &&/.test(read('src/components/Dashboard/ParentDashboard.jsx')),
+    'both grade cards show it');
+  if (academyUnderTest === 'lamar') {
+    const gr = content.timetable?.CATCH_UP_PLAN?.grading;
+    ok(gr?.from === '2027-01-04' && JSON.stringify(gr.weights) === JSON.stringify(W), 'the school grades semester 2 at 50/20/20/10 from Jan 4');
+  }
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) { console.log(`\n${failures.length} CHECK(S) FAILED`); process.exit(1); }
 console.log('\nALL CHECKS PASSED');

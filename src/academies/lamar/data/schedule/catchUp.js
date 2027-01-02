@@ -41,6 +41,14 @@ export const CATCH_UP_PLAN = Object.freeze({
   // Unit done only at 80%+; under it, 2 school days of practice on the
   // missed skills, then a retake. Newest score counts. (lib/unitMastery.js)
   mastery: Object.freeze({ passPercent: 80, retakeAfterDays: 2 }),
+  // Semester grade (lib/semesterGrade.js): unit tests and exams 50, Friday
+  // quizzes 20, written work 20, practice 10. Work before `from` keeps the
+  // grades it already has.
+  grading: Object.freeze({
+    from: '2027-01-04',
+    label: 'Semester 2',
+    weights: Object.freeze({ tests: 50, quizzes: 20, written: 20, practice: 10 })
+  }),
   skipOnToday: Object.freeze([
     Object.freeze({ subject: 'reading', strand: 'language-arts' }),
     Object.freeze({ subject: 'socialStudies' })

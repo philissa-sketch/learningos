@@ -221,6 +221,7 @@ import {
 import { academyContent } from '../content/academyContent.js';
 import { catchUpPlanFor } from '../content/slots/timetable.js';
 import { unitTestResult, awaitingRetake } from '../lib/unitMastery.js';
+import { weightedByCategory, inSemester } from '../lib/semesterGrade.js';
 import { catalogRewardRows as slotCatalogRewardRows } from '../content/slots/rewards.js';
 import { canonicalSubject as canonicalSubjectFor, strandsForSubject as strandsForSubjectFor } from '../content/slots/subjects.js';
 import { optionalContent } from '../content/slots/optional.js';
@@ -11380,6 +11381,55 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         ...reflectionQuarters.map((q) => ({ value: q.percent / 100, weight: 1 }))
       ];
 
+      /**
+       * THE SEMESTER GRADE (Jan 2, 2027). The approved semester plan weights
+       * work by kind: unit tests and exams 50, Friday quizzes 20, written work
+       * 20, practice 10. Only work from the plan's start date counts, so the
+       * first semester's grades stay exactly as they were. Shown beside the
+       * year grade; see lib/semesterGrade.js.
+       */
+      const grading = catchUpPlanFor(academyContent(), new Date())?.grading || null;
+      let semester = null;
+      if (grading?.from && grading.weights) {
+        const from = grading.from;
+        // The quarters the semester covers: the one it starts in and the
+        // next one (a semester is two quarters).
+        const startDay = new Date(from + 'T12:00:00');
+        const later = new Date(startDay.getTime() + 75 * 86400000);
+        const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const semQuarters = new Set([from, isoDay(later)].map((d) => quarterLabelForDate(d)).filter(Boolean));
+        const lessonDate = (l) => state.lessonProgress[l.id]?.lastCompletedDate;
+        const items = [
+          ...attemptedLessons.filter((l) => inSemester(lessonDate(l), from)).map((l) => ({
+            category: l.isQuarterlyExam ? 'tests' : 'practice',
+            value: state.lessonProgress[l.id]?.bestAccuracy ?? 0
+          })),
+          ...khanGraded.filter((a) => inSemester(a.gradedAt || a.completedAt, from))
+            .map((a) => ({ category: 'tests', value: a.gradePercent / 100 })),
+          ...(subject === 'reading'
+            ? ['spelling', 'vocabulary'].flatMap((skill) => (state.weeklyWords?.[skill]?.quizHistory || [])
+              .filter((r) => typeof r?.percent === 'number' && inSemester(r.date || r.weekStartDate, from))
+              .map((r) => ({ category: 'quizzes', value: r.percent / 100 })))
+            : []),
+          ...assignmentGraded.filter((r) => inSemester(r.a.completedAt || r.a.gradedAt, from))
+            .map((r) => ({ category: 'written', value: r.pct / 100 })),
+          ...writingGraded.filter((e) => inSemester(e.gradedAt || e.completedAt, from))
+            .map((e) => ({ category: 'written', value: e.gradePercent / 100 })),
+          ...reflectionGraded.filter((r) => inSemester(r.e.gradedAt || r.e.completedAt, from))
+            .map((r) => ({ category: 'written', value: r.pct / 100 })),
+          ...missionRows.filter((m) => semQuarters.has(m.quarter))
+            .map((m) => ({ category: 'written', value: m.value }))
+        ];
+        const { average, byCategory } = weightedByCategory(items, grading.weights);
+        semester = average === null ? null : {
+          label: grading.label || 'Semester',
+          from,
+          averageAccuracy: average,
+          letterGrade: accuracyToLetterGrade(average),
+          byCategory
+        };
+      }
+
       let averageAccuracy = null;
       let letterGrade = null;
       if (allScores.length > 0) {
@@ -11527,6 +11577,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         missionGradedCount: missionRows.length,
         missionRows,
         missionEvidence: missionEvidencePhrase(missionRows),
+        semester,
         assessedCount: allScores.length
       };
     });

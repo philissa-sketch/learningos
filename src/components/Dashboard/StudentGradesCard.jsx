@@ -95,6 +95,12 @@ export function StudentGradesCard() {
                 </span>
               </span>
             </div>
+            {row.semester && (
+              <p className="mt-1 text-xs text-ink-300">
+                {row.semester.label}: <span className="font-700 text-ink-100">{row.semester.letterGrade} · {Math.round(row.semester.averageAccuracy * 100)}%</span>
+                <span className="text-ink-500"> (tests 50 · Friday quizzes 20 · written 20 · practice 10)</span>
+              </p>
+            )}
             <p className="mt-0.5 text-xs text-ink-500">
               {row.attemptedCount > 0 && `${row.mastered} of ${row.totalLessons} lessons mastered`}
               {row.attemptedCount > 0 && row.khanGradedCount > 0 && ' · '}
