@@ -3255,6 +3255,12 @@ function ReportCardSection() {
                 <span className="rounded-lg border border-space-600 px-3 py-1 text-sm text-ink-500">Not yet graded</span>
               )}
             </div>
+            {row.semester && (
+              <p className="mt-1 text-xs text-ink-300">
+                {row.semester.label}: <span className="font-700 text-ink-100">{row.semester.letterGrade} · {Math.round(row.semester.averageAccuracy * 100)}%</span>
+                <span className="text-ink-500"> (tests 50 · Friday quizzes 20 · written 20 · practice 10)</span>
+              </p>
+            )}
 
             {row.isParticipation ? (
               <p className="mt-2 text-xs text-ink-500">

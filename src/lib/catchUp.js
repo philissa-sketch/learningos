@@ -51,3 +51,13 @@ export function catchUpItem(rows, plan, strandOf) {
   }
   return plan.then?.lessonSubject ? { lessonSubject: plan.then.lessonSubject, label: plan.then.label } : null;
 }
+
+/**
+ * True when the plan takes this row's course off the learner's day (the
+ * plan's `skipOnToday` entries). The row and its grade are kept; it is only
+ * not offered as today's work. (Jan 2, 2027.)
+ */
+export function skippedToday(row, plan, strandOf) {
+  if (!plan || !Array.isArray(plan.skipOnToday)) return false;
+  return plan.skipOnToday.some((entry) => matchesEntry(row, entry, strandOf));
+}

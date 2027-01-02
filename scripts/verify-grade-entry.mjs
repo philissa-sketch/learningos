@@ -98,7 +98,7 @@ console.log('\n--- 5. the fraction is kept, not just the percentage ---');
   ok('a typed percentage has no fraction to keep', parseScore('82').raw === null);
 
   const store = read('src/store/useAppStore.js');
-  ok('the store writes gradeRaw beside gradePercent', /gradeRaw, grade, completed: true/.test(store));
+  ok('the store writes gradeRaw beside gradePercent', /gradePercent, gradeRaw, grade,\s*completed: result\.passed/.test(store));
   /**
    * RUN, NOT GREPPED. (Nov 27, 2026.) This looked for the literal
    * `gradePercent: null, gradeRaw: null` in the store. The callers that each

@@ -286,8 +286,10 @@ console.log('\n--- 3. a score is what finishes a unit, and it pays once ---');
     ['setKhanAcademyAssignmentGrade', 'the letter-only entry']
   ]) {
     const i = store.indexOf('async ' + name + '(');
-    const fn = store.slice(i, i + 2600);
-    ok(label + ' marks the unit completed', /completed: true/.test(fn));
+    const fn = store.slice(i, i + 4200);
+    // Jan 2, 2027: from the semester plan start a unit completes when it is
+    // passed (lib/unitMastery.js); the letter-only path still completes.
+    ok(label + ' marks the unit completed', /completed: true/.test(fn) || /completed: result\.passed/.test(fn));
     ok('...and pays the unit XP through the shared award', /_unitXpChanges\(existing\)/.test(fn));
     ok('...and persists the new total', /saveMeta\(\{ xp: award\.xp/.test(fn),
       'XP held only in memory is XP lost when she closes the tab');

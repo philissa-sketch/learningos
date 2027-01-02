@@ -219,6 +219,9 @@ import {
   cryptoAvailable
 } from '../lib/parentAuth.js';
 import { academyContent } from '../content/academyContent.js';
+import { catchUpPlanFor } from '../content/slots/timetable.js';
+import { unitTestResult, awaitingRetake } from '../lib/unitMastery.js';
+import { weightedByCategory, inSemester } from '../lib/semesterGrade.js';
 import { catalogRewardRows as slotCatalogRewardRows } from '../content/slots/rewards.js';
 import { canonicalSubject as canonicalSubjectFor, strandsForSubject as strandsForSubjectFor } from '../content/slots/subjects.js';
 import { optionalContent } from '../content/slots/optional.js';
@@ -2080,6 +2083,61 @@ export function migrateSavedSchedule(saved) {
       });
       next.push(...ADDED.map((b) => ({ ...b })));
       blocks = next;
+      changed = true;
+    }
+  }
+
+  /*
+   * ---- SECOND SEMESTER: AEROSPACE AND TECHNOLOGY DAILY (Jan 2, 2027). ----
+   *
+   * The parent approved the research-based semester plan on Jan 1. This
+   * school exists to train an aerospace engineer, and the plan gives that
+   * work real daily time: Aerospace every day at 10:45, Technology Mon-Thu
+   * at 1:30 in the old catch-up slot (the parent chose "both daily, 30 min
+   * each" on a card). The back work that slot held now continues in each
+   * subject's own block (see the school's CATCH_UP_PLAN). The after-school
+   * outdoor blocks (block-11, block-11b) stop: their builds become
+   * engineering projects inside Aerospace and Technology. Friday
+   * 1:30 becomes the plan's test and review time.
+   *
+   * Re-cuts only a timetable still exactly as the Q3 step above left it, and
+   * names every value it replaces:
+   *   block-9   days [1,3,5]                 -> every day
+   *   block-9b  10:45-11:15, days [2,4]      -> 13:30-14:00, days [1,2,3,4]
+   *   block-cu  days [1,2,3,4]               -> days [] (kept, hidden)
+   *   block-1r  label "Review — questions back from earlier lessons"
+   *                                          -> "Friday test & review — ..."
+   *   block-11  days [5]                     -> days []
+   *   block-11b paused to 2027-03-01         -> days [], pause removed
+   */
+  {
+    const same = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => x === b[i]);
+    const find = (id) => blocks.find((x) => x && x.id === id);
+    const b9 = find('block-9');
+    const b9b = find('block-9b');
+    const bcu = find('block-cu');
+    const ready = b9 && b9.startTime === '10:45' && b9.endTime === '11:15' && same(b9.days, [1, 3, 5]) &&
+      b9b && b9b.startTime === '10:45' && b9b.endTime === '11:15' && same(b9b.days, [2, 4]) &&
+      bcu && bcu.startTime === '13:30' && bcu.endTime === '14:00' && same(bcu.days, [1, 2, 3, 4]);
+    if (ready) {
+      blocks = blocks.map((b) => {
+        if (!b) return b;
+        if (b.id === 'block-9') {
+          const { days, ...rest } = b;
+          return rest;
+        }
+        if (b.id === 'block-9b') return { ...b, startTime: '13:30', endTime: '14:00', days: [1, 2, 3, 4] };
+        if (b.id === 'block-cu') return { ...b, days: [] };
+        if (b.id === 'block-1r' && b.label === 'Review — questions back from earlier lessons') {
+          return { ...b, label: 'Friday test & review — unit tests, mixed math review, retakes' };
+        }
+        if (b.id === 'block-11' && same(b.days, [5])) return { ...b, days: [] };
+        if (b.id === 'block-11b' && b.pause && b.pause.until === '2027-03-01') {
+          const { pause, ...rest } = b;
+          return { ...rest, days: [] };
+        }
+        return b;
+      });
       changed = true;
     }
   }
@@ -8652,10 +8710,13 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
           gradeRaw: row.gradeRaw ?? null,
           gradedAt: row.gradedAt ?? null,
           completed,
-          completedAt
+          completedAt,
+          // The retake rule travels with the grade (lib/unitMastery.js).
+          retakeOn: completed ? null : (row.retakeOn ?? null),
+          ...(Array.isArray(row.attempts) ? { attempts: row.attempts } : {})
         });
       } else if (completed && !local.completed) {
-        khanGradeUpdates.push({ id: local.id, completed, completedAt });
+        khanGradeUpdates.push({ id: local.id, completed, completedAt, retakeOn: null });
       }
     }
 
@@ -11320,6 +11381,55 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         ...reflectionQuarters.map((q) => ({ value: q.percent / 100, weight: 1 }))
       ];
 
+      /**
+       * THE SEMESTER GRADE (Jan 2, 2027). The approved semester plan weights
+       * work by kind: unit tests and exams 50, Friday quizzes 20, written work
+       * 20, practice 10. Only work from the plan's start date counts, so the
+       * first semester's grades stay exactly as they were. Shown beside the
+       * year grade; see lib/semesterGrade.js.
+       */
+      const grading = catchUpPlanFor(academyContent(), new Date())?.grading || null;
+      let semester = null;
+      if (grading?.from && grading.weights) {
+        const from = grading.from;
+        // The quarters the semester covers: the one it starts in and the
+        // next one (a semester is two quarters).
+        const startDay = new Date(from + 'T12:00:00');
+        const later = new Date(startDay.getTime() + 75 * 86400000);
+        const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const semQuarters = new Set([from, isoDay(later)].map((d) => quarterLabelForDate(d)).filter(Boolean));
+        const lessonDate = (l) => state.lessonProgress[l.id]?.lastCompletedDate;
+        const items = [
+          ...attemptedLessons.filter((l) => inSemester(lessonDate(l), from)).map((l) => ({
+            category: l.isQuarterlyExam ? 'tests' : 'practice',
+            value: state.lessonProgress[l.id]?.bestAccuracy ?? 0
+          })),
+          ...khanGraded.filter((a) => inSemester(a.gradedAt || a.completedAt, from))
+            .map((a) => ({ category: 'tests', value: a.gradePercent / 100 })),
+          ...(subject === 'reading'
+            ? ['spelling', 'vocabulary'].flatMap((skill) => (state.weeklyWords?.[skill]?.quizHistory || [])
+              .filter((r) => typeof r?.percent === 'number' && inSemester(r.date || r.weekStartDate, from))
+              .map((r) => ({ category: 'quizzes', value: r.percent / 100 })))
+            : []),
+          ...assignmentGraded.filter((r) => inSemester(r.a.completedAt || r.a.gradedAt, from))
+            .map((r) => ({ category: 'written', value: r.pct / 100 })),
+          ...writingGraded.filter((e) => inSemester(e.gradedAt || e.completedAt, from))
+            .map((e) => ({ category: 'written', value: e.gradePercent / 100 })),
+          ...reflectionGraded.filter((r) => inSemester(r.e.gradedAt || r.e.completedAt, from))
+            .map((r) => ({ category: 'written', value: r.pct / 100 })),
+          ...missionRows.filter((m) => semQuarters.has(m.quarter))
+            .map((m) => ({ category: 'written', value: m.value }))
+        ];
+        const { average, byCategory } = weightedByCategory(items, grading.weights);
+        semester = average === null ? null : {
+          label: grading.label || 'Semester',
+          from,
+          averageAccuracy: average,
+          letterGrade: accuracyToLetterGrade(average),
+          byCategory
+        };
+      }
+
       let averageAccuracy = null;
       let letterGrade = null;
       if (allScores.length > 0) {
@@ -11467,6 +11577,7 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
         missionGradedCount: missionRows.length,
         missionRows,
         missionEvidence: missionEvidencePhrase(missionRows),
+        semester,
         assessedCount: allScores.length
       };
     });
@@ -13440,9 +13551,24 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
      * something the percentage cannot: the test had eleven questions on it.
      */
     const gradeRaw = (raw || '').trim() || null;
-    const award = get()._unitXpChanges(existing);
+    /**
+     * MASTERY (Jan 2, 2027). From the school's semester plan start, a unit is
+     * finished only at its pass mark; under it the score is kept, the unit
+     * stays open and a retake date is set. The newest score counts. The XP
+     * for a unit is paid when it is passed. See lib/unitMastery.js.
+     */
+    const semesterPlan = catchUpPlanFor(academyContent(), new Date());
+    const result = unitTestResult({ percent: gradePercent, row: existing, plan: semesterPlan });
+    const award = result.passed ? get()._unitXpChanges(existing) : null;
+    const attempts = semesterPlan?.mastery
+      ? [...(Array.isArray(existing.attempts) ? existing.attempts : []), { percent: gradePercent, at: new Date().toISOString() }]
+      : existing.attempts;
     const changes = {
-      gradePercent, gradeRaw, grade, completed: true, completedAt,
+      gradePercent, gradeRaw, grade,
+      completed: result.passed,
+      completedAt: result.passed ? completedAt : null,
+      retakeOn: result.retakeOn,
+      ...(attempts ? { attempts } : {}),
       gradedAt: new Date().toISOString(),
       ...(award ? award.rowChanges : {})
     };
@@ -13519,7 +13645,8 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
     for (const item of fills) {
       const now = (get().khanAcademyAssignments || []).find((a) => a.id === item?.unit?.id);
       const graded = now && (now.grade || (now.gradePercent !== null && now.gradePercent !== undefined && now.gradePercent !== ''));
-      if (!now || graded) { skipped++; continue; }
+      // A unit waiting for its retake takes the new score (newest counts).
+      if (!now || (graded && !awaitingRetake(now))) { skipped++; continue; }
       await get().setKhanAcademyAssignmentPercent(now.id, item.percent, item.raw || null);
       const marker = { gradeSource: 'khan-csv', gradeSourceTitle: item.khanTitle || null };
       set({

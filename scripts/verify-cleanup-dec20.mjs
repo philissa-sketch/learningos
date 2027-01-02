@@ -98,7 +98,9 @@ if (academyUnderTest === 'lamar') {
 
   // Paused blocks come back on their dates.
   const mar = withToday('2027-03-01', () => migrateSavedSchedule(out));
-  ok(JSON.stringify(at(mar, 'block-11b').days) === '[1,2,3,4]' && !at(mar, 'block-11b').pause, 'Mar 1: the weekday garden check is back');
+  // Jan 2, 2027: the approved semester plan stops this block for good (its
+  // builds move into engineering projects), so it does not come back.
+  ok(JSON.stringify(at(mar, 'block-11b').days) === '[]' && !at(mar, 'block-11b').pause, 'Mar 1: the weekday check stays off (semester plan, Jan 2)');
   ok(at(mar, 'block-9c').pause, '...and Robotics is still paused');
   const apr = withToday('2027-04-05', () => migrateSavedSchedule(mar));
   ok(!('days' in at(apr, 'block-9c')) && !at(apr, 'block-9c').pause, 'Apr 5: Robotics is back every day');

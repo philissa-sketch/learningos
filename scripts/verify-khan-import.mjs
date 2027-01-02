@@ -105,7 +105,7 @@ const store = read('src/store/useAppStore.js');
 const body = store.slice(store.indexOf('async importKhanScores('), store.indexOf('// ---- Gamification: coins'));
 ok(/setKhanAcademyAssignmentPercent\(/.test(body), 'import writes through setKhanAcademyAssignmentPercent');
 ok(!/delete[A-Za-z]*\(/.test(body), 'import never calls a delete function');
-ok(/graded\)\s*\{\s*skipped\+\+/.test(body), 'import re-checks and skips a unit graded since the preview');
+ok(/\(graded && !awaitingRetake\(now\)\)\)\s*\{\s*skipped\+\+/.test(body), 'import re-checks and skips a unit graded since the preview (unless it is waiting for a retake)');
 const panel = read('src/components/Dashboard/KhanImportPanel.jsx');
 const onImport = panel.slice(panel.indexOf('async function onImport'));
 ok(onImport.indexOf('backUpFirst()') > -1 && onImport.indexOf('backUpFirst()') < onImport.indexOf('importKhanScores('), 'panel backs up before importing');

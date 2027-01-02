@@ -22,6 +22,10 @@ import fs from 'node:fs';
 // The real parsers, not stand-ins: a fake that disagreed with them would make
 // this guard green over a store that rejects what she actually types.
 import { percentToLetter, parsePercent } from '../src/lib/gradeScale.js';
+import { unitTestResult, awaitingRetake } from '../src/lib/unitMastery.js';
+
+// The school's semester plan, switched per test (null = no mastery rule).
+let planForTest = null;
 
 let pass = 0;
 const fails = [];
@@ -68,6 +72,8 @@ function harness(rows, { xp = 0 } = {}) {
     updateKhanAcademyAssignmentRecord: async (id, changes) => { writes.push({ id, changes }); },
     saveMeta: async () => {},
     percentToLetter, parsePercent,
+    unitTestResult, awaitingRetake,
+    academyContent: () => ({}), catchUpPlanFor: () => planForTest,
     getCurrentRank: () => 'rank', totalMasteredCount: () => 0
   };
   Object.assign(store, new Function(
@@ -176,6 +182,25 @@ const CLEARED = (r) => r.completed === false && r.completedAt === null && r.grad
     'the shared definition clears completion — without this line the audited row returns');
   ok(!/unitXpAwardedAt/.test(bodies._khanGradeClearedChanges),
     'and it deliberately leaves the XP receipt alone');
+}
+
+// ---- 7. the semester mastery rule (Jan 2, 2027) ----------------------------
+// Under the pass mark the score is a real grade on an OPEN unit: the retake
+// is owed. That is a grade without a completion on purpose, and only ever
+// with a retake date beside it.
+{
+  planForTest = { mastery: { passPercent: 80, retakeAfterDays: 2 } };
+  const h = harness([unit({ completed: false, grade: null, gradePercent: null, gradeRaw: null, unitXpAwardedAt: null })], { xp: 100 });
+  await h.store.setKhanAcademyAssignmentPercent(1, '70');
+  const r = h.state.khanAcademyAssignments[0];
+  ok(r.completed === false && r.gradePercent === 70 && Boolean(r.retakeOn), 'under 80% the score is kept, the unit stays open, a retake date is set');
+  ok(h.state.xp === 100, '...and no unit XP is paid yet');
+  ok(Array.isArray(r.attempts) && r.attempts.length === 1, '...and the try is recorded');
+  await h.store.setKhanAcademyAssignmentPercent(1, '85');
+  const r2 = h.state.khanAcademyAssignments[0];
+  ok(r2.completed === true && r2.gradePercent === 85 && r2.retakeOn === null, 'the retake at 85% finishes it; newest score counts');
+  ok(h.state.xp === 120 && r2.attempts.length === 2, '...pays the unit XP once and keeps both tries');
+  planForTest = null;
 }
 
 if (fails.length) {
