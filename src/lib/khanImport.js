@@ -234,6 +234,8 @@ export function planKhanImport({ records = [], cols = {}, units = [], student = 
     const { unit } = item;
     const hasPercent = Number.isFinite(Number(unit.gradePercent)) && unit.gradePercent !== null && unit.gradePercent !== '';
     if (!hasPercent && !unit.grade) plan.fill.push(item);
+    // Waiting for a retake (lib/unitMastery.js): a new score is the retake.
+    else if (!unit.completed && unit.retakeOn && (!hasPercent || Math.round(Number(unit.gradePercent)) !== item.percent)) plan.fill.push({ ...item, retake: true });
     else if (hasPercent && Math.round(Number(unit.gradePercent)) === item.percent) plan.same.push(item);
     else plan.different.push({ ...item, current: hasPercent ? `${Math.round(Number(unit.gradePercent))}%` : unit.grade });
   }

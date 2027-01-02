@@ -103,11 +103,15 @@ if (academyUnderTest === 'lamar') {
   ok(span(at(jan, 'block-2')) === '08:45-09:30', 'Jan 4: math is 45 minutes, right after Morning Meeting');
   ok(span(at(jan, 'block-7')) === '09:30-10:00', '...grammar follows it, every day');
   ok(span(at(jan, 'block-brk')) === '10:00-10:15', '...then a break');
-  ok(JSON.stringify(at(jan, 'block-9').days) === '[1,3,5]' && JSON.stringify(at(jan, 'block-9b').days) === '[2,4]',
-    'Aerospace Mon/Wed/Fri, Technology Tue/Thu');
+  // Jan 2, 2027: the approved semester plan runs Aerospace daily and moves
+  // Technology into the old catch-up slot, in the same pass (see
+  // verify-semester-plan.mjs).
+  ok(!Array.isArray(at(jan, 'block-9').days) && span(at(jan, 'block-9b')) === '13:30-14:00' &&
+    JSON.stringify(at(jan, 'block-9b').days) === '[1,2,3,4]',
+    'Aerospace every day, Technology Mon-Thu at 1:30');
   ok(JSON.stringify(at(jan, 'block-5').days) === '[1,3,5]' && JSON.stringify(at(jan, 'block-5c').days) === '[2,4]',
     'Science Mon/Wed/Fri, Social Studies Tue/Thu');
-  ok(JSON.stringify(at(jan, 'block-cu').days) === '[1,2,3,4]', 'catch-up Mon-Thu');
+  ok(JSON.stringify(at(jan, 'block-cu').days) === '[]', 'the catch-up slot is off (its time is Technology)');
   ok(JSON.stringify(at(jan, 'block-7a').days) === '[]', 'the daily writing drill is off');
   ok(span(at(jan, 'block-7d')) === '12:00-12:20' && span(at(jan, 'block-7w')) === '12:20-12:30' &&
     JSON.stringify(at(jan, 'block-7w').days) === '[2,3,4]', 'word practice Tue-Thu after a 20-minute Journal (parent, Dec 29)');

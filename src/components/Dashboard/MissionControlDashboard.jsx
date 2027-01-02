@@ -36,7 +36,8 @@ import {
 import { useToday } from '../../lib/useToday.js';
 import { academyContent } from '../../content/academyContent.js';
 import { dayPattern as slotDayPattern, subjectsForDay as slotSubjectsForDay, makeupWeekFor, catchUpPlanFor } from '../../content/slots/timetable.js';
-import { ownBlockCarryOver, catchUpItem } from '../../lib/catchUp.js';
+import { ownBlockCarryOver, catchUpItem, skippedToday } from '../../lib/catchUp.js';
+import { retakeNote } from '../../lib/unitMastery.js';
 import { getThisWeeksScheduledIds as slotGetThisWeeksScheduledIds } from '../../content/slots/writing.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 import { optionalContent } from '../../content/slots/optional.js';
@@ -453,6 +454,8 @@ export function MissionControlDashboard({
     // still shows the full list. That was the intent from the start; until
     // Aug 12 the Friday half of it was not actually true — see todaysSubjects.
     if (!DAILY_KHAN_SUBJECTS.includes(a.subject) && !todaysSubjects.includes(a.subject)) continue;
+    // The school's plan can take a Khan course off his day (Jan 2, 2027).
+    if (skippedToday(a, catchUpPlan, khanReadingStrand)) continue;
     if (!khanBySubject.has(a.subject)) khanBySubject.set(a.subject, []);
     khanBySubject.get(a.subject).push(a);
   }
@@ -1543,6 +1546,7 @@ export function MissionControlDashboard({
                 offTimetable={isOffTimetable(subject)}
                 title={next.skillTitle}
                 detail={
+                  (retakeNote(next) ? retakeNote(next) + ' · ' : '') +
                   (KHAN_ROW_TIPS[subject] ? KHAN_ROW_TIPS[subject] + ' · ' : '') +
                   khanLeftNote(open)
                 }
