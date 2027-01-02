@@ -49,6 +49,10 @@ export const CATCH_UP_PLAN = Object.freeze({
     label: 'Semester 2',
     weights: Object.freeze({ tests: 50, quizzes: 20, written: 20, practice: 10 })
   }),
+  // Friday 1:30 test and review (block-1r): mixed math review from earlier
+  // skills (interleaved practice, Rohrer RCT 62% vs 38%) and the "How would
+  // an engineer use this?" sentences.
+  friday: Object.freeze({ mathQuestions: 10, promptId: 'w7-engineer-friday' }),
   skipOnToday: Object.freeze([
     Object.freeze({ subject: 'reading', strand: 'language-arts' }),
     Object.freeze({ subject: 'socialStudies' })

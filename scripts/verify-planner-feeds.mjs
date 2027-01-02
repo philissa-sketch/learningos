@@ -1028,11 +1028,13 @@ console.log('\n--- 7. every journal item is dated somewhere ---');
    * check exists so that if a SECOND item ever goes undated it fails loudly,
    * instead of the exception quietly becoming the rule.
    */
-  const KNOWN_UNDATED = ['gd7-project-moisture-capstone'];
-  ok('the only undated item is the garden capstone, which is a decision not a bug',
+  // Jan 2, 2027: the Friday engineer prompt is never on the weekly schedule
+  // on purpose; the Friday review row opens it (CATCH_UP_PLAN.friday).
+  const KNOWN_UNDATED = ['gd7-project-moisture-capstone', 'w7-engineer-friday'];
+  ok('the only undated items are the garden capstone and the Friday prompt, both decisions not bugs',
     undated.every((id) => KNOWN_UNDATED.includes(id)),
     undated.filter((id) => !KNOWN_UNDATED.includes(id)).join(', '));
-  ok('...and it is still only one', undated.length <= 1, undated.join(', '));
+  ok('...and there are still only those', undated.length <= KNOWN_UNDATED.length, undated.join(', '));
 
   const garden = pf.scheduleForItem('gd7-project-sun-survey', { today: '2026-08-17' });
   ok('a garden build carries a school week like everything else',

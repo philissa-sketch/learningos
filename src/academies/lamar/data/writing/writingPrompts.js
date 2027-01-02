@@ -361,6 +361,26 @@ export const writingPrompts = [
     instructions:
       'Write a scientific observation entry: pick something happening around you right now (weather, a plant, an object in motion, anything) and describe exactly what you observe, using specific and measurable details where you can (time, size, color, speed, changes over time). Stick to what you actually observe, not guesses about why it happens.',
     minWords: 50
+  },
+  /**
+   * FRIDAY: HOW WOULD AN ENGINEER USE THIS? (Jan 2, 2027.) From the approved
+   * semester plan: each Friday he writes 2-3 sentences linking one thing he
+   * learned that week to aerospace work. Writing why a lesson matters to your
+   * own goal raised interest and grades in a randomized trial, most for
+   * students expecting to do poorly (Hulleman & Harackiewicz 2009). It is
+   * never on the weekly schedule; the Friday review row opens it
+   * (CATCH_UP_PLAN.friday). Counts as written work.
+   */
+  {
+    id: 'w7-engineer-friday',
+    subject: 'reading',
+    tier: 1,
+    category: 'skill',
+    title: 'How would an engineer use this?',
+    theme: 'Connecting this week\u2019s learning to aerospace engineering',
+    instructions:
+      'Pick one thing you learned this week in math, reading or science. In 2 to 3 sentences, explain how an aerospace engineer would use it. Name the job or the part of the plane, rocket or spacecraft.',
+    minWords: 30
   }
 ];
 

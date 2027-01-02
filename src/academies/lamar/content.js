@@ -73,6 +73,7 @@ import { EDCLUB_PORTAL_URL, ERGONOMICS_CHECKLIST, typingLessons } from './data/w
 import { vocabularyWordPool } from './data/writing/vocabularyWordPool.js';
 import { SCHOOL_YEAR_START, weeklyWritingSchedule } from './data/writing/weeklySchedule.js';
 import { writingPrompts } from './data/writing/writingPrompts.js';
+import { KHAN_LESSON_STEPS, WORD_PARTS } from './data/writing/semesterRoutines.js';
 
 export const academicCenter = { ACADEMIC_ASSIGNMENT_TYPES, ASSIGNMENT_CARD_SPLITS, ACADEMIC_BOOK_TYPES, ACADEMIC_SUBJECT_ORDER, ACADEMIC_SUCCESS_CENTER_QUARTER_ORDER, BLACK_EXCELLENCE_KNOWN_GAPS, BOOK_RANGE_LABELS, EXCLUDED_RANGES, RUBRIC_LEVELS, activeMilestone, assignmentCandidatesForSlot, availableDueDates, blackAmericanAuthorsForSubject, blackExcellenceBooksForSubject, bookRationale, bookRecommendations, candidatesForBook, criteriaForFormat, findFormat, formatsForType, hasMilestones, leadStatus, milestoneProgress, milestonesFor, nextAssignmentRecommendation, nextRecommendationForBook, quarterlyAcademicPlaceholders, rationaleFor, reflectionPromptFor, resolveSuggestedDueDate, sizeFor, startByFor, subjectBookPlaceholders, suggestedGradeFromRubric };
 
@@ -88,7 +89,7 @@ export const guide = { DAILY_LINE_COUNT, MORNING_QUESTIONS, NOVA_LINES, QUOTED, 
 
 export const khanSeed = { KHAN_FIRST_SEED, KHAN_RETITLES, KHAN_SEED_BATCHES, KHAN_URL_FIXES };
 
-export const khanSequences = { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, KHAN_ROW_TIPS, LEGACY_GRAMMAR_TITLES, SCIENCE_CANONICAL_KEYS, SCIENCE_CANONICAL_TITLES, SCIENCE_COURSES, SCIENCE_COURSE_CHALLENGES, generalGrammarUnitByUrl, grammarRowTitle, grammarUnitUrl, khanGrammarUnitByUrl, khanGrammarUnitForUrl, scienceCanonicalRow, scienceCourseChallengeRows, scienceCourseForUrl, scienceCoverageByCourse, scienceRowsFor };
+export const khanSequences = { GRAMMAR_COURSES, KHAN_GRAMMAR_UNITS, KHAN_LESSON_STEPS, KHAN_ROW_TIPS, LEGACY_GRAMMAR_TITLES, SCIENCE_CANONICAL_KEYS, SCIENCE_CANONICAL_TITLES, SCIENCE_COURSES, SCIENCE_COURSE_CHALLENGES, generalGrammarUnitByUrl, grammarRowTitle, grammarUnitUrl, khanGrammarUnitByUrl, khanGrammarUnitForUrl, scienceCanonicalRow, scienceCourseChallengeRows, scienceCourseForUrl, scienceCoverageByCourse, scienceRowsFor };
 
 export const lessons = { allLessons };
 
@@ -127,7 +128,7 @@ export const timetable = { CATCH_UP_PLAN, HOLIDAY_NOTE, MAKEUP_WEEKS, SCHOOL_HOL
 // school is working for him" — so the other three core subjects joined maths.
 export const placement = { available: [MATH_DIAGNOSTIC, ELA_DIAGNOSTIC, SCIENCE_DIAGNOSTIC, SOCIAL_STUDIES_DIAGNOSTIC] };
 
-export const writing = { DRILL_REQUIREMENTS, EDCLUB_PORTAL_URL, ERGONOMICS_CHECKLIST, GRAMMAR_DRILL, PROMPT_LESSONS, SCHOOL_YEAR_START, dailyDrills, spellingWordPool, typingLessons, vocabularyWordPool, weeklyWritingSchedule, writingPrompts };
+export const writing = { DRILL_REQUIREMENTS, EDCLUB_PORTAL_URL, ERGONOMICS_CHECKLIST, GRAMMAR_DRILL, PROMPT_LESSONS, SCHOOL_YEAR_START, dailyDrills, spellingWordPool, typingLessons, vocabularyWordPool, WORD_PARTS, weeklyWritingSchedule, writingPrompts };
 
 /**
  * This Academy's palette and print rules.

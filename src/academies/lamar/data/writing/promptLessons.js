@@ -246,6 +246,20 @@ export const PROMPT_LESSONS = {
     weak: 'Ideas for the rocket. Some sketches. Might try different fins.',
     strong: 'Aug 14 — fin area vs stability. Tried 3 fins at 40 cm² each = 120 cm² total. Rule of thumb says centre of pressure must sit behind centre of mass; measured CM at 18 cm from nose, estimated CP at 21 cm. Margin ~1.2 calibres, want 1.5+. Options: bigger fins (heavier, moves CM back too — self-defeating?) or move the water tank forward. STOPPED AT: need to check whether moving the tank forward actually moves CM enough.',
     checkFor: 'Is the page dated, and can you see your working rather than just your answer?'
+  },
+  // Jan 2, 2027: the Friday relevance sentences from the semester plan.
+  'w7-engineer-friday': {
+    form: 'A connection to engineering',
+    teach:
+      'Engineers use school math, reading and science every day. Naming exactly where makes the lesson stick, and it shows you why it matters. Be specific: a real job, a real part, a real number.',
+    parts: [
+      { name: 'What I learned', what: 'One sentence naming one skill from this week.', tip: 'Pick one. Two skills in two sentences is too thin.' },
+      { name: 'Where an engineer uses it', what: 'Name the job or the part: a wing, a fuel tank, a flight path, a test report.', tip: '"Engineers use math" is too general. Say which math, on which part.' },
+      { name: 'Why it matters', what: 'What goes wrong if the engineer gets it wrong?', tip: 'One sentence is enough: the real result of a mistake.' }
+    ],
+    weak: 'We learned ratios. Engineers use ratios a lot. It is important.',
+    strong: 'This week I learned to work with ratios. A propulsion engineer mixes fuel and oxidizer at an exact ratio, like 2.5 parts oxidizer to 1 part fuel. If the ratio is off, the engine loses thrust or runs too hot.',
+    checkFor: 'Did you name a real job or part, not just "engineers"?'
   }
 };
 

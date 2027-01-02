@@ -38,6 +38,7 @@ import { academyContent } from '../../content/academyContent.js';
 import { dayPattern as slotDayPattern, subjectsForDay as slotSubjectsForDay, makeupWeekFor, catchUpPlanFor } from '../../content/slots/timetable.js';
 import { ownBlockCarryOver, catchUpItem, skippedToday } from '../../lib/catchUp.js';
 import { retakeNote } from '../../lib/unitMastery.js';
+import { wordPartForDate, wordPartLine } from '../../lib/wordPart.js';
 import { getThisWeeksScheduledIds as slotGetThisWeeksScheduledIds } from '../../content/slots/writing.js';
 import { subjectCardLabel as subjectCardLabelFor } from '../../content/slots/subjects.js';
 import { optionalContent } from '../../content/slots/optional.js';
@@ -49,8 +50,8 @@ import { passMarkLabel } from '../../engine/learnerPacing.js';
 
 const { GUITAR_DAILY_MINUTES = 0, getCurrentGuitarSkill = () => null } = optionalContent(academyContent(), 'electives');
 // Dec 21, 2026: a school's daily grammar drill and its one-line row tips.
-const { GRAMMAR_DRILL = null } = optionalContent(academyContent(), 'writing');
-const { KHAN_ROW_TIPS = {} } = optionalContent(academyContent(), 'khanSequences');
+const { GRAMMAR_DRILL = null, WORD_PARTS = null } = optionalContent(academyContent(), 'writing');
+const { KHAN_ROW_TIPS = {}, KHAN_LESSON_STEPS = {} } = optionalContent(academyContent(), 'khanSequences');
 // Dec 22, 2026: a school's short practice sets on set weekdays (e.g. line plots).
 const { WEEKLY_PRACTICE = [] } = optionalContent(academyContent(), 'practice');
 const { leadStatus = () => null } = academyContent().academicCenter;
@@ -196,6 +197,15 @@ export function MissionControlDashboard({
   const makeupWeek = makeupWeekFor(academyContent(), new Date());
   // From the school's catch-up start date (Jan 4, 2027): see lib/catchUp.js.
   const catchUpPlan = catchUpPlanFor(academyContent(), new Date());
+  const weeksWordPart = wordPartForDate(WORD_PARTS, new Date());
+  /**
+   * FRIDAY TEST AND REVIEW (Jan 2, 2027). The semester plan's Friday 1:30:
+   * mixed math review from earlier skills, then 2-3 sentences on how an
+   * engineer would use something from the week. Both rows sit in the review
+   * block and only on Fridays. See CATCH_UP_PLAN.friday.
+   */
+  const fridayPlan = catchUpPlan?.friday || null;
+  const isFriday = new Date(todayDateStr() + 'T12:00:00').getDay() === 5;
   const makeupToday = todayDateStr();
   const overdueAssignments = makeupWeek
     ? gate.list(academicAssignments || [])
@@ -1527,7 +1537,7 @@ export function MissionControlDashboard({
                   const next = [...strandOpen].sort(khanOrder)[0];
                   if (!next) continue;
                   const english = englishRow(strand);
-                  entries.push({ key: 'khan-reading-' + strand, subject, next, open: strandOpen, blockId: english.blockId, label: english.label });
+                  entries.push({ key: 'khan-reading-' + strand, subject, strand, next, open: strandOpen, blockId: english.blockId, label: english.label });
                 }
                 continue;
               }
@@ -1536,11 +1546,13 @@ export function MissionControlDashboard({
               const blockId = blockForSubjectToday(subject);
               entries.push({ key: 'khan-' + subject, subject, next, open, blockId, label: undefined });
             }
-            return entries.map(({ key, subject, next, open, blockId, label }) => (
+            return entries.map(({ key, subject, strand, next, open, blockId, label }) => (
               <TodayRow
                 key={key}
                 subject={subject}
                 label={label}
+                // The semester plan's lesson loop (Jan 2, 2027), from its start.
+                steps={catchUpPlan ? KHAN_LESSON_STEPS[strand || subject] : undefined}
                 blockId={blockId}
                 when={whenFor(blockId)}
                 offTimetable={isOffTimetable(subject)}
@@ -1971,7 +1983,8 @@ export function MissionControlDashboard({
                 blockId={wordSlot}
                 when={whenFor(wordSlot)}
                 title={task.label + (task.isCatchUp ? ' — catching up' : '')}
-                detail={task.instructions}
+                // One aerospace word part a week on the spelling row (Jan 2, 2027).
+                detail={(skill === 'spelling' && weeksWordPart ? wordPartLine(weeksWordPart) + ' · ' : '') + task.instructions}
                 kind="mission"
                 onAction={act}
                 actionLabel={task.type === 'test' ? 'Test' : 'Start'}
@@ -2037,6 +2050,48 @@ export function MissionControlDashboard({
               instructional-hours record. */}
           {/* Dec 20, 2026 (cleanup audit): Review OWNS a block now, block-1r at
               08:45, so it sorts to the top of the day instead of the tail. */}
+          {fridayPlan && isFriday && blockRunsToday(BLOCK_FOR_SUBJECT.review) && practiceSubjects.includes('math') && (() => {
+            const setId = `daily-practice-math-${currentRank.tier}-${today}`;
+            const done = lessonProgress[setId]?.lastCompletedDate === today;
+            return (
+              <TodayRow
+                key="friday-math-review"
+                subject="math"
+                label="Friday review"
+                blockId={BLOCK_FOR_SUBJECT.review}
+                when={whenFor(BLOCK_FOR_SUBJECT.review)}
+                title={done ? 'Mixed math review — done' : `Mixed math review: ${fridayPlan.mathQuestions} problems from earlier skills`}
+                detail="Mixing old skills is what makes them stick. Then take any unit test or retake that is due today."
+                kind={done ? 'done' : 'mission'}
+                onAction={() => {
+                  const set = generateDailyPracticeSet('math', currentRank.tier, fridayPlan.mathQuestions, reviewSchedule);
+                  if (set) onStartLesson(set);
+                }}
+                actionLabel={done ? 'Again' : 'Start'}
+              />
+            );
+          })()}
+
+          {fridayPlan && isFriday && blockRunsToday(BLOCK_FOR_SUBJECT.review) && (() => {
+            const prompt = writingPrompts.find((p) => p.id === fridayPlan.promptId);
+            if (!prompt) return null;
+            const done = completedPromptIds.has(prompt.id);
+            return (
+              <TodayRow
+                key="friday-engineer"
+                subject="reading"
+                label="Friday review"
+                blockId={BLOCK_FOR_SUBJECT.review}
+                when={whenFor(BLOCK_FOR_SUBJECT.review)}
+                title={done ? prompt.title + ' — done' : prompt.title}
+                detail="2-3 sentences: one thing you learned this week, and how an aerospace engineer would use it"
+                kind={done ? 'done' : 'mission'}
+                onAction={() => onStartWeeklyProject(prompt)}
+                actionLabel={done ? 'Open' : 'Write'}
+              />
+            );
+          })()}
+
           {curatedReviewSet && (
           <TodayRow
             subject="review"

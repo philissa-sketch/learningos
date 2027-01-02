@@ -151,6 +151,36 @@ if (academyUnderTest === 'lamar') {
   }
 }
 
+// --- part 2: Friday review, lesson steps, word parts (Jan 2, 2027) ----------
+{
+  const w = await import(moduleUrl('src/lib/wordPart.js'));
+  const cfg = { startsOn: '2027-01-04', parts: [{ part: 'aero', meaning: 'air', examples: 'aerospace' }, { part: 'astro', meaning: 'star' }] };
+  ok(w.wordPartForDate(cfg, new Date('2027-01-03T12:00:00')) === null, 'no word part before the start');
+  ok(w.wordPartForDate(cfg, new Date('2027-01-08T12:00:00')).part === 'aero' && w.wordPartForDate(cfg, new Date('2027-01-11T12:00:00')).part === 'astro',
+    'a new word part each Monday');
+  ok(w.wordPartForDate(cfg, new Date('2027-01-18T12:00:00')).part === 'aero', 'the list repeats when it runs out');
+  ok(w.wordPartLine(cfg.parts[0]) === 'Word part: aero = air (aerospace)', 'the row line names the part, meaning and examples');
+  const dash = read('src/components/Dashboard/MissionControlDashboard.jsx');
+  ok(/fridayPlan && isFriday && blockRunsToday\(BLOCK_FOR_SUBJECT\.review\)/.test(dash) && /key="friday-math-review"/.test(dash) && /key="friday-engineer"/.test(dash),
+    'Friday review rows appear only on Fridays, in the review block');
+  ok(/steps=\{catchUpPlan \? KHAN_LESSON_STEPS\[strand \|\| subject\] : undefined\}/.test(dash), 'Khan rows carry the lesson steps from the plan start');
+  ok(/skill === 'spelling' && weeksWordPart/.test(dash), 'the spelling row shows the week\'s word part');
+  ok(/steps,\n\s*onAction/.test(read('src/components/Dashboard/TodayRow.jsx')) && /Lesson steps/.test(read('src/components/Dashboard/TodayRow.jsx')),
+    'a row folds its steps away until opened');
+  ok(/daily-practice-\$\{subject\}-/.test(read('src/store/useAppStore.js')), 'a Friday mixed review counts as that subject\'s Friday quiz');
+  if (academyUnderTest === 'lamar') {
+    const plan = content.timetable?.CATCH_UP_PLAN;
+    const prompt = (content.writing?.writingPrompts || []).find((p) => p.id === plan?.friday?.promptId);
+    ok(plan?.friday?.mathQuestions === 10 && prompt && /engineer/.test(prompt.title), 'the school names a 10-problem review and the engineer prompt');
+    const steps = content.khanSequences?.KHAN_LESSON_STEPS || {};
+    ok(['math', 'reading', 'science'].every((k) => Array.isArray(steps[k]) && steps[k].length === 4 && /self-check/.test(steps[k][3])),
+      'math, reading and science each have four lesson steps ending in a self-check');
+    ok(/predict/.test(steps.reading[0]) && /summary/.test(steps.reading[2]), 'reading steps are predict, question, summary');
+    const wp = content.writing?.WORD_PARTS;
+    ok(wp?.startsOn === '2027-01-04' && wp.parts.length >= 18 && wp.parts[0].part === 'aero', 'a semester of aerospace word parts, starting with aero');
+  }
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) { console.log(`\n${failures.length} CHECK(S) FAILED`); process.exit(1); }
 console.log('\nALL CHECKS PASSED');

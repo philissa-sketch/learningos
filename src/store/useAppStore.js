@@ -11411,6 +11411,12 @@ const seedRows = khanFirstSeedRows().map((r) => ({ ...r, completed: false, grade
               .filter((r) => typeof r?.percent === 'number' && inSemester(r.date || r.weekStartDate, from))
               .map((r) => ({ category: 'quizzes', value: r.percent / 100 })))
             : []),
+          // The Friday mixed review (a daily-practice set taken on a Friday)
+          // is that subject's Friday quiz.
+          ...Object.entries(state.lessonProgress || {})
+            .filter(([id, p]) => id.startsWith(`daily-practice-${subject}-`) && inSemester(p?.lastCompletedDate, from) &&
+              new Date(String(p.lastCompletedDate).slice(0, 10) + 'T12:00:00').getDay() === 5)
+            .map(([, p]) => ({ category: 'quizzes', value: p.lastAccuracy ?? p.bestAccuracy ?? 0 })),
           ...assignmentGraded.filter((r) => inSemester(r.a.completedAt || r.a.gradedAt, from))
             .map((r) => ({ category: 'written', value: r.pct / 100 })),
           ...writingGraded.filter((e) => inSemester(e.gradedAt || e.completedAt, from))
